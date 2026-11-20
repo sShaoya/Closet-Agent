@@ -76,12 +76,15 @@ export type Review = { draftId: string; rows: ReviewRow[]; status: "reviewing" |
 
 // ---------- chat ----------
 
-/** One message as shown on screen. */
+/** What a message can carry besides its text: a picture, or a review card. */
+export type Attachment =
+  | { type: "image"; url: string } // yours: your outfit photo (small data URL); Claude's: the outfit collage
+  | { type: "review"; review: Review }; // Claude's: the outfit's pieces to confirm before the collage
+
+/** One message as shown on screen: from you or from Claude, its text, and at most one attachment. */
 export type ChatMessage = {
   role: "user" | "assistant";
   text: string;
-  image?: string; // user's outfit photo: small data-URL thumbnail
-  collageUrl?: string; // assistant: generated outfit collage
-  review?: Review; // assistant: outfit pieces to confirm before the collage
-  isError?: boolean;
+  attachment?: Attachment;
+  isError?: boolean; // Claude's side: a red error note (not sent to Claude)
 };

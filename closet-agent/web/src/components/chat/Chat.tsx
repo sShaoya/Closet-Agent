@@ -3,7 +3,7 @@
 // The chat page's layout: messages, the status line, and the input bar.
 // What each action does lives in useChatActions; saved history in useChatHistory.
 import ChatInput from "@/components/chat/ChatInput";
-import ChatMessageView from "@/components/chat/ChatMessageView";
+import ChatMessageView from "@/components/chat/message/ChatMessageView";
 import { useChatActions } from "@/components/chat/useChatActions";
 import Welcome from "@/components/chat/Welcome";
 

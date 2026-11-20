@@ -85,7 +85,7 @@ database/                 # real data: wardrobe photos, closet.db, outfits/ (tes
 - Avoid `useEffect` at all.
 - Prefer Server Components; add `"use client"` only when the component needs state, events, or browser APIs.
 - Conditional rendering: use `cond && <X />` for an optional part, and a ternary only to swap two short pieces
-  (a line or two each). When a component has two different layouts, return early (`if (m.image) return <PhotoMessage … />;`)
+  (a line or two each). When a component has two different layouts, return early (`if (message.role === "user") return <UserMessage … />;`)
   instead of wrapping both in one big `cond ? (…) : (…)`, and give each layout its own component.
 
 ### Naming

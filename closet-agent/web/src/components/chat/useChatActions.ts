@@ -38,9 +38,10 @@ export function useChatActions() {
       const [upload, thumb] = await Promise.all([shrinkPhoto(file, 1600, 0.88), shrinkPhoto(file, 360, 0.7)]).catch(() => {
         throw new Error("I couldn't open that image. Try a JPEG or PNG photo.");
       });
-      history.add({ role: "user", text: caption, image: thumb });
-      const result = await analyzeOutfitPhoto(upload.split(",")[1]);
-      history.add({ role: "assistant", text: result.text, review: result.review }); // no review = not an outfit photo
+      history.add({ role: "user", text: caption, attachment: { type: "image", url: thumb } });
+      const { text, review } = await analyzeOutfitPhoto(upload.split(",")[1]);
+      // No review = not an outfit photo: just Claude's reply.
+      history.add({ role: "assistant", text, ...(review && { attachment: { type: "review", review } }) });
     });
 
   /** The review card in message `index` changed (confirm / change / remove / add). */
@@ -52,7 +53,7 @@ export function useChatActions() {
       try {
         const result = await finalizeOutfit(review, localDate());
         history.setReview(index, { ...review, status: "done" });
-        history.add({ role: "assistant", text: result.text, collageUrl: result.collageUrl });
+        history.add({ role: "assistant", text: result.text, attachment: { type: "image", url: result.collageUrl } });
         // Tell the chat model what happened, so follow-up questions have context.
         history.appendApiMessages([
           { role: "user", content: "[I sent a photo of my outfit and confirmed the pieces]" },

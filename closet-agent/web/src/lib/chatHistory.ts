@@ -4,7 +4,7 @@
 // - `apiMessages`: what Claude gets next turn (plain text; photos summarised, errors left out)
 // A tiny store (read by components/chat/useChatHistory.ts with useSyncExternalStore): every change is saved
 // right away, so no effect is needed to keep localStorage in sync.
-import type { ChatMessage, Review, ReviewRow } from "@/lib/types";
+import type { Attachment, ChatMessage, Review, ReviewRow } from "@/lib/types";
 
 export type ChatHistory = { messages: ChatMessage[]; apiMessages: unknown[] };
 type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
@@ -13,12 +13,18 @@ type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
 export const STORAGE_KEY = "closet-agent-chat-v2";
 const EMPTY: ChatHistory = { messages: [], apiMessages: [] };
 
-// A message as it may have been saved by an older version (fields since renamed).
+// A message as it may have been saved by an older version (fields since renamed or moved).
 type SavedRow = Omit<ReviewRow, "isConfirmed"> & { isConfirmed?: boolean; confirmed?: boolean };
-type SavedMessage = Omit<ChatMessage, "review"> & { error?: boolean; review?: Omit<Review, "rows"> & { rows: SavedRow[] } };
+type SavedReview = Omit<Review, "rows"> & { rows: SavedRow[] };
+type SavedMessage = ChatMessage & {
+  error?: boolean; // now isError
+  image?: string; // now attachment { type: "image" }
+  collageUrl?: string; // now attachment { type: "image" }
+  review?: SavedReview; // now attachment { type: "review" }
+};
 
-/** Read a saved chat, including ones saved with older field names:
- * `bubbles` (now `messages`), `error` (now `isError`), review rows' `confirmed` (now `isConfirmed`). */
+/** Read a saved chat, including ones saved with older field names: `bubbles` (now `messages`), `error` (now
+ * `isError`), `image` / `collageUrl` / `review` (now `attachment`), review rows' `confirmed` (now `isConfirmed`). */
 export function parseSaved(json: string | null): ChatHistory {
   try {
     const saved = JSON.parse(json ?? "");
@@ -32,19 +38,20 @@ export function parseSaved(json: string | null): ChatHistory {
   }
 }
 
-function upgradeMessage({ error, review, ...m }: SavedMessage): ChatMessage {
+function upgradeMessage({ error, image, collageUrl, review, ...m }: SavedMessage): ChatMessage {
+  const attachment = m.attachment ?? oldAttachment(image ?? collageUrl, review);
   return {
     ...m,
     ...(error !== undefined && m.isError === undefined ? { isError: error } : {}),
-    ...(review
-      ? {
-          review: {
-            ...review,
-            rows: review.rows.map(({ confirmed, ...r }) => ({ ...r, isConfirmed: r.isConfirmed ?? !!confirmed })),
-          },
-        }
-      : {}),
+    ...(attachment ? { attachment } : {}),
   };
+}
+
+function oldAttachment(imageUrl: string | undefined, review: SavedReview | undefined): Attachment | undefined {
+  if (imageUrl) return { type: "image", url: imageUrl };
+  if (!review) return undefined;
+  const rows = review.rows.map(({ confirmed, ...r }) => ({ ...r, isConfirmed: r.isConfirmed ?? !!confirmed }));
+  return { type: "review", review: { ...review, rows } };
 }
 
 /** A store over `storage`: snapshot(), subscribe(listener), update(change). */
@@ -74,11 +81,13 @@ export const addMessage = (m: ChatMessage) => (h: ChatHistory) => ({ ...h, messa
 export const addError = (e: unknown) =>
   addMessage({ role: "assistant", text: `⚠️ ${e instanceof Error ? e.message : String(e)}`, isError: true });
 
-/** Replace the review card in message number `index`. */
-export const setReview = (index: number, review: ChatMessage["review"]) => (h: ChatHistory) => ({
-  ...h,
-  messages: h.messages.map((m, i) => (i === index ? { ...m, review } : m)),
-});
+/** Replace the review card attached to message number `index`. */
+export const setReview =
+  (index: number, review: Review) =>
+  (h: ChatHistory): ChatHistory => ({
+    ...h,
+    messages: h.messages.map((m, i) => (i === index ? { ...m, attachment: { type: "review", review } } : m)),
+  });
 
 export const setApiMessages = (apiMessages: unknown[]) => (h: ChatHistory) => ({ ...h, apiMessages });
 export const appendApiMessages = (more: unknown[]) => (h: ChatHistory) => ({ ...h, apiMessages: [...h.apiMessages, ...more] });

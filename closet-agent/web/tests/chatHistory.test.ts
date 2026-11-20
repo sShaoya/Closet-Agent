@@ -38,8 +38,34 @@ describe("parseSaved", () => {
     });
     const h = parseSaved(old);
     expect(h.messages[0]).toEqual({ role: "assistant", text: "boom", isError: true });
-    expect(h.messages[1].review!.rows[0]).toEqual({ key: "d0", detected: null, item: null, isConfirmed: true, alternatives: [] });
+    expect(h.messages[1].attachment).toEqual({
+      type: "review",
+      review: {
+        draftId: "x",
+        status: "done",
+        rows: [{ key: "d0", detected: null, item: null, isConfirmed: true, alternatives: [] }],
+      },
+    });
     expect(h.apiMessages).toHaveLength(1);
+  });
+  it("moves an old photo or collage into an image attachment", () => {
+    const old = JSON.stringify({
+      messages: [
+        { role: "user", text: "my look", image: "data:image/jpeg;base64,AAA" },
+        { role: "assistant", text: "Saved", collageUrl: "/api/outfits/1/collage" },
+        { role: "user", text: "plain" },
+      ],
+      apiMessages: [],
+    });
+    expect(parseSaved(old).messages).toEqual([
+      { role: "user", text: "my look", attachment: { type: "image", url: "data:image/jpeg;base64,AAA" } },
+      { role: "assistant", text: "Saved", attachment: { type: "image", url: "/api/outfits/1/collage" } },
+      { role: "user", text: "plain" },
+    ]);
+  });
+  it("keeps messages already saved with an attachment as they are", () => {
+    const message = { role: "assistant", text: "Saved", attachment: { type: "image", url: "/api/outfits/2/collage" } };
+    expect(parseSaved(JSON.stringify({ messages: [message], apiMessages: [] })).messages).toEqual([message]);
   });
 });
 
@@ -85,7 +111,7 @@ describe("changes", () => {
     };
     const review = { draftId: "x", rows: [], status: "done" as const };
     const next = setReview(1, review)(h);
-    expect(next.messages[1].review).toBe(review);
+    expect(next.messages[1]).toEqual({ role: "assistant", text: "b", attachment: { type: "review", review } });
     expect(next.messages[0]).toBe(h.messages[0]);
   });
   it("appendApiMessages keeps earlier ones", () => {
