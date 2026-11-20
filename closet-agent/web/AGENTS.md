@@ -86,7 +86,8 @@ database/                 # real data: wardrobe photos, closet.db, outfits/ (tes
 - Prefer Server Components; add `"use client"` only when the component needs state, events, or browser APIs.
 - Conditional rendering: use `cond && <X />` for an optional part, and a ternary only to swap two short pieces
   (a line or two each). When a component has two different layouts, return early (`if (message.role === "user") return <UserMessage … />;`)
-  instead of wrapping both in one big `cond ? (…) : (…)`, and give each layout its own component.
+  instead of wrapping both in one big `cond ? (…) : (…)`. Small layouts can stay in the same component (as in
+  `UserMessage`); move a layout into its own component only when it's long (roughly 15+ lines of JSX) or reused.
 
 ### Naming
 
