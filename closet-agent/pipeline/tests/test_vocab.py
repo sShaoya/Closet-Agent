@@ -16,7 +16,20 @@ def test_folder_of(tmp_path):
 
 def test_vocabulary_matches_the_web_app():
     # web/src/lib/wardrobe.ts COLOR_FAMILIES must list the same colours in the same order
-    assert COLORS == ["black", "white", "grey", "brown", "blue", "green", "red", "pink", "purple",
-                      "yellow", "orange", "metallic", "multicolor"]
+    assert COLORS == [
+        "black",
+        "white",
+        "grey",
+        "brown",
+        "blue",
+        "green",
+        "red",
+        "pink",
+        "purple",
+        "yellow",
+        "orange",
+        "metallic",
+        "multicolor",
+    ]
     assert PATTERNS == ["solid", "patterned"]
     assert sorted(WARMTH) == [0, 1, 2, 3, 4, 5]

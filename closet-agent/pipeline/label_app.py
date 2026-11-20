@@ -3,14 +3,13 @@
 Run:  .venv/bin/streamlit run label_app.py
 Labels are saved to manual_labels.json (keyed by image path relative to this folder).
 """
+
 import json
 import os
 from pathlib import Path
 
 import streamlit as st
-
-from vocab import (COLOR_FAMILIES, COLOR_RULE, COLORS, IMAGE_EXTS, PATTERN_TEXT, PATTERNS,
-                   DATA_DIR, TAXONOMY, folder_of)
+from vocab import COLOR_FAMILIES, COLOR_RULE, COLORS, DATA_DIR, IMAGE_EXTS, PATTERN_TEXT, PATTERNS, TAXONOMY, folder_of
 
 HERE = Path(__file__).resolve().parent
 LABELS_PATH = Path(os.environ.get("LABELS_PATH", HERE / "manual_labels.json"))  # override for testing
@@ -36,9 +35,7 @@ def images_by_sub() -> dict[tuple[str, str], list[str]]:
     for cat, subs in TAXONOMY.items():
         for sub in subs:
             folder = folder_of(cat, sub)
-            out[(cat, sub)] = sorted(
-                str(p.relative_to(DATA_DIR)) for p in folder.iterdir() if p.suffix.lower() in IMAGE_EXTS
-            )
+            out[(cat, sub)] = sorted(str(p.relative_to(DATA_DIR)) for p in folder.iterdir() if p.suffix.lower() in IMAGE_EXTS)
     return out
 
 
@@ -122,7 +119,9 @@ def save_current(g, i: int, path: str):
     cat, sub = ss[k("catsub")]
     labels = load_labels()  # re-read so a second open tab can't overwrite newer labels
     labels[path] = {
-        "category": cat, "subcategory": sub, "item_type": ss[k("item_type")].strip(),
+        "category": cat,
+        "subcategory": sub,
+        "item_type": ss[k("item_type")].strip(),
         "colors": [main_color] + ([second_color] if second_color not in ("(none)", main_color) else []),
         "pattern": ss[k("pattern")],
     }
@@ -159,11 +158,14 @@ with st.sidebar:
     st.progress(done_subs / len(keys), text=f"{done_subs}/{len(keys)} subcategories done · {len(labels)} photos labeled")
     st.selectbox("Subcategory folder", keys, format_func=name, key="group", on_change=on_group_change)
     st.dataframe(
-        {"": ["✅" if n_labeled(g, labels) >= needed(g) else "⬜" for g in keys],
-         "subcategory": [name(g) for g in keys],
-         "labeled": [f"{n_labeled(g, labels)}/{needed(g)}" for g in keys],
-         "photos": [len(groups[g]) for g in keys]},
-        hide_index=True, height=35 * len(keys) + 38,
+        {
+            "": ["✅" if n_labeled(g, labels) >= needed(g) else "⬜" for g in keys],
+            "subcategory": [name(g) for g in keys],
+            "labeled": [f"{n_labeled(g, labels)}/{needed(g)}" for g in keys],
+            "photos": [len(groups[g]) for g in keys],
+        },
+        hide_index=True,
+        height=35 * len(keys) + 38,
     )
 
 group = st.session_state["group"]
@@ -181,8 +183,7 @@ nav = st.columns([1, 1, 1.6, 2, 3])
 nav[0].button("◀ Prev", on_click=step, args=(group, idx, -1), width="stretch")
 nav[1].button("Next ▶", on_click=step, args=(group, idx, 1), width="stretch")
 nav[2].button("Next unlabeled ⏭", on_click=next_unlabeled, args=(group, idx), width="stretch")
-nav[3].button(f"Next subcategory under {TARGET_PER_SUB} ⏩", on_click=next_needed_sub, args=(group,),
-              width="stretch")
+nav[3].button(f"Next subcategory under {TARGET_PER_SUB} ⏩", on_click=next_needed_sub, args=(group,), width="stretch")
 nav[4].markdown(f"{'✅ **already labeled**' if existing else '⬜ **not labeled yet**'}  \n`{Path(path).name}`")
 
 if "flash" in st.session_state:
@@ -199,25 +200,47 @@ with form_col:
     with st.form(key=k("form"), border=False, enter_to_submit=True):
         pairs = [(c, s) for c, subs in TAXONOMY.items() for s in subs]
         cur = (existing.get("category", group[0]), existing.get("subcategory", group[1]))
-        st.selectbox("Category / subcategory (pre-filled from the folder)", pairs,
-                     index=pairs.index(cur) if cur in pairs else pairs.index(group),
-                     format_func=lambda p: f"{p[0]} / {p[1]}", key=k("catsub"))
-        st.text_input("Item type (optional)", existing.get("item_type", ""),
-                      placeholder="e.g. wide-leg jeans, chelsea boots", key=k("item_type"))
+        st.selectbox(
+            "Category / subcategory (pre-filled from the folder)",
+            pairs,
+            index=pairs.index(cur) if cur in pairs else pairs.index(group),
+            format_func=lambda p: f"{p[0]} / {p[1]}",
+            key=k("catsub"),
+        )
+        st.text_input(
+            "Item type (optional)",
+            existing.get("item_type", ""),
+            placeholder="e.g. wide-leg jeans, chelsea boots",
+            key=k("item_type"),
+        )
         c3, c4 = st.columns(2)
         old_colors = [c for c in existing.get("colors", []) if c in COLORS]  # drop values no longer offered
-        c3.selectbox("Main color", COLORS, index=COLORS.index(old_colors[0]) if old_colors else None, help=COLOR_RULE,
-                     format_func=lambda c: f"{c}  ({COLOR_FAMILIES[c]})", placeholder="pick one",
-                     key=k("main_color"))
+        c3.selectbox(
+            "Main color",
+            COLORS,
+            index=COLORS.index(old_colors[0]) if old_colors else None,
+            help=COLOR_RULE,
+            format_func=lambda c: f"{c}  ({COLOR_FAMILIES[c]})",
+            placeholder="pick one",
+            key=k("main_color"),
+        )
         second = ["(none)"] + COLORS
-        c4.selectbox("Second color (optional)", second,
-                     index=second.index(old_colors[1]) if len(old_colors) > 1 else 0,
-                     format_func=lambda c: c if c == "(none)" else f"{c}  ({COLOR_FAMILIES[c]})",
-                     key=k("second_color"))
-        st.radio("Pattern", PATTERNS, horizontal=True, help=PATTERN_TEXT,
-                 index=PATTERNS.index(existing.get("pattern", "solid")), key=k("pattern"))
-        st.form_submit_button("💾 Save  (Enter)", type="primary", width="stretch",
-                              on_click=save_current, args=(group, idx, path))
+        c4.selectbox(
+            "Second color (optional)",
+            second,
+            index=second.index(old_colors[1]) if len(old_colors) > 1 else 0,
+            format_func=lambda c: c if c == "(none)" else f"{c}  ({COLOR_FAMILIES[c]})",
+            key=k("second_color"),
+        )
+        st.radio(
+            "Pattern",
+            PATTERNS,
+            horizontal=True,
+            help=PATTERN_TEXT,
+            index=PATTERNS.index(existing.get("pattern", "solid")),
+            key=k("pattern"),
+        )
+        st.form_submit_button("💾 Save  (Enter)", type="primary", width="stretch", on_click=save_current, args=(group, idx, path))
 
     st.checkbox("After saving, go to the next unlabeled photo", key="auto_next")
     if existing:

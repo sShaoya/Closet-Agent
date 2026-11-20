@@ -4,13 +4,13 @@ Run:  .venv/bin/streamlit run review_app.py
 Reads model predictions from eval_runs/<model>.json (made by evaluate.py) and edits manual_labels.json.
 Your decisions ("kept mine" / "changed") are remembered in eval_runs/review_status.json.
 """
+
 import json
 import os
 from pathlib import Path
 
 import streamlit as st
-
-from vocab import DATA_DIR, COLOR_FAMILIES, COLORS, PATTERN_TEXT, PATTERNS, TAXONOMY
+from vocab import COLOR_FAMILIES, COLORS, DATA_DIR, PATTERN_TEXT, PATTERNS, TAXONOMY
 
 HERE = Path(__file__).resolve().parent
 LABELS_PATH = Path(os.environ.get("LABELS_PATH", HERE / "manual_labels.json"))  # override for testing
@@ -116,8 +116,13 @@ def save(path: str, fields: list[str]):
         old, new = get(f, labels[path]), st.session_state[wkey(path, f)]
         if new != old:
             put(f, labels[path], new)
-        st_model[f] = "kept mine" if new == old and old != get(f, preds[path]) else \
-                      "agreed with Claude" if new == get(f, preds[path]) else "changed"
+        st_model[f] = (
+            "kept mine"
+            if new == old and old != get(f, preds[path])
+            else "agreed with Claude"
+            if new == get(f, preds[path])
+            else "changed"
+        )
     write_json(LABELS_PATH, labels)
     write_json(STATUS_PATH, all_status)
     st.session_state["flash"] = f"Saved {Path(path).name}"
@@ -125,15 +130,19 @@ def save(path: str, fields: list[str]):
 
 # ---------- page ----------
 st.title("Where Claude disagrees with you")
-st.caption(f"Model: {model} · {len(items)} photos disagree on at least one of: subcategory, pattern, main color. "
-           "Pick the right value for each field, then Save. Fields that already agree aren't shown.")
+st.caption(
+    f"Model: {model} · {len(items)} photos disagree on at least one of: subcategory, pattern, main color. "
+    "Pick the right value for each field, then Save. Fields that already agree aren't shown."
+)
 if "flash" in st.session_state:
     st.success(st.session_state.pop("flash"))
 if "flash_error" in st.session_state:
     st.error(st.session_state.pop("flash_error"))
 if st.session_state.get("missing"):
-    st.warning(f"{len(st.session_state['missing'])} labeled photos were moved or deleted and are skipped. "
-               "Run `python sync_labels.py --apply`, then click ↻ Rebuild list.")
+    st.warning(
+        f"{len(st.session_state['missing'])} labeled photos were moved or deleted and are skipped. "
+        "Run `python sync_labels.py --apply`, then click ↻ Rebuild list."
+    )
 
 shown = 0
 for path, diff in items:
@@ -156,14 +165,12 @@ for path, diff in items:
                 c1.markdown(f"**{f}**")
                 c1.caption(f"✔ {done[f]}" if f in done else "not reviewed")
                 retired = mine not in options  # e.g. "multicolor", no longer an option
-                c2.markdown(f"you: `{mine}`{' (no longer an option — pick one)' if retired else ''}  \n"
-                            f"Claude: `{theirs}`")
+                c2.markdown(f"you: `{mine}`{' (no longer an option — pick one)' if retired else ''}  \nClaude: `{theirs}`")
                 k = wkey(path, f)
                 if k not in st.session_state:
                     st.session_state[k] = None if retired else mine
                 c3.button("Use Claude's", key=f"use::{k}", on_click=use_claude, args=(path, f), width="stretch")
-                c4.selectbox(f"{f} value", options, format_func=fmt, key=k, label_visibility="collapsed",
-                             placeholder="pick one")
+                c4.selectbox(f"{f} value", options, format_func=fmt, key=k, label_visibility="collapsed", placeholder="pick one")
             st.button("💾 Save", key=f"save::{model}::{path}", type="primary", on_click=save, args=(path, fields))
 
 if shown == 0:

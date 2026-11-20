@@ -1,12 +1,12 @@
 """Wardrobe page: every item, grouped by category and subcategory (using Claude's tags in closet.db).
 Optional ?category=<name> shows one category."""
+
 from collections import defaultdict
 from pathlib import Path
 
+import db
 import streamlit as st
 from PIL import Image
-
-import db
 from vocab import DATA_DIR, TAXONOMY, WARMTH
 
 HERE = Path(__file__).resolve().parent
@@ -52,8 +52,12 @@ categories = sorted(groups, key=lambda c: min(order.get((c, s), 999) for s in gr
 
 options = ["all"] + categories
 current = st.query_params.get("category", "all")
-choice = st.pills("Category", options, default=current if current in options else "all",
-                  format_func=lambda c: f"{c} ({len(items) if c == 'all' else sum(map(len, groups[c].values()))})")
+choice = st.pills(
+    "Category",
+    options,
+    default=current if current in options else "all",
+    format_func=lambda c: f"{c} ({len(items) if c == 'all' else sum(map(len, groups[c].values()))})",
+)
 choice = choice or "all"
 if choice != current:
     st.query_params["category"] = choice
@@ -67,10 +71,12 @@ for cat in shown:
         st.subheader(f"{sub}  ·  {len(sub_items)}", divider="gray")
         for row_start in range(0, len(sub_items), COLS):
             cols = st.columns(COLS)
-            for col, it in zip(cols, sub_items[row_start:row_start + COLS]):
+            for col, it in zip(cols, sub_items[row_start : row_start + COLS]):
                 t = it["tags"]
                 with col:
                     st.image(thumbnail(it["image_path"]), width="stretch")
                     st.markdown(f"**{t['item_type']}**")
-                    st.caption(f"{' · '.join(t['colors'])} · {t['pattern']} · warmth {t['warmth']}",
-                               help=f"{t['description']}\n\nWarmth {t['warmth']}: {WARMTH.get(t['warmth'], '')}")
+                    st.caption(
+                        f"{' · '.join(t['colors'])} · {t['pattern']} · warmth {t['warmth']}",
+                        help=f"{t['description']}\n\nWarmth {t['warmth']}: {WARMTH.get(t['warmth'], '')}",
+                    )

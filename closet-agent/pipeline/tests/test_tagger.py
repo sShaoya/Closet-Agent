@@ -1,5 +1,4 @@
 from PIL import Image
-
 from tagger import MAX_SIDE, clean_tags, load_image_b64
 from vocab import TAXONOMY
 

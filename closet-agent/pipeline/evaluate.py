@@ -8,6 +8,7 @@ Usage:
 Model predictions are cached in eval_runs/<model>.json, so re-running the report costs nothing.
 Only photos you labeled are tagged. Mismatches are written to eval_runs/<model>_mismatches.csv.
 """
+
 import argparse
 import csv
 import json
@@ -15,7 +16,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from import_wardrobe import PRICES
-from tagger import MODEL, tag_image
+from tagger import MODEL, TAG_ERRORS, tag_image
 from vocab import DATA_DIR
 
 HERE = Path(__file__).resolve().parent
@@ -32,7 +33,7 @@ def predict(paths: list[str], model: str, refresh: bool) -> dict:
     for n, p in enumerate(todo, 1):
         try:
             tags, usage = tag_image(str(DATA_DIR / p), model=model)
-        except Exception as e:  # keep going; the photo is reported as missing
+        except TAG_ERRORS as e:  # keep going; the photo is reported as missing
             print(f"❌ {p}: {e}")
             continue
         cache[p] = tags

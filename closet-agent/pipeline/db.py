@@ -1,7 +1,7 @@
 """SQLite storage for the closet agent."""
+
 import json
 import sqlite3
-from pathlib import Path
 
 from vocab import DB_PATH
 
@@ -50,8 +50,7 @@ def item_exists(conn: sqlite3.Connection, image_path: str) -> bool:
     return row is not None
 
 
-def insert_item(conn: sqlite3.Connection, image_path: str, folder_category: str,
-                folder_subcategory: str, tags: dict) -> int:
+def insert_item(conn: sqlite3.Connection, image_path: str, folder_category: str, folder_subcategory: str, tags: dict) -> int:
     cur = conn.execute(
         "INSERT INTO items (image_path, folder_category, folder_subcategory, category, subcategory, tags) "
         "VALUES (?, ?, ?, ?, ?, ?)",
@@ -64,5 +63,13 @@ def insert_item(conn: sqlite3.Connection, image_path: str, folder_category: str,
 def list_items(conn: sqlite3.Connection) -> list[dict]:
     """All wardrobe items with their tags, as plain dicts."""
     rows = conn.execute("SELECT id, image_path, category, subcategory, tags FROM items ORDER BY id").fetchall()
-    return [{"id": r["id"], "image_path": r["image_path"], "category": r["category"],
-             "subcategory": r["subcategory"], **{"tags": json.loads(r["tags"])}} for r in rows]
+    return [
+        {
+            "id": r["id"],
+            "image_path": r["image_path"],
+            "category": r["category"],
+            "subcategory": r["subcategory"],
+            "tags": json.loads(r["tags"]),
+        }
+        for r in rows
+    ]

@@ -1,13 +1,13 @@
 """Chat page: talk to Closet Agent. Links it returns are shown as buttons that open other pages of the app."""
-import anthropic
-import streamlit as st
 
 import agent
+import anthropic
+import streamlit as st
 
 ss = st.session_state
 if "api_messages" not in ss:
     ss.api_messages = []  # full API conversation (incl. tool calls), sent to Claude each turn
-    ss.display = []       # what the chat shows: {"role", "text", "links"}
+    ss.display = []  # what the chat shows: {"role", "text", "links"}
 
 
 def render(msg: dict):
@@ -15,8 +15,7 @@ def render(msg: dict):
         if msg["text"]:
             st.markdown(msg["text"])
         for i, link in enumerate(msg.get("links", [])):
-            st.page_link("wardrobe_page.py", label=link["label"], icon="👗",
-                         query_params=link["query_params"] or None)
+            st.page_link("wardrobe_page.py", label=link["label"], icon="👗", query_params=link["query_params"] or None)
 
 
 st.title("👗 Closet Agent")
@@ -36,9 +35,11 @@ if prompt := st.chat_input("Ask about your wardrobe…"):
             text, links = agent.chat(ss.api_messages)
         except (anthropic.APIConnectionError, anthropic.APIStatusError) as e:
             del ss.api_messages[before:]  # drop the failed turn so the conversation stays valid
-            text = ("⚠️ Couldn't reach the Claude API. Check your internet connection."
-                    if isinstance(e, anthropic.APIConnectionError)
-                    else f"⚠️ Claude API error ({e.status_code}): {e.message}")
+            text = (
+                "⚠️ Couldn't reach the Claude API. Check your internet connection."
+                if isinstance(e, anthropic.APIConnectionError)
+                else f"⚠️ Claude API error ({e.status_code}): {e.message}"
+            )
             links = []
     reply = {"role": "assistant", "text": text, "links": links}
     ss.display.append(reply)

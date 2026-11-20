@@ -3,13 +3,13 @@
 Each tool returns (result for Claude, optional link for the chat page to show as a button).
 Add new features by adding a tool to TOOLS and a branch in run_tool().
 """
+
 import os
 from collections import Counter
 
 import anthropic
-from dotenv import load_dotenv
-
 import db
+from dotenv import load_dotenv
 from vocab import CATEGORIES, TAXONOMY
 
 load_dotenv()
@@ -29,24 +29,27 @@ what the page shows, using the counts the tool returns.
 Features available right now: showing the wardrobe. If the user asks for something else, say briefly that it \
 isn't available yet and what you can do."""
 
-TOOLS = [{
-    "name": "show_wardrobe",
-    "description": "Make a link to a page that shows the user's wardrobe photos grouped by category and "
-                   "subcategory, optionally limited to one category. Returns item counts per subcategory.",
-    "strict": True,
-    "input_schema": {
-        "type": "object",
-        "additionalProperties": False,
-        "properties": {
-            "category": {
-                "type": "string", "enum": ["all"] + CATEGORIES,
-                "description": "'all' for the whole wardrobe, or one category. Categories -> subcategories: "
-                               + "; ".join(f"{c}: {', '.join(s)}" for c, s in TAXONOMY.items()),
+TOOLS = [
+    {
+        "name": "show_wardrobe",
+        "description": "Make a link to a page that shows the user's wardrobe photos grouped by category and "
+        "subcategory, optionally limited to one category. Returns item counts per subcategory.",
+        "strict": True,
+        "input_schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": ["all"] + CATEGORIES,
+                    "description": "'all' for the whole wardrobe, or one category. Categories -> subcategories: "
+                    + "; ".join(f"{c}: {', '.join(s)}" for c, s in TAXONOMY.items()),
+                },
             },
+            "required": ["category"],
         },
-        "required": ["category"],
-    },
-}]
+    }
+]
 
 
 def run_tool(name: str, args: dict) -> tuple[dict, dict | None]:
@@ -59,8 +62,7 @@ def run_tool(name: str, args: dict) -> tuple[dict, dict | None]:
             items = [i for i in items if i["category"] == cat]
         counts = Counter(f"{i['category']}/{i['subcategory']}" for i in items)
         link = {
-            "label": f"Open your wardrobe ({len(items)} items)" if cat == "all"
-                     else f"Open {cat} ({len(items)} items)",
+            "label": f"Open your wardrobe ({len(items)} items)" if cat == "all" else f"Open {cat} ({len(items)} items)",
             "query_params": {} if cat == "all" else {"category": cat},
         }
         return {"total_items": len(items), "items_per_subcategory": dict(sorted(counts.items()))}, link
@@ -93,8 +95,9 @@ def chat(messages: list) -> tuple[str, list[dict]]:
                 output, link = run_tool(block.name, block.input)
                 if link:
                     links.append(link)
-                results.append({"type": "tool_result", "tool_use_id": block.id, "content": str(output),
-                                "is_error": "error" in output})
+                results.append(
+                    {"type": "tool_result", "tool_use_id": block.id, "content": str(output), "is_error": "error" in output}
+                )
         messages.append({"role": "user", "content": results})
     text = "".join(b.text for b in response.content if b.type == "text").strip()
     return text, links

@@ -5,12 +5,13 @@ Usage:
     python import_wardrobe.py               # import everything (skips items already in the DB)
     python import_wardrobe.py --report      # only print the accuracy report
 """
+
 import argparse
 from pathlib import Path
 
 import db
-from tagger import IMAGE_EXTS, MODEL, TAXONOMY, WARDROBE_DIR, tag_image
-from vocab import DATA_DIR
+from tagger import MODEL, TAG_ERRORS, tag_image
+from vocab import DATA_DIR, IMAGE_EXTS, TAXONOMY, WARDROBE_DIR
 
 # USD per million tokens. Check https://platform.claude.com/docs/en/about-claude/pricing
 PRICES = {
@@ -41,7 +42,7 @@ def import_all(root: Path, limit: int | None, model: str):
             continue
         try:
             tags, usage = tag_image(str(img), model=model)
-        except Exception as e:  # keep going if one image fails
+        except TAG_ERRORS as e:  # keep going if one image fails
             print(f"❌ {path}: {e}")
             continue
 
@@ -50,8 +51,9 @@ def import_all(root: Path, limit: int | None, model: str):
         tokens_out += usage.output_tokens
         done += 1
         mark = "✅" if (tags["category"], tags["subcategory"]) == (folder_cat, folder_sub) else "❗"
-        print(f"{mark} {img.name}: {tags['category']} / {tags['subcategory']} / {tags['item_type']} / "
-              f"{', '.join(tags['colors'])}")
+        print(
+            f"{mark} {img.name}: {tags['category']} / {tags['subcategory']} / {tags['item_type']} / {', '.join(tags['colors'])}"
+        )
 
     p_in, p_out = PRICES.get(model, (0, 0))
     cost = tokens_in / 1e6 * p_in + tokens_out / 1e6 * p_out
@@ -61,8 +63,7 @@ def import_all(root: Path, limit: int | None, model: str):
 
 def report():
     conn = db.connect()
-    rows = conn.execute("SELECT image_path, folder_category, folder_subcategory, category, subcategory "
-                        "FROM items").fetchall()
+    rows = conn.execute("SELECT image_path, folder_category, folder_subcategory, category, subcategory FROM items").fetchall()
     if not rows:
         print("No items yet.")
         return
@@ -75,8 +76,7 @@ def report():
     if wrong:
         print("Mismatches (folder → model):")
         for r in wrong:
-            print(f"  {r['folder_category']}/{r['folder_subcategory']} → {r['category']}/{r['subcategory']}"
-                  f"   {r['image_path']}")
+            print(f"  {r['folder_category']}/{r['folder_subcategory']} → {r['category']}/{r['subcategory']}   {r['image_path']}")
     conn.close()
 
 

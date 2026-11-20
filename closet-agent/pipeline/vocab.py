@@ -4,6 +4,7 @@ Used by tagger.py (what Claude may answer) and label_app.py (what you may answer
 so model tags and your manual labels can be compared directly.
 Edit the lists here; both sides pick up the change.
 """
+
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "database"  # photos + closet.db, shared with web/
@@ -50,15 +51,19 @@ COLOR_FAMILIES = {
     "metallic": "silver, gold",
     "multicolor": "several colours, none dominant",
 }
-COLOR_RULE = ("Main colour family first, then a second one only if it clearly covers a large part of the item. "
-              "Use multicolor only if no colour dominates.")
+COLOR_RULE = (
+    "Main colour family first, then a second one only if it clearly covers a large part of the item. "
+    "Use multicolor only if no colour dominates."
+)
 COLORS = list(COLOR_FAMILIES)
 COLORS_TEXT = "; ".join(f"{c} = {d}" for c, d in COLOR_FAMILIES.items())
 
 # Only solid vs patterned: fine pattern names are too hard to label consistently.
 PATTERNS = ["solid", "patterned"]
-PATTERN_TEXT = ("solid = one colour or plain fabric (texture like ribbing or cable knit, and a small logo, "
-                "still count as solid); patterned = stripes, checks, prints, graphics or a large logo")
+PATTERN_TEXT = (
+    "solid = one colour or plain fabric (texture like ribbing or cable knit, and a small logo, "
+    "still count as solid); patterned = stripes, checks, prints, graphics or a large logo"
+)
 
 # Warmth = the weather the item is comfortable in on its own (not layered). Tagged by the model.
 WARMTH = {
@@ -69,5 +74,6 @@ WARMTH = {
     4: "cool, 3–12°C / 37–54°F: wool sweaters, fleece, wool coats, leather boots, wool hats and scarves",
     5: "cold, below 3°C / 37°F: down jackets, parkas, snow boots, heavy knit hats and scarves",
 }
-WARMTH_RULE = ("Rate the item alone, not the outfit it might be layered in. "
-               "If between two levels, decide by fabric weight (thick vs thin).")
+WARMTH_RULE = (
+    "Rate the item alone, not the outfit it might be layered in. If between two levels, decide by fabric weight (thick vs thin)."
+)

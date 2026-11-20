@@ -1,4 +1,5 @@
 """Send one clothing image to Claude and get structured tags back."""
+
 import base64
 import io
 import os
@@ -6,9 +7,18 @@ import os
 import anthropic
 from dotenv import load_dotenv
 from PIL import Image
-
-from vocab import (CATEGORIES, COLOR_RULE, COLORS, COLORS_TEXT, IMAGE_EXTS, PATTERN_TEXT, PATTERNS,  # noqa: F401
-                   SUBCATEGORIES, TAXONOMY, WARDROBE_DIR, WARMTH, WARMTH_RULE)
+from vocab import (
+    CATEGORIES,
+    COLOR_RULE,
+    COLORS,
+    COLORS_TEXT,
+    PATTERN_TEXT,
+    PATTERNS,
+    SUBCATEGORIES,
+    TAXONOMY,
+    WARMTH,
+    WARMTH_RULE,
+)
 
 load_dotenv()
 
@@ -29,13 +39,18 @@ TAG_TOOL = {
         "properties": {
             "category": {"type": "string", "enum": CATEGORIES},
             "subcategory": {
-                "type": "string", "enum": SUBCATEGORIES,
+                "type": "string",
+                "enum": SUBCATEGORIES,
                 "description": f"Must belong to the chosen category. Category -> subcategories: {TAXONOMY_TEXT}",
             },
-            "item_type": {"type": "string", "description": "the specific item in a few words, e.g. oversized "
-                                                          "graphic t-shirt, wide-leg jeans, chelsea boots, midi wrap dress"},
+            "item_type": {
+                "type": "string",
+                "description": "the specific item in a few words, e.g. oversized "
+                "graphic t-shirt, wide-leg jeans, chelsea boots, midi wrap dress",
+            },
             "colors": {
-                "type": "array", "items": {"type": "string", "enum": COLORS},
+                "type": "array",
+                "items": {"type": "string", "enum": COLORS},
                 "description": f"1 or 2 entries. {COLOR_RULE} Families: {COLORS_TEXT}",
             },
             "pattern": {"type": "string", "enum": PATTERNS, "description": PATTERN_TEXT},
@@ -43,11 +58,10 @@ TAG_TOOL = {
             "description": {
                 "type": "string",
                 "description": "One sentence with distinguishing details (collar, buttons, fit, logos) "
-                               "that would help recognise this exact item in an outfit photo.",
+                "that would help recognise this exact item in an outfit photo.",
             },
         },
-        "required": ["category", "subcategory", "item_type", "colors", "pattern",
-                     "warmth", "description"],
+        "required": ["category", "subcategory", "item_type", "colors", "pattern", "warmth", "description"],
     },
 }
 
@@ -57,6 +71,10 @@ PROMPT = (
 )
 
 client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from .env
+
+# What tag_image can raise for one photo: the API call failed, the image could not be read,
+# or the reply had no tags / a missing field. Callers skip that photo and go on.
+TAG_ERRORS = (anthropic.APIError, OSError, ValueError, KeyError)
 
 
 def load_image_b64(path: str) -> str:
@@ -91,14 +109,15 @@ def tag_image(path: str, model: str = MODEL):
         max_tokens=1024,
         tools=[TAG_TOOL],
         tool_choice={"type": "tool", "name": "save_tags"},
-        messages=[{
-            "role": "user",
-            "content": [
-                {"type": "image",
-                 "source": {"type": "base64", "media_type": "image/jpeg", "data": load_image_b64(path)}},
-                {"type": "text", "text": PROMPT},
-            ],
-        }],
+        messages=[
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": load_image_b64(path)}},
+                    {"type": "text", "text": PROMPT},
+                ],
+            }
+        ],
     )
     for block in response.content:
         if block.type == "tool_use":

@@ -7,6 +7,7 @@ category/subcategory to the new folder (moving a photo = correcting its subcateg
 Usage:  python sync_labels.py          # show what would change
         python sync_labels.py --apply  # write the changes
 """
+
 import argparse
 import json
 from pathlib import Path
