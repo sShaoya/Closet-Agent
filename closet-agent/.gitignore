@@ -1,0 +1,19 @@
+# secrets
+.env
+.env.local
+
+# Python
+.venv/
+__pycache__/
+pipeline/.thumbs/
+
+# personal data: photos and the database stay local (not in git)
+database/
+
+# web
+web/node_modules/
+web/.next/
+.tools/
+web/.cache/
+web/.models/
+.verify/

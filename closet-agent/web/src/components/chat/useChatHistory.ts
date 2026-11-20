@@ -1,0 +1,35 @@
+// useChatHistory: the chat's history (lib/chatHistory.ts) as React state. Must run in the browser (see ChatLoader).
+import { useSyncExternalStore } from "react";
+import {
+  addError,
+  addMessage,
+  appendApiMessages,
+  clearHistory,
+  createChatStore,
+  setApiMessages,
+  setReview,
+} from "@/lib/chatHistory";
+import type { ChatMessage, Review } from "@/lib/types";
+
+let store: ReturnType<typeof createChatStore> | null = null;
+const getStore = () => (store ??= createChatStore(localStorage));
+
+export function useChatHistory() {
+  const s = getStore();
+  const { messages, apiMessages } = useSyncExternalStore(s.subscribe, s.snapshot);
+  return {
+    messages,
+    apiMessages,
+    /** Show a new message. */
+    add: (m: ChatMessage) => s.update(addMessage(m)),
+    /** Show an error as a red message (not sent to Claude). */
+    addError: (e: unknown) => s.update(addError(e)),
+    /** Update the review card in message number `index`. */
+    setReview: (index: number, review: Review) => s.update(setReview(index, review)),
+    /** Replace / extend what Claude gets next turn. */
+    setApiMessages: (m: unknown[]) => s.update(setApiMessages(m)),
+    appendApiMessages: (m: unknown[]) => s.update(appendApiMessages(m)),
+    /** Start a new chat. */
+    reset: () => s.update(clearHistory()),
+  };
+}

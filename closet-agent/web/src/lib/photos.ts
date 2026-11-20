@@ -1,0 +1,43 @@
+// Resized copies of photos (originals are up to several MB), cached on disk as WebP.
+// Item photos: /api/photos (browser) and the outfit matcher (photos sent to Claude).
+// Outfit photos: /api/outfits/:id/photo (calendar thumbnails).
+import fs from "node:fs/promises";
+import path from "node:path";
+import sharp from "sharp";
+import { dataFile } from "@/lib/paths";
+import { photoFile } from "@/lib/storage";
+import type { Item, Outfit } from "@/lib/types";
+
+const CACHE_DIR = path.join(process.cwd(), ".cache", "photos");
+export const PHOTO_WIDTHS = [160, 320, 480, 800, 1200];
+
+/** The cached size to use for a requested width (snapping keeps the cache small). */
+export function snapWidth(width: number): number {
+  return PHOTO_WIDTHS.find((x) => x >= width) ?? PHOTO_WIDTHS.at(-1)!;
+}
+
+/** WebP of `src`, at most `width` px on its longest side, transparent areas made white. Cached as `<key>-<w>.webp`
+ * and rebuilt when the original is newer. */
+export async function resizedImage(src: string, key: string, width: number, cacheDir: string = CACHE_DIR): Promise<Buffer> {
+  const w = snapWidth(width);
+  const cached = path.join(cacheDir, `${key}-${w}.webp`);
+  const [s, c] = await Promise.all([fs.stat(src), fs.stat(cached).catch(() => null)]);
+  if (c && c.mtimeMs >= s.mtimeMs) return fs.readFile(cached);
+  const body = await sharp(src)
+    .rotate() // respect EXIF orientation
+    .resize({ width: w, height: w, fit: "inside", withoutEnlargement: true })
+    .flatten({ background: "#ffffff" })
+    .webp({ quality: 80 })
+    .toBuffer();
+  await fs.mkdir(cacheDir, { recursive: true });
+  await fs.writeFile(cached, body);
+  return body;
+}
+
+export function resizedPhoto(item: Item, width: number): Promise<Buffer> {
+  return resizedImage(photoFile(item), String(item.id), width);
+}
+
+export function resizedOutfitPhoto(outfit: Outfit, width: number): Promise<Buffer> {
+  return resizedImage(dataFile(outfit.photoPath), `outfit-${outfit.id}`, width);
+}

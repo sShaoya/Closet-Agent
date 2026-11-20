@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *.ts|*.tsx|*.js|*.jsx|*.mjs) npx prettier --write \"$f\" >/dev/null && npx eslint --fix \"$f\" 1>&2 || exit 2 ;; *.css|*.json|*.md) npx prettier --write \"$f\" >/dev/null ;; *.py) ruff format \"$f\" >/dev/null && ruff check --fix \"$f\" 1>&2 || exit 2 ;; esac"
+          }
+        ]
+      }
+    ]
+  }
+}

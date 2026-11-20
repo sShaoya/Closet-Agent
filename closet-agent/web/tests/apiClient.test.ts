@@ -1,0 +1,56 @@
+import { describe, expect, it, vi } from "vitest";
+import { analyzeOutfitPhoto, finalizeOutfit, sendMessage } from "@/lib/apiClient";
+import { newReview } from "@/lib/review";
+
+const fetchReturning = (body: unknown, status = 200) => vi.fn<typeof fetch>(async () => Response.json(body, { status }));
+
+describe("sendMessage", () => {
+  it("posts the conversation with the new user message", async () => {
+    const f = fetchReturning({ text: "hey", messages: [] });
+    expect(await sendMessage([{ role: "user", content: "a" }], "b", f)).toEqual({ text: "hey", messages: [] });
+    const [url, init] = f.mock.calls[0];
+    expect(url).toBe("/api/chat");
+    expect(JSON.parse(init!.body as string).messages).toEqual([
+      { role: "user", content: "a" },
+      { role: "user", content: "b" },
+    ]);
+  });
+  it("throws the server's error message", async () => {
+    await expect(sendMessage([], "x", fetchReturning({ error: "Claude API error" }, 502))).rejects.toThrow("Claude API error");
+  });
+  it("throws a generic message when the error isn't JSON", async () => {
+    const f = vi.fn(async () => new Response("<html>", { status: 500 }));
+    await expect(sendMessage([], "x", f)).rejects.toThrow("Request failed (500)");
+  });
+});
+
+describe("analyzeOutfitPhoto", () => {
+  it("returns just the text when it isn't an outfit photo", async () => {
+    expect(await analyzeOutfitPhoto("abc", fetchReturning({ isOutfit: false, text: "That's a cat!" }))).toEqual({
+      text: "That's a cat!",
+    });
+  });
+  it("builds the review card from the suggested pieces", async () => {
+    const pieces = [{ detected: { type: "shoes", itemType: "sneakers" }, suggestion: null, confidence: null, alternatives: [] }];
+    const r = await analyzeOutfitPhoto("abc", fetchReturning({ isOutfit: true, text: "Found 1", draftId: "d-123", pieces }));
+    expect(r.review).toEqual(newReview("d-123", pieces));
+  });
+});
+
+describe("finalizeOutfit", () => {
+  const item = { id: 5, itemType: "", category: "shoes", subcategory: "shoes", photoUrl: "" };
+  const review = newReview("d-123", [
+    { detected: { type: "shoes", itemType: "x" }, suggestion: item, confidence: "high", alternatives: [] },
+  ]);
+
+  it("sends the confirmed item ids and returns the collage", async () => {
+    const f = fetchReturning({ isSaved: true, text: "Saved", outfitId: 1, collageUrl: "/api/outfits/1/collage" });
+    expect(await finalizeOutfit(review, "2026-11-16", f)).toEqual({ text: "Saved", collageUrl: "/api/outfits/1/collage" });
+    expect(JSON.parse(f.mock.calls[0][1]!.body as string)).toEqual({ draftId: "d-123", itemIds: [5], date: "2026-11-16" });
+  });
+  it("throws the server's message when nothing was saved", async () => {
+    await expect(finalizeOutfit(review, "2026-11-16", fetchReturning({ isSaved: false, text: "expired" }))).rejects.toThrow(
+      "expired",
+    );
+  });
+});

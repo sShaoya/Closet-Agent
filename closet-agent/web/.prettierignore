@@ -1,0 +1,5 @@
+.next/
+.cache/
+.models/
+node_modules/
+next-env.d.ts

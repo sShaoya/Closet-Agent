@@ -1,0 +1,18 @@
+// GET /api/outfits/:id/photo?w=320 -> the outfit's original photo, resized and cached (calendar thumbnails).
+import { getOutfit } from "@/lib/db/outfits";
+import { resizedOutfitPhoto } from "@/lib/photos";
+
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const outfit = getOutfit(Number(id));
+  if (!outfit) return new Response("Not found", { status: 404 });
+  const width = Number(new URL(request.url).searchParams.get("w")) || 320;
+  try {
+    const body = await resizedOutfitPhoto(outfit, width);
+    return new Response(new Uint8Array(body), {
+      headers: { "Content-Type": "image/webp", "Cache-Control": "private, max-age=86400" },
+    });
+  } catch {
+    return new Response("Photo file missing", { status: 404 });
+  }
+}

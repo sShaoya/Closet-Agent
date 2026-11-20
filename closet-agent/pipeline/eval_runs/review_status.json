@@ -1,0 +1,72 @@
+{
+  "claude-haiku-5-5": {
+    "wardrobe/accessories/bags/16E5A5A3-45FB-5ED9-AAD2-BF91942C79A7.png": {
+      "main color": "agreed with Claude"
+    },
+    "wardrobe/accessories/bags/F88D160F-C03F-5D64-8A19-501C8BD26465.png": {
+      "main color": "kept mine"
+    },
+    "wardrobe/accessories/hats/05EEE9F1-4741-55C8-B69E-39334804FCE7.png": {
+      "main color": "agreed with Claude"
+    },
+    "wardrobe/accessories/hats/52CAA1AB-8DC9-5B92-9981-D8BFD028BFA2.png": {
+      "main color": "kept mine"
+    },
+    "wardrobe/accessories/socks/1B22BF50-DDC6-5A5B-BE51-F33EB230DB3F.png": {
+      "main color": "kept mine"
+    },
+    "wardrobe/upper_body/tops/14843C8D-42E1-59BA-A519-77D6B6D21F6B.png": {
+      "subcategory": "kept mine"
+    },
+    "wardrobe/upper_body/t-shirt/FED06C9B-DC59-502D-AAB6-1CA6B74744DA.png": {
+      "subcategory": "agreed with Claude"
+    },
+    "wardrobe/upper_body/jacket/BFA59E2A-4773-5AB1-A895-5686F94EA06E.png": {
+      "main color": "kept mine"
+    },
+    "wardrobe/upper_body/jersey/1377BBBB-B481-5E63-A6E1-C110697E641B.png": {
+      "subcategory": "kept mine",
+      "main color": "agreed with Claude"
+    },
+    "wardrobe/upper_body/fleece/86D63F15-0A95-5C84-8744-4DAD93A94D7F.png": {
+      "subcategory": "kept mine"
+    },
+    "wardrobe/upper_body/coat/D9F33786-4B00-53A0-B211-3D013ADD1344.png": {
+      "main color": "kept mine"
+    },
+    "wardrobe/upper_body/coat/7814F2ED-FA33-5880-9DF7-3D706A45B77D.png": {
+      "main color": "kept mine"
+    },
+    "wardrobe/upper_body/blazer/CA9ED328-2E98-5420-949C-24F75AFD5662.png": {
+      "pattern": "agreed with Claude",
+      "main color": "kept mine"
+    },
+    "wardrobe/lower_body/shorts/DAF68946-60CB-5023-9DA6-657C232FA90C.png": {
+      "main color": "kept mine"
+    },
+    "wardrobe/lower_body/pants/EC7AC931-935F-5C65-B4BD-A51E44E9A2DA.png": {
+      "main color": "kept mine"
+    },
+    "wardrobe/dress/1B393606-BA11-5211-913E-EA4A48373AF5.png": {
+      "main color": "agreed with Claude"
+    },
+    "wardrobe/accessories/scarves/75EB6252-BAEB-5C25-B3C9-C693DFF0B0B9.png": {
+      "pattern": "agreed with Claude"
+    },
+    "wardrobe/accessories/bags/5DA9B477-7FCA-53E1-8C5C-F87692004116.png": {
+      "pattern": "kept mine"
+    },
+    "wardrobe/accessories/belts/5CCD31E4-3371-5513-8633-66E9FC4CE1D6.png": {
+      "pattern": "kept mine"
+    },
+    "wardrobe/accessories/belts/BC046A84-5C51-5211-A09B-1AE51E079EC3.png": {
+      "pattern": "kept mine"
+    },
+    "wardrobe/accessories/socks/DD9223F6-612F-5AA5-B624-AE66A332DEC7.png": {
+      "main color": "kept mine"
+    },
+    "wardrobe/upper_body/jersey/E236F722-56FD-5C9B-844B-20E6ED5AB78A.png": {
+      "subcategory": "kept mine"
+    }
+  }
+}

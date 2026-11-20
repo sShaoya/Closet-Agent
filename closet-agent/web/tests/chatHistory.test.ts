@@ -1,0 +1,94 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  addError,
+  addMessage,
+  appendApiMessages,
+  clearHistory,
+  createChatStore,
+  parseSaved,
+  setReview,
+  STORAGE_KEY,
+} from "@/lib/chatHistory";
+
+const memoryStorage = (initial: Record<string, string> = {}) => {
+  const data = { ...initial };
+  return { data, getItem: (k: string) => data[k] ?? null, setItem: (k: string, v: string) => void (data[k] = v) };
+};
+
+describe("parseSaved", () => {
+  it("returns an empty chat for nothing or junk", () => {
+    expect(parseSaved(null)).toEqual({ messages: [], apiMessages: [] });
+    expect(parseSaved("{oops")).toEqual({ messages: [], apiMessages: [] });
+  });
+  it("reads chats saved with older field names", () => {
+    const old = JSON.stringify({
+      bubbles: [
+        { role: "assistant", text: "boom", error: true },
+        {
+          role: "assistant",
+          text: "check",
+          review: {
+            draftId: "x",
+            status: "done",
+            rows: [{ key: "d0", detected: null, item: null, confirmed: true, alternatives: [] }],
+          },
+        },
+      ],
+      apiMessages: [{ role: "user", content: "hi" }],
+    });
+    const h = parseSaved(old);
+    expect(h.messages[0]).toEqual({ role: "assistant", text: "boom", isError: true });
+    expect(h.messages[1].review!.rows[0]).toEqual({ key: "d0", detected: null, item: null, isConfirmed: true, alternatives: [] });
+    expect(h.apiMessages).toHaveLength(1);
+  });
+});
+
+describe("createChatStore", () => {
+  it("saves every change and notifies subscribers", () => {
+    const storage = memoryStorage();
+    const store = createChatStore(storage);
+    const listener = vi.fn();
+    const unsubscribe = store.subscribe(listener);
+
+    store.update(addMessage({ role: "user", text: "hi" }));
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(storage.data[STORAGE_KEY]).messages).toEqual([{ role: "user", text: "hi" }]);
+
+    unsubscribe();
+    store.update(clearHistory());
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(store.snapshot()).toEqual({ messages: [], apiMessages: [] });
+  });
+
+  it("loads what was saved, and returns the same snapshot until something changes", () => {
+    const storage = memoryStorage({
+      [STORAGE_KEY]: JSON.stringify({ messages: [{ role: "user", text: "saved" }], apiMessages: [] }),
+    });
+    const store = createChatStore(storage);
+    expect(store.snapshot().messages[0].text).toBe("saved");
+    expect(store.snapshot()).toBe(store.snapshot()); // useSyncExternalStore needs a stable snapshot
+  });
+});
+
+describe("changes", () => {
+  const empty = { messages: [], apiMessages: [] };
+  it("addError adds a red message", () => {
+    expect(addError(new Error("nope"))(empty).messages).toEqual([{ role: "assistant", text: "⚠️ nope", isError: true }]);
+  });
+  it("setReview replaces only that message's review", () => {
+    const h = {
+      messages: [
+        { role: "user" as const, text: "a" },
+        { role: "assistant" as const, text: "b" },
+      ],
+      apiMessages: [],
+    };
+    const review = { draftId: "x", rows: [], status: "done" as const };
+    const next = setReview(1, review)(h);
+    expect(next.messages[1].review).toBe(review);
+    expect(next.messages[0]).toBe(h.messages[0]);
+  });
+  it("appendApiMessages keeps earlier ones", () => {
+    expect(appendApiMessages([2, 3])({ messages: [], apiMessages: [1] }).apiMessages).toEqual([1, 2, 3]);
+  });
+});
