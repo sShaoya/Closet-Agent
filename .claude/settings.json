@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *.ts|*.tsx|*.js|*.jsx|*.mjs) npx prettier --write \"$f\" >/dev/null && npx eslint --fix \"$f\" 1>&2 || exit 2 ;; *.css|*.json|*.md) npx prettier --write \"$f\" >/dev/null ;; *.py) ruff format \"$f\" >/dev/null && ruff check --fix \"$f\" 1>&2 || exit 2 ;; esac"
+            "command": "f=$(jq -r '.tool_input.file_path // empty'); A=\"$CLAUDE_PROJECT_DIR/closet-agent\"; export PATH=\"$A/.tools/node/bin:$A/.venv/bin:$PATH\"; case \"$f\" in *.ts|*.tsx|*.js|*.jsx|*.mjs) cd \"$A/web\" && npx --no-install prettier --write \"$f\" >/dev/null && npx --no-install eslint --fix \"$f\" 1>&2 || exit 2 ;; *.css|*.json|*.md) cd \"$A/web\" && npx --no-install prettier --write \"$f\" >/dev/null ;; *.py) ruff format \"$f\" >/dev/null && ruff check --fix \"$f\" 1>&2 || exit 2 ;; esac"
           }
         ]
       }
