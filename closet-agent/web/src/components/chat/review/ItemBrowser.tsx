@@ -3,7 +3,7 @@
 // Inside the item picker: category tabs -> subcategory pills -> photo grid (suggestions first).
 // Suspends until the wardrobe catalog has loaded (React's use(); the picker shows "Loading…").
 import { use, useState } from "react";
-import ItemGrid from "@/components/chat/ItemGrid";
+import ItemGrid from "@/components/chat/review/ItemGrid";
 import { loadCatalog, pickerItems } from "@/lib/catalog";
 import { pretty } from "@/lib/format";
 import type { ItemSummary } from "@/lib/types";

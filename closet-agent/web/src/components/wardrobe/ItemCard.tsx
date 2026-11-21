@@ -1,6 +1,6 @@
 // One wardrobe item: tile + colour dots, warmth, and how often / when it was last worn.
 import { Thermometer } from "lucide-react";
-import ItemTile from "@/components/ItemTile";
+import ItemTile from "@/components/shared/ItemTile";
 import { shortDate } from "@/lib/dates";
 import type { Item, WearStat } from "@/lib/types";
 import { photoUrl } from "@/lib/wardrobe";

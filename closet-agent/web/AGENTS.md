@@ -88,6 +88,10 @@ database/                 # real data: wardrobe photos, closet.db, outfits/ (tes
   (a line or two each). When a component has two different layouts, return early (`if (message.role === "user") return <UserMessage … />;`)
   instead of wrapping both in one big `cond ? (…) : (…)`. Small layouts can stay in the same component (as in
   `UserMessage`); move a layout into its own component only when it's long (roughly 15+ lines of JSX) or reused.
+- Use `useRef` only for the cases below. Anything shown on screen goes in state (`useState`), not a ref.
+  - calling a DOM method: `inputRef.current?.click()` (opening a hidden file input, as in `ChatInput`), `inputRef.current?.focus()`
+  - reading a file input's selected files
+  - storing a mutable value that doesn't affect rendering
 
 ### Naming
 

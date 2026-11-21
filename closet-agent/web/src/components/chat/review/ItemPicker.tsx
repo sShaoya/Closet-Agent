@@ -4,7 +4,7 @@
 // shown once the wardrobe has loaded.
 import { X } from "lucide-react";
 import { Suspense } from "react";
-import ItemBrowser from "@/components/chat/ItemBrowser";
+import ItemBrowser from "@/components/chat/review/ItemBrowser";
 import type { ItemSummary } from "@/lib/types";
 
 export default function ItemPicker({

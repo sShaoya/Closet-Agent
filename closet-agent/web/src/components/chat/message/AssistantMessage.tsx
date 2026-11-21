@@ -3,7 +3,7 @@
 // A message from Claude, on the left: its text (Markdown), with the outfit collage above it or the review card
 // below it, if attached. Errors are the same box in red.
 import Markdown from "react-markdown";
-import OutfitReview from "@/components/chat/OutfitReview";
+import OutfitReview from "@/components/chat/review/OutfitReview";
 import type { ChatMessage, Review } from "@/lib/types";
 
 export default function AssistantMessage({

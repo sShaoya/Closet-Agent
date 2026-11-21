@@ -37,7 +37,7 @@ Preconditions:
 
 ## Gotchas
 
-- Not yet driven end to end by this skill (it costs Claude calls). The first run should confirm these names and timings and update this file.
+- Driven end to end on 2026-11-20 (phone viewport): analysis took under a minute, the collage about 15 s. Adding an item that is already on the card saves it once.
 - Claude's piece names and suggestions vary between runs. Assert structure (rows, buttons, counts, saved items), not wording.
 - `Confirm`, `Change`, and `Remove` repeat on every row: use `--nth` and re-read `b text` after each change, because rows reorder only when removed or added.
 - The picker's item tiles are buttons whose name contains the item's name (photo alt + caption): click them with `--contains`. The tabs inside the picker are buttons too (not links), named in normal case (`Lower body`).

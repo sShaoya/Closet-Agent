@@ -1,5 +1,5 @@
 // A grid of item tiles to pick from (item picker).
-import ItemTile from "@/components/ItemTile";
+import ItemTile from "@/components/shared/ItemTile";
 import type { ItemSummary } from "@/lib/types";
 
 export default function ItemGrid({ items, pickItem }: { items: ItemSummary[]; pickItem: (item: ItemSummary) => void }) {
