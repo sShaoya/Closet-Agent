@@ -9,7 +9,7 @@
 //   viewport phone|desktop            390x844 touch phone, or 1280x900 (remembered for later commands)
 //   click <name> [--role button|link|tab|any] [--contains] [--nth N]   click the Nth match (default 1); waits until enabled
 //   fill <placeholder|label> <text>   fill an input found by placeholder or label
-//   upload <file>                     choose a file in the page's file input (what the 📷 picker does)
+//   upload <file>                     choose a file in the page's file input (what the camera picker does)
 //   press <key>                       press a key, e.g. Escape, Enter, Tab (Playwright key names)
 //   click-at <x> <y>                  click a point of the viewport (e.g. outside a modal), in CSS pixels
 //   wait-text <text> [--timeout ms]   wait until text is visible (substring; default 20000 ms)

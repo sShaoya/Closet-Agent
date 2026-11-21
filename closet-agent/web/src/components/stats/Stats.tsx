@@ -55,7 +55,9 @@ export default async function Stats({ searchParams }: { searchParams: PageProps<
 
       <StatsSection
         title="Most worn"
-        empty={most.length === 0 ? "No outfits logged in this period yet. Send one from the chat with 📷." : undefined}
+        empty={
+          most.length === 0 ? "No outfits logged in this period yet. Send one from the chat with the camera button." : undefined
+        }
       >
         {most.map((r, i) => (
           <StatRow key={r.item.id} rank={i + 1} row={r} />

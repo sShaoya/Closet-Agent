@@ -11,7 +11,7 @@ export default function ReviewButton({
   return (
     <button
       onClick={onClick}
-      className={`rounded-full px-2.5 py-1 text-xs ${isPrimary ? "bg-neutral-900 text-white" : "border border-neutral-300 bg-white hover:bg-neutral-100"}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs ${isPrimary ? "bg-neutral-900 text-white" : "border border-neutral-300 bg-white hover:bg-neutral-100"}`}
     >
       {children}
     </button>

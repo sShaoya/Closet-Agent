@@ -2,6 +2,7 @@
 
 // Review card for an outfit photo: confirm / change / remove each detected piece, add missing ones,
 // then "Make collage" once everything is confirmed. The edits themselves are in lib/review.ts.
+import { Check, X } from "lucide-react";
 import { useState } from "react";
 import ItemPicker from "@/components/chat/ItemPicker";
 import ReviewButton from "@/components/chat/ReviewButton";
@@ -59,12 +60,18 @@ export default function OutfitReview({
               <div className="mt-1 flex flex-wrap gap-1.5">
                 {r.item && !r.isConfirmed && (
                   <ReviewButton isPrimary onClick={() => handleConfirm(r.key)}>
-                    ✓ Confirm
+                    <Check size={14} /> Confirm
                   </ReviewButton>
                 )}
-                {r.item && r.isConfirmed && <span className="py-1 text-xs font-medium text-green-700">✓ Confirmed</span>}
+                {r.item && r.isConfirmed && (
+                  <span className="flex items-center gap-1 py-1 text-xs font-medium text-green-700">
+                    <Check size={14} /> Confirmed
+                  </span>
+                )}
                 <ReviewButton onClick={() => handleChangeItem(r.key)}>{r.item ? "Change" : "Pick from wardrobe"}</ReviewButton>
-                <ReviewButton onClick={() => handleRemove(r.key)}>✕ Remove</ReviewButton>
+                <ReviewButton onClick={() => handleRemove(r.key)}>
+                  <X size={14} /> Remove
+                </ReviewButton>
               </div>
             )}
           </div>

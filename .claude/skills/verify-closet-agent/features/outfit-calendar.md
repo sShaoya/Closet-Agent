@@ -12,7 +12,7 @@ The Calendar page shows a month as a Monday-first grid. A day with a logged outf
 
 ## How to get to it (user POV)
 
-- Desktop: choose `📅 Calendar` in the left menu.
+- Desktop: choose `Calendar` in the left menu.
 - Phone: tap `Open menu`, then `Calendar`.
 - Direct URL: `/calendar`, `/calendar?month=2026-11`, `/calendar?month=2026-11&day=2026-11-14` (opens the modal).
 

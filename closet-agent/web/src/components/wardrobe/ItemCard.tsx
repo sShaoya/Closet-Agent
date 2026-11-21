@@ -1,4 +1,5 @@
 // One wardrobe item: tile + colour dots, warmth, and how often / when it was last worn.
+import { Thermometer } from "lucide-react";
 import ItemTile from "@/components/ItemTile";
 import { shortDate } from "@/lib/dates";
 import type { Item, WearStat } from "@/lib/types";
@@ -34,8 +35,9 @@ export default function ItemCard({ item, stat }: { item: Item; stat?: WearStat }
             style={{ background: SWATCH[c] ?? "#ddd" }}
           />
         ))}
-        <span className="ml-auto text-[10px] text-neutral-400" title="warmth 0–5">
-          🌡{t.warmth}
+        <span className="ml-auto flex items-center text-[10px] text-neutral-400" title="warmth 0–5">
+          <Thermometer size={11} />
+          {t.warmth}
         </span>
       </div>
       <p className={`mt-1 text-[11px] ${stat ? "text-neutral-600" : "text-neutral-400"}`}>

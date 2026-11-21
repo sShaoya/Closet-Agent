@@ -1,8 +1,10 @@
 "use client";
 
-// The bar at the bottom of the chat: new chat (↺), attach an outfit photo (📷), text box, Send.
-// A photo is only attached when picked (preview + ✕); Send sends it, with the typed text as a caption.
+// The bar at the bottom of the chat: new chat, attach an outfit photo (camera), text box, Send.
+// A photo is only attached when picked (preview + ×); Send sends it, with the typed text as a caption.
+import { Camera, RotateCcw } from "lucide-react";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import AttachedPhoto from "@/components/chat/AttachedPhoto";
 import { shrinkPhoto } from "@/lib/shrinkPhoto";
 
 // previewUrl: a small data URL (nothing to free later); null if the browser can't read the image (Send then reports it).
@@ -46,31 +48,12 @@ export default function ChatInput({
 
   const handleAttachClick = () => fileRef.current?.click();
   const handleRemovePhoto = () => setPhoto(null);
+  const attachLabel = photo ? "Replace the outfit photo" : "Attach an outfit photo";
   const handleTextChange = (e: ChangeEvent<HTMLInputElement>) => setText(e.target.value);
 
   return (
     <div className="sticky bottom-0 border-t border-neutral-200 bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-      {photo && (
-        <div className="mb-2 flex items-center gap-2">
-          <div className="relative">
-            {photo.previewUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- local preview
-              <img src={photo.previewUrl} alt="Attached outfit photo" className="h-20 w-16 rounded-lg object-cover" />
-            ) : (
-              <div className="flex h-20 w-16 items-center justify-center rounded-lg bg-neutral-100 text-2xl">📷</div>
-            )}
-            <button
-              type="button"
-              onClick={handleRemovePhoto}
-              aria-label="Remove photo"
-              className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-neutral-900 text-sm leading-6 text-white"
-            >
-              ×
-            </button>
-          </div>
-          <p className="text-xs text-neutral-500">Outfit photo attached. Add a note if you like, then tap Send.</p>
-        </div>
-      )}
+      {photo && <AttachedPhoto previewUrl={photo.previewUrl} onRemove={handleRemovePhoto} />}
 
       <form onSubmit={handleSubmit} className="flex items-center gap-2">
         {hasMessages && (
@@ -81,7 +64,7 @@ export default function ChatInput({
             aria-label="New chat"
             className="rounded-full p-2 text-neutral-500 hover:bg-neutral-100"
           >
-            ↺
+            <RotateCcw size={20} />
           </button>
         )}
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={handlePhotoPicked} />
@@ -89,11 +72,11 @@ export default function ChatInput({
           type="button"
           onClick={handleAttachClick}
           disabled={isBusy}
-          title={photo ? "Replace the outfit photo" : "Attach an outfit photo"}
-          aria-label={photo ? "Replace the outfit photo" : "Attach an outfit photo"}
-          className="rounded-full p-2 text-xl hover:bg-neutral-100 disabled:opacity-40"
+          title={attachLabel}
+          aria-label={attachLabel}
+          className="rounded-full p-2 text-neutral-700 hover:bg-neutral-100 disabled:opacity-40"
         >
-          📷
+          <Camera size={22} />
         </button>
         <input
           value={text}

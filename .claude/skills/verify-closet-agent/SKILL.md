@@ -5,7 +5,7 @@ description: Drive the Closet Agent web app (Next.js wardrobe assistant in close
 
 # Verify Closet Agent
 
-Closet Agent is a phone-first web app: a chat (text + outfit photos → review card → collage), a Wardrobe browser, a Stats page and an outfit Calendar, behind a left menu (☰ drawer on phones). This skill builds the current code, serves it on its own port against a **copy** of `database/`, and drives it with **Playwright** (`@playwright/test` in `web/`) connected to a headless Google Chrome through `scripts/browser.mjs`. Playwright doesn't download its own browsers here: it attaches to the installed Chrome that `launch` starts, so page state carries over from one command to the next.
+Closet Agent is a phone-first web app: a chat (text + outfit photos → review card → collage), a Wardrobe browser, a Stats page and an outfit Calendar, behind a left menu (a drawer on phones). This skill builds the current code, serves it on its own port against a **copy** of `database/`, and drives it with **Playwright** (`@playwright/test` in `web/`) connected to a headless Google Chrome through `scripts/browser.mjs`. Playwright doesn't download its own browsers here: it attaches to the installed Chrome that `launch` starts, so page state carries over from one command to the next.
 
 All commands below use `V=/Users/shaoya/Desktop/Closet-Agent/.claude/skills/verify-closet-agent/scripts/verify.sh`. In zsh, wrap the browser in a function — `b() { "$V" browser "$@"; }` — because `B="$V browser"; $B …` does not split into words.
 
@@ -43,7 +43,7 @@ b fill "Ask about your wardrobe…" "hi"    # fill an input found by placeholder
 b upload /abs/path/photo.jpg              # setInputFiles on the chat's hidden photo input
 b press Escape                            # press a key
 b click-at 5 5                            # click a viewport point (e.g. outside a modal)
-b wait-text "← Lower body"                # wait for visible text (substring, any case; default 20 s; --timeout ms)
+b wait-text "Upper body"                  # wait for visible text (substring, any case; default 20 s; --timeout ms)
 b wait-gone "Thinking…" --timeout 90000   # wait for text to disappear
 b text [--out f.txt]                      # visible text
 b aria f.aria.yml                         # Playwright ARIA snapshot (YAML: roles, names, levels, link URLs)
@@ -55,7 +55,7 @@ b eval "localStorage.getItem('closet-agent-chat-v2')"   # read-only page checks
 - Names are Playwright accessible names: the aria-label if there is one, else the element's DOM text. They are exact and case-sensitive unless you pass `--contains`, and CSS `uppercase` doesn't count: the tab shows `LOWER BODY` but is named `Lower body`. A `title` alone doesn't name an element that has content, so icon buttons carry an `aria-label` (`New chat`, `Attach an outfit photo`).
 - When a click finds nothing, the error lists every visible button, link and tab name: pick from that list, don't guess. `b aria` shows the same names in context.
 - Prefer the stable handles listed in the feature files (aria-labels such as `Open menu`, `Close menu`, `Remove photo`, `Close`; button text such as `Send`, `Make collage`).
-- Don't click the 📷 button: it opens a file chooser. `b upload` sets the file on the same input, which is what choosing a file does.
+- Don't click the camera button: it opens a file chooser. `b upload` sets the file on the same input, which is what choosing a file does.
 
 ## Evidence
 

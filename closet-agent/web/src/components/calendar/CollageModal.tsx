@@ -3,6 +3,7 @@
 // A day's outfit collages in a modal (native <dialog>: Esc, focus trap and the dimmed backdrop come with it).
 // It opens when rendered (the page renders it for ?day=…); closing it — ×, Esc or a tap outside — returns to the
 // month's URL.
+import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 // Ref callback: show as a modal once the element is in the page. Braces matter: a ref callback may only return a cleanup.
@@ -36,8 +37,8 @@ export default function CollageModal({
       <div className="flex items-center border-b border-neutral-200 px-4 py-3">
         <p className="font-semibold">{title}</p>
         <form method="dialog" className="ml-auto">
-          <button aria-label="Close" className="rounded-full px-2 text-xl text-neutral-500 hover:bg-neutral-100">
-            ×
+          <button aria-label="Close" className="rounded-full p-1 text-neutral-500 hover:bg-neutral-100">
+            <X size={20} />
           </button>
         </form>
       </div>

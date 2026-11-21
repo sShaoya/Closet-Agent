@@ -1,15 +1,16 @@
 "use client";
 
-// Left-side menu. Computer: always visible on the left. Phone: a top bar with ☰ that slides the menu in.
+// Left-side menu. Computer: always visible on the left. Phone: a top bar with a menu button that slides the menu in.
+import { CalendarDays, ChartColumn, Menu, MessageCircle, Shirt, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 const LINKS = [
-  { href: "/", label: "Chat", icon: "💬" },
-  { href: "/wardrobe", label: "Wardrobe", icon: "👗" },
-  { href: "/stats", label: "Stats", icon: "📊" },
-  { href: "/calendar", label: "Calendar", icon: "📅" },
+  { href: "/", label: "Chat", icon: MessageCircle },
+  { href: "/wardrobe", label: "Wardrobe", icon: Shirt },
+  { href: "/stats", label: "Stats", icon: ChartColumn },
+  { href: "/calendar", label: "Calendar", icon: CalendarDays },
 ];
 
 export default function NavBar() {
@@ -24,10 +25,13 @@ export default function NavBar() {
     <>
       {/* phone: top bar with the menu button */}
       <header className="sticky top-0 z-30 flex h-[calc(env(safe-area-inset-top)+49px)] items-center gap-2 border-b border-neutral-200 bg-white/90 px-3 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
-        <button onClick={handleOpenMenu} aria-label="Open menu" className="rounded-lg px-2 py-1 text-xl hover:bg-neutral-100">
-          ☰
+        <button onClick={handleOpenMenu} aria-label="Open menu" className="rounded-lg p-1.5 hover:bg-neutral-100">
+          <Menu size={22} />
         </button>
-        <span className="font-semibold">{current ? `${current.icon} ${current.label}` : "Closet Agent"}</span>
+        <span className="flex items-center gap-2 font-semibold">
+          {current && <current.icon size={18} />}
+          {current?.label ?? "Closet Agent"}
+        </span>
       </header>
 
       {isOpen && <div className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={handleCloseMenu} />}
@@ -42,9 +46,9 @@ export default function NavBar() {
           <button
             onClick={handleCloseMenu}
             aria-label="Close menu"
-            className="ml-auto rounded px-1 text-xl text-neutral-500 md:hidden"
+            className="ml-auto rounded p-1 text-neutral-500 hover:bg-neutral-100 md:hidden"
           >
-            ×
+            <X size={20} />
           </button>
         </div>
         <nav className="flex flex-col gap-1 px-2">
@@ -57,7 +61,7 @@ export default function NavBar() {
                 isActive(l.href) ? "bg-neutral-900 text-white" : "text-neutral-700 hover:bg-neutral-100"
               }`}
             >
-              <span>{l.icon}</span>
+              <l.icon size={18} />
               {l.label}
             </Link>
           ))}

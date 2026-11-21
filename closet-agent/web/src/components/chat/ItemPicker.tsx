@@ -2,6 +2,7 @@
 
 // Bottom sheet for choosing a wardrobe item. The sheet itself; its contents (tabs + photos) are ItemBrowser,
 // shown once the wardrobe has loaded.
+import { X } from "lucide-react";
 import { Suspense } from "react";
 import ItemBrowser from "@/components/chat/ItemBrowser";
 import type { ItemSummary } from "@/lib/types";
@@ -29,12 +30,8 @@ export default function ItemPicker({
       >
         <div className="flex items-center border-b border-neutral-200 px-4 py-3">
           <p className="font-semibold">{title}</p>
-          <button
-            onClick={close}
-            className="ml-auto rounded-full px-2 text-xl text-neutral-500 hover:bg-neutral-100"
-            aria-label="Close"
-          >
-            ×
+          <button onClick={close} className="ml-auto rounded-full p-1 text-neutral-500 hover:bg-neutral-100" aria-label="Close">
+            <X size={20} />
           </button>
         </div>
         <Suspense fallback={<p className="p-4 text-neutral-500">Loading your wardrobe…</p>}>

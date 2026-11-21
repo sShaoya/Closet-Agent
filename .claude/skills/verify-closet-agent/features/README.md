@@ -13,9 +13,9 @@ This directory is the maintained source for verifying what a Closet Agent user c
 ## Driving conventions
 
 - Start each recipe from `b goto <path>`; don't rely on where a previous recipe left the page.
-- Click by the accessible names given in the recipes (Playwright's: aria-label, else DOM text; exact and case-sensitive unless `--contains`). Menu links include their emoji (`👗 Wardrobe`): use `--contains`. CSS-uppercased tabs are named in normal case (`Lower body`).
+- Click by the accessible names given in the recipes (Playwright's: aria-label, else DOM text; exact and case-sensitive unless `--contains`). CSS-uppercased tabs are named in normal case (`Lower body`).
 - Wait for visible text (`wait-text`, `wait-gone`), never fixed sleeps. Claude-backed steps need `--timeout 90000` or more.
-- Use `b upload` for photos; never click 📷.
+- Use `b upload` for photos; never click the camera button.
 - Mutations (saving an outfit) happen only in the run's copy. Cleanup deletes the copy; keep the proof in `evidence/`.
 
 ## Proof and skip reporting
@@ -34,7 +34,7 @@ Each feature file starts with an H1 and one paragraph on the user-visible behavi
 
 - [Browse the wardrobe](./browse-wardrobe.md): category tabs, subcategory tiles, item cards with wear counts. No Claude calls. Verified end to end with Playwright.
 - [Wear stats](./wear-stats.md): most and least worn items by week, month and year. No Claude calls.
-- [Menu navigation](./navigation.md): desktop sidebar and phone ☰ drawer. No Claude calls. Phone drawer steps verified with Playwright.
+- [Menu navigation](./navigation.md): desktop sidebar and phone drawer. No Claude calls. Phone drawer steps verified with Playwright.
 - [Chat](./chat.md): text messages, history kept across reloads, new chat. Calls Claude. Verified end to end with Playwright.
 - [Outfit calendar](./outfit-calendar.md): month grid of logged outfits, collage modal, month navigation. No Claude calls. Verified end to end with Playwright.
 - [Log an outfit photo](./outfit-photo.md): attach a photo → review the detected pieces → collage → saved outfit. Calls Claude several times; the most valuable and the most expensive journey.

@@ -46,7 +46,9 @@ export default async function OutfitCalendar({ searchParams }: { searchParams: P
       </div>
       <MonthGrid month={month} weeks={monthGrid(month)} byDay={byDay} today={localDate()} />
       {byDay.size === 0 && (
-        <p className="mt-4 text-sm text-neutral-500">No outfits logged this month. Send one from the chat with 📷.</p>
+        <p className="mt-4 text-sm text-neutral-500">
+          No outfits logged this month. Send one from the chat with the camera button.
+        </p>
       )}
       {day && (
         <CollageModal
