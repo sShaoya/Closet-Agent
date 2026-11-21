@@ -18,12 +18,9 @@ export default function DayCell({
   const [first] = outfits;
   if (!first) {
     return (
-      <div className="flex aspect-square items-start justify-center pt-1.5">
-        <span
-          className={`text-xs ${isToday ? "flex h-5 w-5 items-center justify-center rounded-full bg-neutral-900 font-semibold text-white" : "text-neutral-400"}`}
-        >
-          {day.day}
-        </span>
+      <div className="flex aspect-square flex-col items-center pt-1.5">
+        <span className={`text-xs ${isToday ? "font-semibold text-neutral-900" : "text-neutral-400"}`}>{day.day}</span>
+        {isToday && <span className="text-[10px] font-medium text-neutral-900">Today</span>}
       </div>
     );
   }

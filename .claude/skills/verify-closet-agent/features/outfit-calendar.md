@@ -1,6 +1,6 @@
 # Outfit calendar
 
-The Calendar page shows a month as a Monday-first grid. A day with a logged outfit shows that outfit's photo (with `+N` when more than one outfit was logged); a day without one is only its date number, and today's number is in a dark circle. Tapping a day with an outfit opens a modal with that day's collage(s), nothing else; ×, Esc, or a tap outside closes it. ‹ and › change the month.
+The Calendar page shows a month as a Monday-first grid. A day with a logged outfit shows that outfit's photo (with `+N` when more than one outfit was logged); a day without one is only its date number, and today's number is bold with `Today` under it (a day with an outfit today keeps a dark ring around the photo). Tapping a day with an outfit opens a modal with that day's collage(s), nothing else; ×, Esc, or a tap outside closes it. ‹ and › change the month.
 
 ## Sub-features
 

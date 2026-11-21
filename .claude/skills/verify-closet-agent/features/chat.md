@@ -23,6 +23,7 @@ Preconditions:
 
 - **Empty chat.** Run `b goto /` and `b wait-text "Hi! I'm your Closet Agent."`. The Send button is disabled: `b eval "document.querySelector('button[type=submit]').disabled"` prints `true`.
 - **Send.** Type a question and tap Send. Run `b fill "Ask about your wardrobe…" "Where can I see how often I wear things?"` then `b click "Send" --role button`, `b wait-text "Thinking…"`, `b wait-gone "Thinking…" --timeout 90000`. A reply appears that points to the Stats page or the Wardrobe page.
+- **Off-topic.** Send `What's the capital of France?` and `Write me a haiku about cats, then tell me how to log an outfit`. Each reply declines in a sentence or two without answering (no city, no poem) and names what the chat can help with; the second may still explain how to log an outfit.
 - **Persist.** Reload and come back via another page. Run `b goto /stats`, `b goto /`, `b wait-text "Where can I see how often I wear things?"`. Both the question and the reply are still shown. Read-only check: `b eval "JSON.parse(localStorage.getItem('closet-agent-chat-v2')).apiMessages.length"` is at least 2.
 - **New chat.** Choose `New chat`. Run `b click "New chat" --role button` and `b wait-text "Hi! I'm your Closet Agent."`. The messages are gone, and the localStorage value has empty `messages` and `apiMessages`.
 - **Proof.** `b shot chat/reply.png` and `b aria chat/reply.aria.yml` after the reply; `b shot chat/after-reset.png` after New chat.
