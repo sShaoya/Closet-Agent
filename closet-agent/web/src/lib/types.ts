@@ -46,6 +46,27 @@ export type WearStat = { count: number; lastWorn: string | null }; // count = di
 export type Period = "week" | "month" | "year";
 export type WearRow = { item: Item; count: number; lastWorn: string | null };
 
+// ---------- outfit recommendation ----------
+
+/** Today's forecast where the user lives (lib/weather.ts). Feels-like temperatures, °C. */
+export type Weather = { place: string; date: string; feelsLikeLowC: number; feelsLikeHighC: number };
+
+export type OutfitSlot = "outer" | "top" | "bottom" | "dress" | "shoes" | "bag" | "scarf" | "hat";
+
+/** One piece of the planned outfit: what kind of item, how warm, preferred look, and Claude's shortlist (best first). */
+export type PlanSlot = {
+  slot: OutfitSlot;
+  category: string;
+  subcategories: string[];
+  warmth: { min: number; max: number };
+  colors: string[]; // preferred colour families; [] = any
+  pattern: "solid" | "patterned" | "any";
+  candidate_ids: number[];
+};
+
+/** Step 2 of the recommendation (lib/llm/outfitPlan.ts): Claude's plan, before the app picks real items. */
+export type OutfitPlan = { occasion: string; style: string; slots: PlanSlot[]; notes: string[] };
+
 // ---------- OOTD (outfit photo) flow ----------
 
 /** One worn piece as the server suggests it: what Claude saw, its suggested match, close alternatives. */

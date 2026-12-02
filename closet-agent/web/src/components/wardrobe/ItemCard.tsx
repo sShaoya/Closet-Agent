@@ -5,7 +5,7 @@ import { shortDate } from "@/lib/dates";
 import type { Item, WearStat } from "@/lib/types";
 import { photoUrl } from "@/lib/wardrobe";
 
-// Dot colours for the tag colour families (COLOR_FAMILIES in lib/wardrobe.ts).
+// Dot colours for the tag colour families (COLOR_FAMILIES in lib/vocab.ts).
 const SWATCH: Record<string, string> = {
   black: "#111",
   white: "#fff",
