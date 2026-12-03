@@ -1,0 +1,34 @@
+schema: spec-driven
+
+# Read by the OpenSpec CLI when planning or applying a change.
+# Only constraints an agent cannot infer from the code; code rules live in closet-agent/web/AGENTS.md.
+
+context: |
+  Closet Agent: chat-based wardrobe assistant for one user (me). Code lives in closet-agent/
+  (web/ = Next.js app, pipeline/ = Python data scripts, database/ = real data).
+  closet-agent/web/AGENTS.md is the source of truth for code rules, commands and testing;
+  designs and tasks must follow it.
+  Real Claude API calls cost money: prefer designs that keep them few, and say in design.md
+  how many LLM calls a feature makes per user action.
+  Location is fixed to Vancouver, BC.
+
+rules:
+  proposal:
+    - State what is out of scope
+    - Keep it short (one screen)
+  design:
+    - Say which files under web/src/lib/ change, and where any SQL, LLM calls and prompts go
+  tasks:
+    - One small, focused change per task (it must pass lint, typecheck and tests on its own)
+    - Every new function in src/lib/ has a matching unit-test task
+    - End with an in-app verification task (verify-closet-agent skill) if a user can see the change
+    - If a prompt or tagging/matching logic changes, include an `npm run eval` task with before/after accuracy
+
+operations:
+  apply:
+    guidance:
+      - Run npm run lint && npm run typecheck && npm test (from closet-agent/web) before ticking a task
+      - Ask before adding dependencies
+  archive:
+    guidance:
+      - Summarize what changed and where the verification evidence is
