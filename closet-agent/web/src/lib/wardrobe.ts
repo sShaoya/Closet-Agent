@@ -7,6 +7,23 @@ import type { CategoryGroup, Item, ItemSummary, Taxonomy } from "@/lib/types";
 // Display order of categories; folders not listed here come after, alphabetically.
 export const CATEGORY_ORDER = ["upper_body", "lower_body", "dress", "shoes", "accessories"];
 
+// Colour families used in tags: same list as pipeline/vocab.py.
+export const COLOR_FAMILIES = [
+  "black",
+  "white",
+  "grey",
+  "brown",
+  "blue",
+  "green",
+  "red",
+  "pink",
+  "purple",
+  "yellow",
+  "orange",
+  "metallic",
+  "multicolor",
+];
+
 /** Categories -> subcategories from the folder tree (same rule as pipeline/vocab.py), in CATEGORY_ORDER. */
 export function taxonomy(root: string = WARDROBE_DIR): Taxonomy {
   const dirs = (p: string) =>

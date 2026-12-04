@@ -7,7 +7,7 @@ import { analyzeOutfitPrompt, matchItemPrompt } from "@/lib/llm/prompts/outfit";
 import type { JsonSchema } from "@/lib/llm/validate";
 import { resizedPhoto } from "@/lib/photos";
 import type { Item } from "@/lib/types";
-import { COLORS } from "@/lib/vocab";
+import { COLOR_FAMILIES } from "@/lib/wardrobe";
 
 export type WornPiece = { type: string; item_type: string; colors: string[]; description: string };
 export type Analysis = { is_outfit_photo: boolean; message_if_not: string; items: WornPiece[] };
@@ -31,7 +31,7 @@ export function analysisSchema(types: string[]): JsonSchema {
           properties: {
             type: { type: "string", enum: types },
             item_type: { type: "string" },
-            colors: { type: "array", items: { type: "string", enum: COLORS } },
+            colors: { type: "array", items: { type: "string", enum: COLOR_FAMILIES } },
             description: { type: "string" },
           },
         },
