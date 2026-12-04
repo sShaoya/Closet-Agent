@@ -56,6 +56,8 @@ Run `npm run lint && npm run typecheck && npm test` after every change. Do not r
 
 ## Project structure
 
+See ../../docs/ARCHITECTURE.md for how the parts fit together (components, flows, data, decisions).
+
 ```
 web/src/app/              # routes and pages
 web/src/components/       # UI components
