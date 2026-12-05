@@ -392,20 +392,6 @@
       "summer"
     ]
   },
-  "wardrobe/upper_body/tops/14843C8D-42E1-59BA-A519-77D6B6D21F6B.png": {
-    "category": "upper_body",
-    "subcategory": "tops",
-    "item_type": "",
-    "colors": [
-      "grey"
-    ],
-    "pattern": "solid",
-    "material": "cotton",
-    "formality": "casual",
-    "seasons": [
-      "summer"
-    ]
-  },
   "wardrobe/upper_body/tops/69E1ABC8-128B-5FC0-8AFC-05F28990FE19.png": {
     "category": "upper_body",
     "subcategory": "tops",
@@ -1487,20 +1473,6 @@
       "summer"
     ]
   },
-  "wardrobe/upper_body/t-shirt/D017DEF8-4F76-53A8-9528-6A9799F3755B.png": {
-    "category": "upper_body",
-    "subcategory": "t-shirt",
-    "item_type": "",
-    "colors": [
-      "green"
-    ],
-    "pattern": "solid",
-    "material": "cotton",
-    "formality": "casual",
-    "seasons": [
-      "summer"
-    ]
-  },
   "wardrobe/upper_body/t-shirt/1DB9D7DF-3339-5A49-9142-771AF4B4DF79.png": {
     "category": "upper_body",
     "subcategory": "t-shirt",
@@ -1532,6 +1504,34 @@
   "wardrobe/upper_body/t-shirt/97B37B4B-9046-50B5-8396-57A35FFD1741.png": {
     "category": "upper_body",
     "subcategory": "t-shirt",
+    "item_type": "",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid",
+    "material": "cotton",
+    "formality": "casual",
+    "seasons": [
+      "summer"
+    ]
+  },
+  "wardrobe/upper_body/vest/14843C8D-42E1-59BA-A519-77D6B6D21F6B.png": {
+    "category": "upper_body",
+    "subcategory": "vest",
+    "item_type": "",
+    "colors": [
+      "grey"
+    ],
+    "pattern": "solid",
+    "material": "cotton",
+    "formality": "casual",
+    "seasons": [
+      "summer"
+    ]
+  },
+  "wardrobe/upper_body/shirts/D017DEF8-4F76-53A8-9528-6A9799F3755B.png": {
+    "category": "upper_body",
+    "subcategory": "shirts",
     "item_type": "",
     "colors": [
       "green"

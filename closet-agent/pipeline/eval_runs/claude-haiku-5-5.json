@@ -53,7 +53,7 @@
     ],
     "pattern": "patterned",
     "warmth": 0,
-    "description": "Olive green backpack with a round red-and-white Fj\u00e4llr\u00e4ven K\u00e5nken fox logo patch on the front, a front zip pocket, top carry handles and padded shoulder straps."
+    "description": "Olive green backpack with a round red-and-white Fjällräven Kånken fox logo patch on the front, a front zip pocket, top carry handles and padded shoulder straps."
   },
   "wardrobe/accessories/bags/69A52F27-B8C8-58DD-876E-1D2EFE2FF782.png": {
     "category": "accessories",
@@ -535,7 +535,7 @@
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Knee-length grey m\u00e9lange tailored shorts with a high waist, front pleats, belt loops, a zip-and-hook fastening, and a wide straight leg."
+    "description": "Knee-length grey mélange tailored shorts with a high waist, front pleats, belt loops, a zip-and-hook fastening, and a wide straight leg."
   },
   "wardrobe/lower_body/shorts/DAF68946-60CB-5023-9DA6-657C232FA90C.png": {
     "category": "lower_body",
@@ -1276,17 +1276,6 @@
     "warmth": 2,
     "description": "Navy-blue short-sleeve T-shirt with a deep V-neck, narrow ribbed neckband, and a small white size tag at the inner collar; slightly textured slub cotton knit."
   },
-  "wardrobe/upper_body/t-shirt/D017DEF8-4F76-53A8-9528-6A9799F3755B.png": {
-    "category": "upper_body",
-    "subcategory": "shirts",
-    "item_type": "short-sleeve band collar shirt",
-    "colors": [
-      "green"
-    ],
-    "pattern": "solid",
-    "warmth": 2,
-    "description": "Mint/pale green short-sleeve button-up shirt with a stand-up band collar (no lapel), a single chest patch pocket on the left, a relaxed boxy fit, and a slightly rounded hem."
-  },
   "wardrobe/upper_body/t-shirt/F2EFD3A9-7C2E-5BBB-8B21-0638FE951D3C.png": {
     "category": "upper_body",
     "subcategory": "t-shirt",
@@ -1319,17 +1308,6 @@
     "pattern": "solid",
     "warmth": 2,
     "description": "Sleeveless white cropped vest with a deep V-neckline, a single hidden front closure, princess seam lines at the sides, and a flared peplum-style hem with an asymmetric drop at the front, with an Aritzia Crevette label at the neck."
-  },
-  "wardrobe/upper_body/tops/14843C8D-42E1-59BA-A519-77D6B6D21F6B.png": {
-    "category": "upper_body",
-    "subcategory": "blazer",
-    "item_type": "tailored waistcoat vest",
-    "colors": [
-      "grey"
-    ],
-    "pattern": "solid",
-    "warmth": 2,
-    "description": "Light grey melange sleeveless waistcoat with a deep V-neck, four brown buttons down the front, a pointed hem, and a pale blue-grey lining, with a Babaton logo label at the inside neckline."
   },
   "wardrobe/upper_body/tops/3669E367-4E64-5335-B765-5585582AC41F.png": {
     "category": "upper_body",
@@ -1375,5 +1353,27 @@
     "pattern": "patterned",
     "warmth": 2,
     "description": "White fitted camisole with thin adjustable spaghetti straps, a square neckline trimmed in white lace, a small light blue bow at the centre neckline, and a tiny blue and green floral print all over."
+  },
+  "wardrobe/upper_body/shirts/D017DEF8-4F76-53A8-9528-6A9799F3755B.png": {
+    "category": "upper_body",
+    "subcategory": "shirts",
+    "item_type": "short-sleeve band collar shirt",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid",
+    "warmth": 2,
+    "description": "Mint/pale green short-sleeve button-up shirt with a stand-up band collar (no lapel), a single chest patch pocket on the left, a relaxed boxy fit, and a slightly rounded hem."
+  },
+  "wardrobe/upper_body/vest/14843C8D-42E1-59BA-A519-77D6B6D21F6B.png": {
+    "category": "upper_body",
+    "subcategory": "blazer",
+    "item_type": "tailored waistcoat vest",
+    "colors": [
+      "grey"
+    ],
+    "pattern": "solid",
+    "warmth": 2,
+    "description": "Light grey melange sleeveless waistcoat with a deep V-neck, four brown buttons down the front, a pointed hem, and a pale blue-grey lining, with a Babaton logo label at the inside neckline."
   }
 }
