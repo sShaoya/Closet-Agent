@@ -61,10 +61,3 @@ The category and subcategory SHALL be part of the page address, so a link opens 
 
 - **WHEN** the user opens `/wardrobe?category=lower_body&subcategory=jeans`
 - **THEN** the Jeans items are shown
-
-## Open questions (not requirements)
-
-- Items are grouped by Claude's predicted category, not by the folder the photo is in (the folder is the ground
-  truth). Which should the page use?
-- Cover photos are picked at random on each visit. Required, or just a choice?
-- A one-item tile reads "1 items" (known defect; the wording is not a requirement).

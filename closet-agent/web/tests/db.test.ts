@@ -1,8 +1,9 @@
 // Database + file storage, against a temporary data folder (CLOSET_DATA_DIR), never the real database/.
 import fs from "node:fs";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import { insertItem, makeDataDir } from "./helpers/tempData";
+import { insertItem, makeDataDir, tagsFor } from "./helpers/tempData";
 
 const dir = makeDataDir(["shoes", "upper_body/coat"]);
 process.env.CLOSET_DATA_DIR = dir; // read when lib/paths loads, so import after this line
@@ -109,5 +110,32 @@ describe("finalizeOotd", () => {
       isSaved: false,
       message: expect.stringMatching(/at least one/),
     });
+  });
+});
+
+describe("wardrobe grouping", () => {
+  it("groups an item by its tagged subcategory, not by the folder its photo is in", async () => {
+    const { groupItems } = await import("@/lib/wardrobe");
+    const db = new DatabaseSync(path.join(dir, "closet.db"));
+    const vest = Number(
+      db
+        .prepare(
+          "INSERT INTO items (image_path, folder_category, folder_subcategory, category, subcategory, tags) VALUES (?, ?, ?, ?, ?, ?)",
+        )
+        .run(
+          "wardrobe/upper_body/tops/vest.png",
+          "upper_body",
+          "tops",
+          "upper_body",
+          "blazer",
+          JSON.stringify(tagsFor("upper_body", "blazer")),
+        ).lastInsertRowid,
+    );
+    db.close();
+
+    const upper = groupItems(listItems()).find((g) => g.category === "upper_body");
+    const subs = Object.fromEntries(upper!.subcategories.map((s) => [s.subcategory, s.items.map((i) => i.id)]));
+    expect(subs.blazer).toEqual([vest]);
+    expect(subs.tops).toBeUndefined();
   });
 });

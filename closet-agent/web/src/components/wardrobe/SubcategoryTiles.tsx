@@ -1,6 +1,6 @@
 // One tile per subcategory, each with a cover photo picked by the caller.
 import Link from "next/link";
-import { pretty } from "@/lib/format";
+import { itemCount, pretty } from "@/lib/format";
 import { wardrobeHref } from "@/lib/links";
 import type { CategoryGroup, Item } from "@/lib/types";
 import { photoUrl } from "@/lib/wardrobe";
@@ -20,7 +20,7 @@ export default function SubcategoryTiles({ group, covers }: { group: CategoryGro
               className="mx-auto aspect-square w-full object-contain transition group-hover:scale-105"
             />
             <p className="mt-2 font-bold">{pretty(s.subcategory)}</p>
-            <p className="text-xs text-neutral-400">{s.items.length} items</p>
+            <p className="text-xs text-neutral-400">{itemCount(s.items.length)}</p>
           </Link>
         );
       })}
