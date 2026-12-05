@@ -1,4 +1,17 @@
 {
+  "permissions": {
+    "deny": [
+      "Read(**/closet-agent/.env)",
+      "Edit(**/closet-agent/.env)",
+      "Edit(**/closet-agent/database/**)"
+    ],
+    "ask": [
+      "Bash(*import_wardrobe.py*)",
+      "Bash(*tagger.py*)",
+      "Bash(*evaluate.py*--refresh*)",
+      "Bash(*npm run eval*--refresh*)"
+    ]
+  },
   "hooks": {
     "PostToolUse": [
       {
@@ -6,7 +19,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=$(jq -r '.tool_input.file_path // empty'); A=\"$CLAUDE_PROJECT_DIR/closet-agent\"; export PATH=\"$A/.tools/node/bin:$A/.venv/bin:$PATH\"; case \"$f\" in *.ts|*.tsx|*.js|*.jsx|*.mjs) cd \"$A/web\" && npx --no-install prettier --write \"$f\" >/dev/null && npx --no-install eslint --fix \"$f\" 1>&2 || exit 2 ;; *.css|*.json|*.md) cd \"$A/web\" && npx --no-install prettier --write \"$f\" >/dev/null ;; *.py) ruff format \"$f\" >/dev/null && ruff check --fix \"$f\" 1>&2 || exit 2 ;; esac"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/checks.sh",
+            "timeout": 300,
+            "statusMessage": "Running checks for changed code…"
           }
         ]
       }

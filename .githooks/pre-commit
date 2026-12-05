@@ -1,0 +1,27 @@
+#!/bin/bash
+# Git pre-commit: run the e2e tests (npm run test:e2e) when the commit touches the app's UI or the tests.
+# Works for any tool or person committing. Setup once per clone: git config core.hooksPath .githooks
+# Skip in an emergency: git commit --no-verify
+ROOT=$(git rev-parse --show-toplevel)
+A="$ROOT/closet-agent"
+
+ui=$(git diff --cached --name-only --diff-filter=ACMRD |
+  grep -E '^closet-agent/web/(src/app/|src/components/|e2e/|playwright\.config\.ts$|package\.json$)')
+[ -z "$ui" ] && exit 0
+
+# The e2e build and a verify-skill run share web/.next: building now would break a run that is up.
+for env in "$A"/.verify/*/run.env; do
+  [ -f "$env" ] || continue
+  if (. "$env"; kill -0 "${APP_PID:-0}" 2>/dev/null || kill -0 "${CHROME_PID:-0}" 2>/dev/null); then
+    echo "pre-commit: a verify run is up ($(dirname "$env")). Run verify.sh cleanup, then commit again." >&2
+    exit 1
+  fi
+done
+
+echo "pre-commit: UI files staged, running e2e tests (npm run test:e2e)…" >&2
+echo "$ui" | sed 's/^/  /' >&2
+export PATH="$A/.tools/node/bin:$PATH"
+if ! (cd "$A/web" && npm run test:e2e) >&2; then
+  echo "pre-commit: e2e tests failed; commit stopped. Evidence: closet-agent/.e2e/results/" >&2
+  exit 1
+fi

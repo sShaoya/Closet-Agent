@@ -2,7 +2,7 @@
 
 > Closet Agent, Stage 1 (code as on `main` @ `64a7ad9`). How the parts fit together.
 > Paths are relative to `closet-agent/` unless they start with `docs/` or `.claude/`.
-> Rules for changing the code live in `closet-agent/web/AGENTS.md`; user-visible behaviour per feature lives in
+> Rules for changing the code live in `AGENTS.md` (repo-wide) and `closet-agent/web/AGENTS.md` (the app); user-visible behaviour per feature lives in
 > `.claude/skills/verify-closet-agent/features/`.
 >
 > Labels: **[Impl]** current implementation (read in code) · **[Doc]** decision written down in the repo (source given) ·

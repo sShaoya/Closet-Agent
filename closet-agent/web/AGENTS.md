@@ -8,26 +8,20 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# AGENTS.md
+# AGENTS.md — the Next.js app
 
-Instructions for AI coding agents working in this repo. Read this before making changes.
+Rules for code under `closet-agent/web/`. Repo-wide rules (safety, workflow, which checks to run, evals, Python)
+are in the root `AGENTS.md`; follow both.
 
-## Project overview
+## What's here
 
-Closet Agent: a chat-based wardrobe assistant.
-
-- User uploads an OOTD photo → agent identifies wardrobe items → user confirms/edits → agent makes a collage and saves the OOTD.
-- Wardrobe page: items by category/subcategory, with times worn and last worn.
-- Stats page: most/least worn items (week/month/year).
-- Calendar page: a month of logged outfits; tap a day to see its collages in a modal.
+The UI (Chat, Wardrobe, Stats, Calendar pages), the API routes, and every runtime Claude call. How it fits
+together: `../../docs/ARCHITECTURE.md`.
 
 ## Tech stack
 
-- Frontend: Next.js (App Router), TypeScript, React
-- Data: SQLite for now (Supabase later); Python scripts for data processing only
-- Testing: Vitest (unit), pytest (Python), Playwright test files (automated e2e), Playwright driving the installed
-  Google Chrome (in-app verification)
-- Deployment (later): Vercel
+- Next.js (App Router), TypeScript, React; SQLite via `node:sqlite` (Supabase later); deployment later on Vercel
+- Tests: Vitest (unit), Playwright test files (e2e), Playwright driving the installed Google Chrome (verify skill)
 
 ## Commands
 
@@ -54,28 +48,20 @@ V=../../.claude/skills/verify-closet-agent/scripts/verify.sh  # path from web/
 "$V" cleanup                 # stop it; evidence stays in .verify/<run>/evidence/
 ```
 
-Run `npm run lint && npm run typecheck && npm test` after every change. Do not report a task as done until all three pass.
-
-## Project structure
-
-See ../../docs/ARCHITECTURE.md for how the parts fit together (components, flows, data, decisions).
+## Structure
 
 ```
-web/src/app/              # routes and pages
-web/src/components/       # UI components
-web/src/lib/              # business logic, file storage, LLM calls
-web/src/lib/db/           # all SQL lives here
-web/src/lib/llm/          # all Claude API calls
-web/src/lib/llm/prompts/  # prompts
-web/src/lib/types.ts      # shared types
-web/tests/                # unit tests (Vitest)
-web/e2e/                  # e2e tests (Playwright) + seed.mts (fake data)
-.e2e/                     # e2e runs: fake data, photo cache, build log, failure screenshots/traces (git-ignored)
-.verify/                  # in-app verification runs: evidence + logs (git-ignored)
-pipeline/                 # Python data-processing scripts (tagging, import, labeling)
-pipeline/tests/           # Python tests (pytest)
-pipeline/evaluate.py      # LLM evaluation: scores tagging against pipeline/manual_labels.json
-database/                 # real data: wardrobe photos, closet.db, outfits/ (tests use a temp copy, never this)
+src/app/              # routes and pages
+src/components/       # UI components
+src/lib/              # business logic, file storage, LLM calls
+src/lib/db/           # all SQL lives here
+src/lib/llm/          # all Claude API calls
+src/lib/llm/prompts/  # prompts
+src/lib/types.ts      # shared types
+tests/                # unit tests (Vitest); tests/helpers/ builds throwaway data folders
+e2e/                  # e2e tests (Playwright) + seed.mts (fake data)
+../.e2e/              # e2e runs: fake data, photo cache, build log, failure screenshots/traces (git-ignored)
+../.verify/           # verify-skill runs: evidence + logs (git-ignored)
 ```
 
 ## Code rules
@@ -107,7 +93,6 @@ database/                 # real data: wardrobe photos, closet.db, outfits/ (tes
 - Constants: `UPPER_SNAKE_CASE`
 - Booleans: start with `is`, `has`, `should` (`isWorn`, `hasTags`)
 - Database tables and columns: `snake_case` (`items`, `worn_on`)
-- Python: `snake_case` for files, functions, and variables
 
 ### TypeScript
 
@@ -116,10 +101,11 @@ database/                 # real data: wardrobe photos, closet.db, outfits/ (tes
 
 ### Data and database
 
-- All SQL goes in `src/lib/db/`. Components never query the DB directly.
+- All SQL goes in `src/lib/db/`. Components never query the DB directly. (Test setup in `tests/helpers/` and
+  `e2e/seed.mts` writes SQL too; that's test code, not app code.)
 - Use parameterized queries only; never build SQL with string concatenation.
-- Schema changes go in a new migration file; never edit an existing migration. (No migrations yet: the current
-  schema is `SCHEMA` in `pipeline/db.py`, which tests also read.)
+- Data paths come from `CLOSET_DATA_DIR` (`src/lib/paths.ts`) and the photo cache from `CLOSET_CACHE_DIR`
+  (`src/lib/photos.ts`); tests point both at throwaway folders.
 
 ### LLM calls
 
@@ -130,41 +116,17 @@ database/                 # real data: wardrobe photos, closet.db, outfits/ (tes
 
 ## Testing
 
-- Every new function in `src/lib/` gets a unit test.
-- Bug fixes include a test that fails before the fix and passes after.
-- Do not delete or weaken existing tests to make them pass.
-- Any change a user can see (pages, chat, outfit photo flow, calendar, menu) is also verified in the running app with
-  Playwright, using the `verify-closet-agent` skill (`.claude/skills/verify-closet-agent/`): launch an isolated run,
-  `doctor`, follow the feature's recipe in `features/`, capture screenshots + ARIA snapshots, `cleanup`. Report
-  what was driven and where the evidence is. Update the feature recipe when names or flows change.
-- Verification never runs against the dev server on :3000 or the real `database/`; it uses its own copy.
-- Automated e2e tests (`npm run test:e2e`) cover the menu (`app-navigation`), one test per spec scenario. They run on
-  fake data built by `e2e/seed.mts` (never `database/`), on their own build at :3124, in the installed Chrome. Run
-  them before committing a change to the menu, or to a page or layout it shows. Don't run them at the same time as a
-  `verify.sh` run: both build into `web/.next`. On failure, the screenshot and trace are in `../.e2e/results/`
+Which checks to run when is in the root `AGENTS.md` (Checks). Details for the app:
+
+- **Unit tests** (`tests/`) run against a temporary data folder (`tests/helpers/tempData.ts`), never `database/`.
+- **E2E tests** (`npm run test:e2e`) cover the menu (`app-navigation`), one test per spec scenario; add new ones to
+  `e2e/` (the pre-commit hook picks them up). They run on fake
+  data built by `e2e/seed.mts`, on their own build at :3124, in the installed Chrome. Don't run them at the same time
+  as a `verify.sh` run: both build into `web/.next`. On failure, the screenshot and trace are in `../.e2e/results/`
   (`npx playwright show-trace <trace.zip>`).
-- Chat and outfit-photo journeys call the real Claude API (costs money): run them when those features change,
-  not as a routine check.
-
-## Evals
-
-- When changing a prompt or the tagging / item-matching logic, run the evals:
-  ```bash
-  npm run eval
-  ```
-- Compare results against the hand-labeled set in `pipeline/manual_labels.json`. Report the accuracy before and after the change.
-- Do not edit the hand-labeled data to improve scores.
-
-## Workflow
-
-- Make small, focused changes. One task per change.
-- Before writing code for a non-trivial task, briefly state your plan.
-- Do not add new dependencies without asking first.
-- Do not modify files outside the scope of the task.
-- If requirements are unclear, ask instead of guessing.
-
-## Don't
-
-- Don't touch `.env` files or commit secrets.
-- Don't run destructive DB commands (`DROP`, `DELETE` without `WHERE`) without asking.
-- Don't disable lint rules or type checks to make errors go away.
+- **In-app verification** uses the `verify-closet-agent` skill (`.claude/skills/verify-closet-agent/`): launch an
+  isolated run, `doctor`, follow the feature's recipe in `features/`, capture screenshots + ARIA snapshots,
+  `cleanup`. It never uses the dev server on :3000 or the real `database/`; it works on a copy. Report what was
+  driven and where the evidence is. Update the feature recipe when names or flows change.
+- Chat and outfit-photo journeys call the real Claude API (costs money): run them when those features change, not
+  as a routine check.
