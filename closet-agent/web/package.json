@@ -12,6 +12,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "test:py": "cd ../pipeline && ../.venv/bin/python -m pytest -q",
     "eval": "cd ../pipeline && ../.venv/bin/python evaluate.py"
   },

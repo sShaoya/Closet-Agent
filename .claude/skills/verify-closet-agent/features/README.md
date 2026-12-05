@@ -34,7 +34,7 @@ Each feature file starts with an H1 and one paragraph on the user-visible behavi
 
 - [Browse the wardrobe](./browse-wardrobe.md): category tabs, subcategory tiles, item cards with wear counts. No Claude calls. Verified end to end with Playwright.
 - [Wear stats](./wear-stats.md): most and least worn items by week, month and year. No Claude calls.
-- [Menu navigation](./navigation.md): desktop sidebar and phone drawer. No Claude calls. Phone drawer steps verified with Playwright.
+- [Menu navigation](./navigation.md): desktop sidebar and phone drawer (Chat, Wardrobe, Stats, Calendar). No Claude calls. Phone drawer steps verified with Playwright. Also covered by automated e2e tests (`npm run test:e2e`, `web/e2e/navigation.spec.ts`); use this recipe for visual review.
 - [Chat](./chat.md): text messages, history kept across reloads, new chat. Calls Claude. Verified end to end with Playwright.
 - [Outfit calendar](./outfit-calendar.md): month grid of logged outfits, collage modal, month navigation. No Claude calls. Verified end to end with Playwright.
 - [Log an outfit photo](./outfit-photo.md): attach a photo → review the detected pieces → collage → saved outfit. Calls Claude several times; the most valuable and the most expensive journey.

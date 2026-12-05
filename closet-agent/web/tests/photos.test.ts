@@ -2,8 +2,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { resizedImage, snapWidth } from "@/lib/photos";
+import { makeItem } from "./helpers/tempData";
 
 describe("snapWidth", () => {
   it("rounds up to a cached size, capped at the largest", () => {
@@ -35,5 +36,31 @@ describe("resizedImage", () => {
     const later = new Date(Date.now() + 10_000);
     fs.utimesSync(src, later, later); // original edited: rebuilt
     expect((await resizedImage(src, "outfit-1", 300, cache)).toString()).not.toBe("cached");
+  });
+});
+
+describe("resizedPhoto cache folder", () => {
+  it("writes into CLOSET_CACHE_DIR when it is set, not into web/.cache/photos", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "closet-photos-"));
+    const item = makeItem(999_001, "shoes", "shoes");
+    fs.mkdirSync(path.dirname(path.join(dir, item.imagePath)), { recursive: true });
+    await sharp({ create: { width: 50, height: 50, channels: 3, background: "red" } })
+      .png()
+      .toFile(path.join(dir, item.imagePath));
+    const cache = path.join(dir, "cache");
+    const realCacheFile = path.join(process.cwd(), ".cache", "photos", `${item.id}-160.webp`);
+
+    vi.stubEnv("CLOSET_DATA_DIR", dir);
+    vi.stubEnv("CLOSET_CACHE_DIR", cache);
+    vi.resetModules(); // paths.ts and photos.ts read the env when they load
+    try {
+      const { resizedPhoto } = await import("@/lib/photos");
+      await resizedPhoto(item, 100);
+      expect(fs.readdirSync(cache)).toEqual([`${item.id}-160.webp`]);
+      expect(fs.existsSync(realCacheFile)).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });

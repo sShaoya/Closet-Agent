@@ -25,7 +25,8 @@ Closet Agent: a chat-based wardrobe assistant.
 
 - Frontend: Next.js (App Router), TypeScript, React
 - Data: SQLite for now (Supabase later); Python scripts for data processing only
-- Testing: Vitest (unit), pytest (Python), Playwright driving the installed Google Chrome (in-app verification)
+- Testing: Vitest (unit), pytest (Python), Playwright test files (automated e2e), Playwright driving the installed
+  Google Chrome (in-app verification)
 - Deployment (later): Vercel
 
 ## Commands
@@ -38,6 +39,7 @@ Run from `web/`. Node is installed locally in `../.tools/node` (not on the syste
 npm run lint       # lint
 npm run typecheck  # tsc --noEmit
 npm test           # unit tests (Vitest, web/tests/)
+npm run test:e2e   # e2e tests (Playwright, web/e2e/): fake data, own build on :3124, ~10 s with a warm build cache
 npm run test:py    # Python data-processing tests (pytest, pipeline/tests/)
 npm run format     # Prettier
 npm run eval       # tagging eval (pipeline/evaluate.py)
@@ -67,6 +69,8 @@ web/src/lib/llm/          # all Claude API calls
 web/src/lib/llm/prompts/  # prompts
 web/src/lib/types.ts      # shared types
 web/tests/                # unit tests (Vitest)
+web/e2e/                  # e2e tests (Playwright) + seed.mts (fake data)
+.e2e/                     # e2e runs: fake data, photo cache, build log, failure screenshots/traces (git-ignored)
 .verify/                  # in-app verification runs: evidence + logs (git-ignored)
 pipeline/                 # Python data-processing scripts (tagging, import, labeling)
 pipeline/tests/           # Python tests (pytest)
@@ -134,6 +138,11 @@ database/                 # real data: wardrobe photos, closet.db, outfits/ (tes
   `doctor`, follow the feature's recipe in `features/`, capture screenshots + ARIA snapshots, `cleanup`. Report
   what was driven and where the evidence is. Update the feature recipe when names or flows change.
 - Verification never runs against the dev server on :3000 or the real `database/`; it uses its own copy.
+- Automated e2e tests (`npm run test:e2e`) cover the menu (`app-navigation`), one test per spec scenario. They run on
+  fake data built by `e2e/seed.mts` (never `database/`), on their own build at :3124, in the installed Chrome. Run
+  them before committing a change to the menu, or to a page or layout it shows. Don't run them at the same time as a
+  `verify.sh` run: both build into `web/.next`. On failure, the screenshot and trace are in `../.e2e/results/`
+  (`npx playwright show-trace <trace.zip>`).
 - Chat and outfit-photo journeys call the real Claude API (costs money): run them when those features change,
   not as a routine check.
 

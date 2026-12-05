@@ -8,7 +8,8 @@ import { dataFile } from "@/lib/paths";
 import { photoFile } from "@/lib/storage";
 import type { Item, Outfit } from "@/lib/types";
 
-const CACHE_DIR = path.join(process.cwd(), ".cache", "photos");
+// CLOSET_CACHE_DIR lets the e2e tests keep their fake photos out of the real cache (file names are item ids).
+const CACHE_DIR = process.env.CLOSET_CACHE_DIR ?? path.join(process.cwd(), ".cache", "photos");
 export const PHOTO_WIDTHS = [160, 320, 480, 800, 1200];
 
 /** The cached size to use for a requested width (snapping keeps the cache small). */

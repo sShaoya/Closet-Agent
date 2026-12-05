@@ -17,3 +17,4 @@ web/.next/
 web/.cache/
 web/.models/
 .verify/
+.e2e/
