@@ -5,7 +5,7 @@ This directory is the maintained source for verifying what a Closet Agent user c
 ## Baseline preconditions
 
 - A run launched with `verify.sh launch` and accepted by `verify.sh doctor` (app at `http://127.0.0.1:3123`, data in `.verify/<run-id>/data/`, a copy of the real wardrobe: 205 items at the time of writing).
-- Browser commands go through `b() { "$V" browser "$@"; }` with `V=/Users/shaoya/Desktop/Closet-Agent/.claude/skills/verify-closet-agent/scripts/verify.sh`.
+- Browser commands go through `b() { "$V" browser "$@"; }` with `V="$(git rev-parse --show-toplevel)/.claude/skills/verify-closet-agent/scripts/verify.sh"` (works from anywhere in the repo).
 - Viewport `desktop` unless the recipe says `phone`. The app is phone-first: a change to layout is verified in both.
 - Chat history lives in the run's Chrome profile (localStorage key `closet-agent-chat-v2`) and starts empty on every launch.
 - Never drive the user's own server on :3000 or point anything at `closet-agent/database/`.

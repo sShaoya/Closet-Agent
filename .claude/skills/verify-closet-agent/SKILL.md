@@ -7,7 +7,7 @@ description: Drive the Closet Agent web app (Next.js wardrobe assistant in close
 
 Closet Agent is a phone-first web app: a chat (text + outfit photos → review card → collage), a Wardrobe browser, a Stats page and an outfit Calendar, behind a left menu (a drawer on phones). This skill builds the current code, serves it on its own port against a **copy** of `database/`, and drives it with **Playwright** (`@playwright/test` in `web/`) connected to a headless Google Chrome through `scripts/browser.mjs`. Playwright doesn't download its own browsers here: it attaches to the installed Chrome that `launch` starts, so page state carries over from one command to the next.
 
-All commands below use `V=/Users/shaoya/Desktop/Closet-Agent/.claude/skills/verify-closet-agent/scripts/verify.sh`. In zsh, wrap the browser in a function — `b() { "$V" browser "$@"; }` — because `B="$V browser"; $B …` does not split into words.
+All commands below use `V="$(git rev-parse --show-toplevel)/.claude/skills/verify-closet-agent/scripts/verify.sh"` (works from anywhere in the repo). In zsh, wrap the browser in a function — `b() { "$V" browser "$@"; }` — because `B="$V browser"; $B …` does not split into words.
 
 Before driving a feature, read [features/README.md](features/README.md) and the feature's file: they hold the exact names to click and what counts as proof.
 
