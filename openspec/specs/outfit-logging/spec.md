@@ -1,0 +1,99 @@
+# outfit-logging Specification
+
+## Purpose
+
+Let the user record what they wore from one photo: Claude finds the pieces and suggests matching wardrobe items,
+the user confirms them, and the app saves the outfit with a collage. Baseline of Stage 1 (see
+`docs/ARCHITECTURE.md` §4.1). Last in-app proof: 2026-11-20 (not re-run in `docs/baseline-verification.md`, V6).
+
+## Requirements
+
+### Requirement: Attach a photo before sending
+
+The user SHALL be able to attach one photo of their outfit in the chat, see a preview, remove it, and add an
+optional note. Nothing SHALL be sent until the user taps Send.
+
+#### Scenario: Attach and remove
+
+- **WHEN** the user attaches a photo
+- **THEN** a preview with a remove button is shown and no request is made
+- **WHEN** the user removes it
+- **THEN** the preview disappears and nothing has been sent
+
+### Requirement: Reject photos that are not an outfit
+
+The system SHALL check that a person wearing an outfit is the main subject of the photo. If not, it SHALL reply
+with a short, kind message and SHALL NOT show a review card or save anything.
+
+#### Scenario: Product photo
+
+- **WHEN** the user sends a photo of clothes on a hanger, a product shot, or a landscape
+- **THEN** Claude replies kindly asking for a photo of them wearing the outfit
+- **AND** no review card appears and no outfit is saved
+
+### Requirement: Suggest wardrobe matches for each worn piece
+
+For an outfit photo, the system SHALL list each clearly visible worn piece and, for each, suggest the matching
+item from the user's wardrobe or say it was not found. A wardrobe item SHALL be suggested for at most one piece.
+
+#### Scenario: Pieces found
+
+- **WHEN** the user sends a photo of themselves wearing wardrobe items
+- **THEN** a review card shows one row per detected piece with what was seen and the suggested item, or "not found"
+
+#### Scenario: Same item matched twice
+
+- **WHEN** two detected pieces would match the same wardrobe item
+- **THEN** only one of them is suggested that item
+
+### Requirement: The user confirms the pieces before anything is saved
+
+Each row of the review card SHALL let the user confirm the suggestion, change it to another wardrobe item, or
+remove the row, and the user SHALL be able to add a missing item. The collage action SHALL stay disabled until
+every remaining row is confirmed.
+
+#### Scenario: Change a suggestion
+
+- **WHEN** the user chooses Change on a row
+- **THEN** an item picker opens with the closest matches first, then the rest of the wardrobe
+- **AND** the chosen item replaces the suggestion
+
+#### Scenario: Collage blocked until all confirmed
+
+- **WHEN** at least one row is not confirmed
+- **THEN** Make collage is disabled and shows how many rows are left to confirm
+
+### Requirement: Save the outfit with a collage
+
+When the user makes the collage, the system SHALL crop the photo to the person on the app's own server (the photo is
+not sent to any outside service for this step), build a collage of the photo next to the confirmed items, save the outfit with those
+items for today's date, and show the collage and a list of the saved pieces in the chat. The saved outfit SHALL
+count towards wear statistics and appear in the calendar.
+
+#### Scenario: Collage saved
+
+- **WHEN** every row is confirmed and the user taps Make collage
+- **THEN** the chat shows the collage and "Saved your outfit for <date> with N pieces" with the list
+- **AND** the outfit and exactly the confirmed items are stored for that date
+
+#### Scenario: Nothing picked
+
+- **WHEN** the user removes every row
+- **THEN** Make collage stays disabled
+- **AND** if a save request with no items reaches the server anyway, nothing is saved and the user is asked to pick at least one item
+
+### Requirement: Keep Claude calls bounded
+
+Analysing one photo SHALL use one Claude call to find the pieces plus one call per detected piece to match it;
+saving the outfit SHALL use no Claude calls.
+
+#### Scenario: Cost of one photo
+
+- **WHEN** a photo with N detected pieces is logged and saved
+- **THEN** exactly 1 + N Claude calls were made
+
+## Open questions (not requirements)
+
+- Should an unsaved photo expire? The app says "This outfit photo has expired", but drafts are never cleaned up or expired today.
+- Should outfits only ever be saved for today? The server accepts a date; the app always sends today.
+- If cropping to the person fails, the full photo is used without telling the user. Intended?
