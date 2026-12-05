@@ -38,21 +38,23 @@ docs/                    # architecture, baseline verification
 
 ## Checks
 
-In Claude Code, `.claude/settings.json` enforces part of this file (scripts in `.claude/hooks/`):
+What runs by itself, and what doesn't (details in each script's header comment):
 
-- **Formatting** after every edit: Prettier + ESLint `--fix` on JS/TS/CSS/JSON/Markdown, Ruff on Python. Lint
-  errors it can't fix come back to you. Don't run formatters by hand.
-- **Checks** before a turn ends: lint + typecheck + unit tests if `closet-agent/web/` has uncommitted changes,
-  `test:py` if `closet-agent/pipeline/` does. A failure comes back to you to fix.
-- **Blocked:** reading or editing `closet-agent/.env`; editing files in `closet-agent/database/` with file tools
-  (shell commands are not blocked, so the Safety rules still apply).
-- **Asks the user first:** `import_wardrobe.py`, `tagger.py`, `evaluate.py --refresh` (they call Claude).
+| Script                     | Runs when                                                                                                               | Triggered by                     | Automatic? |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------- |
+| `.claude/hooks/format.sh`  | after each file edit (Edit/Write); formats it, reports lint errors it can't fix                                         | Claude Code hook (`PostToolUse`) | ✅         |
+| `.claude/hooks/checks.sh`  | before a turn ends, if `web/` or `pipeline/` has uncommitted changes; a failure comes back to fix                       | Claude Code hook (`Stop`)        | ✅         |
+| `.githooks/pre-commit`     | on `git commit`, if UI files are staged (`web/src/app/`, `web/src/components/`, `web/e2e/`, …); runs `npm run test:e2e` | Git hook                         | ✅         |
+| `verify.sh` (verify skill) | for changes a user can see, or when asked; never on its own                                                             | the agent or the user            | ❌         |
 
-Git, for everyone: `.githooks/pre-commit` runs `npm run test:e2e` when a commit stages files under
-`web/src/app/`, `web/src/components/`, `web/e2e/`, `playwright.config.ts` or `package.json`, and stops the
-commit if they fail or a verify run is up. Set it up once per clone: `git config core.hooksPath .githooks`.
+Also in `.claude/settings.json`: reading or editing `closet-agent/.env` is blocked; editing files in
+`closet-agent/database/` with file tools is blocked (shell commands are not, so the Safety rules still apply); the
+user is asked before `import_wardrobe.py`, `tagger.py` or `evaluate.py --refresh` (they call Claude).
 
-Other agents: do these by hand (`npm run format` from `closet-agent/web/`, `ruff format`, and the table below).
+- The Claude Code hooks only run in Claude Code. Other agents: format by hand (`npm run format` from
+  `closet-agent/web/`, `ruff format`) and run the table below yourself.
+- The Git hook needs a one-time setup per clone: `git config core.hooksPath .githooks`. Skip it in an emergency
+  with `git commit --no-verify`.
 
 Before calling a change done, run what applies (commands from `closet-agent/web/`, after
 `export PATH=$PWD/../.tools/node/bin:$PATH`):
