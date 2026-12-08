@@ -10,13 +10,18 @@ Baseline of Stage 1 (see `docs/ARCHITECTURE.md` §4.3; verified in `docs/baselin
 ### Requirement: Choose a period
 
 The Stats page SHALL offer Week, Month and Year, defaulting to Week. Week SHALL start on Monday, Month on the
-1st, Year on January 1. A summary line SHALL say since when, how many days have an outfit logged, and how many
-items were not worn in the period.
+1st, Year on January 1. "Today" and these boundaries SHALL come from the server's clock and time zone. A summary
+line SHALL say since when, how many days have an outfit logged, and how many items were not worn in the period.
 
 #### Scenario: Switch to Month
 
 - **WHEN** the user chooses Month
 - **THEN** the summary reads "This month (since <Mon> 1) · N days with an outfit logged · M of <total> items not worn"
+
+#### Scenario: Unknown period in the address
+
+- **WHEN** the user opens `/stats?period=xyz`
+- **THEN** Week is shown and selected
 
 ### Requirement: Count days worn
 
@@ -46,12 +51,18 @@ nothing was worn in the period it SHALL say so and suggest logging an outfit fro
 ### Requirement: Least worn, spread across categories
 
 The page SHALL list 5 items with the lowest counts. Among items with the same count, it SHALL take one per
-category in turn, each category's longest-unworn item first (never worn first).
+category in turn, each category's longest-unworn item first (never worn first). If more than 5 items were not worn
+in the period, it SHALL say how many more below the list.
 
 #### Scenario: Nothing worn yet
 
 - **WHEN** every item has count 0
 - **THEN** the 5 rows come from different categories
+
+#### Scenario: More than 5 not worn
+
+- **WHEN** 7 items were not worn in the period
+- **THEN** below the 5 rows it reads "…and 2 more items not worn in this period."
 
 ### Requirement: Open an item in the Wardrobe
 
@@ -62,9 +73,3 @@ that item's subcategory in the Wardrobe.
 
 - **WHEN** the user chooses a ranked item
 - **THEN** the Wardrobe opens at that item's subcategory
-
-## Open questions (not requirements)
-
-- "Today" and the period boundaries come from the server's clock (MST on the dev machine) while the location is
-  fixed to Vancouver. Should periods follow Vancouver time?
-- Week and Month were verified only while empty (no outfits this month).

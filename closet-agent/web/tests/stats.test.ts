@@ -33,6 +33,9 @@ describe("mostWorn", () => {
     expect(mostWorn(rows, 2).map((r) => r.item.id)).toEqual([2, 3]);
     expect(mostWorn(rows, 10).map((r) => r.item.id)).toEqual([2, 3, 1]);
   });
+  it("is empty when nothing was worn in the period", () => {
+    expect(mostWorn([row(1, "a", 0, "2025-12-31"), row(2, "b", 0)], 5)).toEqual([]);
+  });
 });
 
 describe("spreadLeastWorn", () => {

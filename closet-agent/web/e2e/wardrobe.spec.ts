@@ -1,6 +1,8 @@
 // wardrobe-browsing (openspec/specs/wardrobe-browsing/spec.md): one test per spec scenario, on the fake data from
 // e2e/seed.mts. Highlight is checked through the tab's class: the app has no aria-current.
 import { expect, test, type Page } from "@playwright/test";
+import { shortDate } from "../src/lib/dates";
+import { TODAY } from "./fixtures.mts";
 
 const TABS = ["Upper body", "Lower body", "Dress", "Shoes", "Accessories"];
 const HIGHLIGHT = /border-neutral-900/;
@@ -63,7 +65,7 @@ test("Open a subcategory: heading count and wear history on each card", async ({
   await expect(page).toHaveURL("/wardrobe?category=lower_body&subcategory=jeans");
   await expect(heading(page)).toHaveText("Jeans 2");
   await expect(page.getByRole("figure")).toHaveCount(2);
-  await expect(card(page, "straight-leg jeans")).toContainText(/Worn 1× · last Nov 10/);
+  await expect(card(page, "straight-leg jeans")).toContainText(`Worn 1× · last ${shortDate(TODAY)}`);
   await expect(card(page, "black jeans")).toContainText("Not worn yet");
 });
 

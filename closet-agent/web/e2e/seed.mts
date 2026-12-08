@@ -4,26 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import sharp from "sharp";
+import { ITEMS, OUTFITS } from "./fixtures.mts";
 
 const CLOSET_AGENT = path.resolve(import.meta.dirname, "..", "..");
 const DATA_DIR = path.resolve(process.env.CLOSET_DATA_DIR ?? path.join(CLOSET_AGENT, ".e2e", "data"));
 if (DATA_DIR === path.join(CLOSET_AGENT, "database")) throw new Error("seed: refusing to overwrite the real database/");
-
-// Every category has items. Upper and Lower body have several subcategory tiles; Accessories has one subfolder
-// (still tiles, not flat). Flat categories (dress, shoes) have no subfolder, like the real wardrobe.
-// `folder` (optional) is where the photo is stored when it differs from the tag: the blazer sits in tops/.
-// `worn` items are in the one seeded outfit; the other jeans is not worn, so both card texts show.
-const ITEMS: { category: string; subcategory: string; itemType: string; color: string; folder?: string; worn?: boolean }[] = [
-  { category: "upper_body", subcategory: "coat", itemType: "wool coat", color: "#4b5563" },
-  { category: "upper_body", subcategory: "t-shirt", itemType: "white t-shirt", color: "#f5f5f5" },
-  { category: "upper_body", subcategory: "blazer", itemType: "navy blazer", color: "#1e293b", folder: "tops" },
-  { category: "lower_body", subcategory: "jeans", itemType: "straight-leg jeans", color: "#1e3a8a", worn: true },
-  { category: "lower_body", subcategory: "jeans", itemType: "black jeans", color: "#111827" },
-  { category: "lower_body", subcategory: "pants", itemType: "linen pants", color: "#d6d3d1" },
-  { category: "dress", subcategory: "dress", itemType: "slip dress", color: "#be185d" },
-  { category: "shoes", subcategory: "shoes", itemType: "canvas sneakers", color: "#dc2626" },
-  { category: "accessories", subcategory: "bags", itemType: "shoulder bag", color: "#a16207" },
-];
 
 /** The schema from pipeline/db.py (the one source of truth), as in tests/helpers/tempData.ts. */
 function pipelineSchema(): string {
@@ -41,8 +26,7 @@ const insert = db.prepare(
   "INSERT INTO items (image_path, folder_category, folder_subcategory, category, subcategory, tags) VALUES (?, ?, ?, ?, ?, ?)",
 );
 
-const OUTFIT_DAY = "2026-11-10";
-const wornIds: number[] = [];
+const idByType = new Map<string, number>();
 for (const [i, it] of ITEMS.entries()) {
   const folderSub = it.folder ?? it.subcategory;
   const folder = folderSub === it.category ? it.category : `${it.category}/${folderSub}`;
@@ -61,20 +45,25 @@ for (const [i, it] of ITEMS.entries()) {
     description: "",
   };
   const { lastInsertRowid } = insert.run(imagePath, it.category, folderSub, it.category, it.subcategory, JSON.stringify(tags));
-  if (it.worn) wornIds.push(Number(lastInsertRowid));
+  idByType.set(it.itemType, Number(lastInsertRowid));
 }
 
-// One outfit, so wear history shows "Worn 1× · last Nov 10" on the worn items.
-const outfitPhoto = "outfits/seed-outfit.jpg";
-await sharp({ create: { width: 200, height: 300, channels: 3, background: "#e5e7eb" } })
-  .jpeg()
-  .toFile(path.join(DATA_DIR, outfitPhoto));
-const outfitId = Number(
-  db.prepare("INSERT INTO outfits (photo_path, worn_on) VALUES (?, ?)").run(outfitPhoto, OUTFIT_DAY).lastInsertRowid,
-);
+// The outfits from fixtures.ts (dates relative to today), each with a plain placeholder photo.
+const insertOutfit = db.prepare("INSERT INTO outfits (photo_path, worn_on) VALUES (?, ?)");
 const link = db.prepare("INSERT INTO outfit_items (outfit_id, item_id) VALUES (?, ?)");
-for (const id of wornIds) link.run(outfitId, id);
+for (const [i, o] of OUTFITS.entries()) {
+  const photo = `outfits/seed-outfit-${i + 1}.jpg`;
+  await sharp({ create: { width: 200, height: 300, channels: 3, background: "#e5e7eb" } })
+    .jpeg()
+    .toFile(path.join(DATA_DIR, photo));
+  const outfitId = Number(insertOutfit.run(photo, o.wornOn).lastInsertRowid);
+  for (const it of o.items) {
+    const id = idByType.get(it);
+    if (id === undefined) throw new Error(`seed: outfit item "${it}" is not in ITEMS`);
+    link.run(outfitId, id);
+  }
+}
 
 const { n } = db.prepare("SELECT COUNT(*) AS n FROM items").get() as { n: number };
 db.close();
-console.log(`seed: ${n} items, 1 outfit in ${DATA_DIR}`);
+console.log(`seed: ${n} items, ${OUTFITS.length} outfits in ${DATA_DIR}`);
