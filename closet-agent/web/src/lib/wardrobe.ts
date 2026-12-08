@@ -68,6 +68,16 @@ export function groupItems(items: Item[], tax: Taxonomy = taxonomy()): CategoryG
   return groups.sort((a, b) => catRank(a) - catRank(b));
 }
 
+/**
+ * A category is flat (items shown directly, no tiles) when its folder has no subfolders, e.g. shoes.
+ * Decided by the folders, not by the items: accessories with only bags still shows a Bags tile.
+ * A category with no folder (tagged outside the taxonomy) falls back to its items' subcategories.
+ */
+export function isFlatCategory(group: CategoryGroup, tax: Taxonomy = taxonomy()): boolean {
+  const subs = tax.find((t) => t.category === group.category)?.subcategories ?? group.subcategories.map((s) => s.subcategory);
+  return subs.length === 1 && subs[0] === group.category;
+}
+
 /** One random item per subcategory, used as its cover photo. Call at request time (after `connection()`). */
 export function pickCovers(group: CategoryGroup, random: () => number = Math.random): Record<string, Item> {
   return Object.fromEntries(group.subcategories.map((s) => [s.subcategory, s.items[Math.floor(random() * s.items.length)]]));

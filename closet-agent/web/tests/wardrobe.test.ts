@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import path from "node:path";
-import { groupItems, itemSummary, photoUrl, pickCovers, taxonomy, wardrobeTypes } from "@/lib/wardrobe";
+import { groupItems, isFlatCategory, itemSummary, photoUrl, pickCovers, taxonomy, wardrobeTypes } from "@/lib/wardrobe";
 import { makeDataDir, makeItem } from "./helpers/tempData";
 
 describe("taxonomy", () => {
@@ -55,6 +55,28 @@ describe("groupItems", () => {
   });
   it("returns nothing for no items", () => {
     expect(groupItems([], tax)).toEqual([]);
+  });
+});
+
+describe("isFlatCategory", () => {
+  const tax = [
+    { category: "shoes", subcategories: ["shoes"] },
+    { category: "accessories", subcategories: ["bags", "hats"] },
+  ];
+  const group = (category: string, subcategory: string) => ({
+    category,
+    count: 1,
+    subcategories: [{ subcategory, items: [makeItem(1, category, subcategory)] }],
+  });
+  it("is flat when the folder has no subfolders", () => {
+    expect(isFlatCategory(group("shoes", "shoes"), tax)).toBe(true);
+  });
+  it("is not flat when the folder has subfolders, even if all items are in one", () => {
+    expect(isFlatCategory(group("accessories", "bags"), tax)).toBe(false);
+  });
+  it("falls back to the items for a category with no folder", () => {
+    expect(isFlatCategory(group("mystery", "mystery"), tax)).toBe(true);
+    expect(isFlatCategory(group("mystery", "x"), tax)).toBe(false);
   });
 });
 
