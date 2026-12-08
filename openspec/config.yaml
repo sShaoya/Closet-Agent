@@ -1,13 +1,16 @@
 schema: spec-driven
 
 # Read by the OpenSpec CLI when planning or applying a change.
-# Only rules for writing OpenSpec artifacts live here. Project rules (safety, workflow, checks, evals, code style)
-# live in AGENTS.md (repo root) and closet-agent/web/AGENTS.md; don't repeat them here.
+# Only constraints an agent cannot infer from the code; code rules live in closet-agent/web/AGENTS.md.
 
 context: |
-  Closet Agent: chat-based wardrobe assistant for one user (me). Code lives in closet-agent/.
-  Follow AGENTS.md (repo root) and closet-agent/web/AGENTS.md; designs and tasks must fit them.
-  Location is fixed to Vancouver, BC.
+  Closet Agent: chat-based wardrobe assistant for one user (me). Code lives in closet-agent/
+  (web/ = Next.js app, pipeline/ = Python data scripts, database/ = real data).
+  closet-agent/web/AGENTS.md is the source of truth for code rules, commands and testing;
+  designs and tasks must follow it.
+  Real Claude API calls cost money: prefer designs that keep them few, and say in design.md
+  how many LLM calls a feature makes per user action.
+  Time and location come from the server (its clock, time zone and settings), not a fixed place.
 
 rules:
   proposal:
@@ -15,14 +18,20 @@ rules:
     - Keep it short (one screen)
   design:
     - Say which files under web/src/lib/ change, and where any SQL, LLM calls and prompts go
-    - Say how many Claude API calls the feature makes per user action
-    - Include a test plan table (requirement, scenario, level, existing or new; test-plan skill) and get it approved
   tasks:
-    - One small, focused change per task (it must pass the checks on its own)
-    - "Plan the checks root AGENTS.md (Checks) requires as tasks: unit tests for new src/lib/ functions, in-app
-      verification if a user can see the change, an eval with before/after accuracy if tagging or a prompt changes"
+    - Start tasks.md with a test plan made with the test-plan skill (its table, left-out cases and SPEC GAPs)
+    - Every "new" row in the test plan becomes a task (or part of one)
+    - One small, focused change per task (it must pass lint, typecheck and tests on its own)
+    - Every new function in src/lib/ has a matching unit-test task
+    - End with an in-app verification task (verify-closet-agent skill) if a user can see the change
+    - If a prompt or tagging/matching logic changes, include an `npm run eval` task with before/after accuracy
 
 operations:
+  apply:
+    guidance:
+      - Do not start implementing until I have approved the test plan in tasks.md
+      - Run npm run lint && npm run typecheck && npm test (from closet-agent/web) before ticking a task
+      - Ask before adding dependencies
   archive:
     guidance:
       - Summarize what changed and where the verification evidence is

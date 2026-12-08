@@ -254,7 +254,7 @@ State **[Impl]**:
 | Photo normalised to ≤1568 px before Claude ("larger only costs tokens")                             | [Doc]                                                                 | `lib/ootd.ts`                                                                |
 | Folder = ground-truth category; model prediction stored separately                                  | [Doc]                                                                 | `pipeline/db.py` comments                                                    |
 | Broad colour families; only solid/patterned; warmth rated "worn alone"                              | [Doc]                                                                 | `pipeline/vocab.py`                                                          |
-| Keep Claude calls few; state calls per action in designs; location fixed to Vancouver               | [Doc]                                                                 | `openspec/config.yaml` (applies to future changes)                           |
+| Keep Claude calls few; state calls per action in designs; time and location come from the server   | [Doc]                                                                 | `openspec/config.yaml` (applies to future changes)                           |
 | Personal data stays out of git                                                                      | [Doc]                                                                 | `closet-agent/.gitignore`                                                    |
 | Matching compares ≤16 same-subcategory candidates, colour-ranked                                    | [Impl]; rationale [Inferred]: bounds tokens per match call            | `lib/matching.ts`                                                            |
 | One wardrobe item matched to at most one worn piece                                                 | [Impl]                                                                | `analyzeOotd` (`seen` set)                                                   |
@@ -283,7 +283,6 @@ State **[Impl]**:
 - [Unknown] How `u2net_human_seg.onnx` is installed on a fresh machine.
 - [Unknown] That "Stage 1" means the code on `main` @ `64a7ad9`: the repo doesn't define Stage 1.
 - [Unknown] Whether the two [Inferred] rationales in section 7 (16 candidates, read-only DB) are the real reasons.
-- [Unknown] Whether the server clock's time zone matters: "today" comes from the server (MST on the dev machine),
-  while `openspec/config.yaml` fixes the location to Vancouver (Pacific time).
+- [Decided 2026-12-07] "Today" and the location both come from the server (its clock, time zone and settings).
 
 Pytest: 13/13 passed on 2026-12-04. Verification results and open defects: `docs/baseline-verification.md`.

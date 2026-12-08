@@ -10,7 +10,8 @@ Baseline of Stage 1 (see `docs/ARCHITECTURE.md` §4.3; verified in `docs/baselin
 ### Requirement: Month grid
 
 The Calendar page SHALL show one month as a Monday-first grid with weekday headers, the month's title and how many
-days have an outfit logged. It SHALL open at the current month. Today's date SHALL be marked "Today".
+days have an outfit logged. It SHALL open at the current month. Today's date SHALL be marked "Today". "Today"
+SHALL come from the server's clock and time zone.
 
 #### Scenario: Open the calendar
 
@@ -67,4 +68,3 @@ On a phone-sized screen all seven columns and the dialog SHALL fit the screen wi
 
 - A code comment says the month's latest logged day opens by default and shows the items worn. Today the dialog
   opens only when a day is asked for and shows collages only. Which is intended?
-- "Today" comes from the server's clock (MST on the dev machine), not Vancouver time.
