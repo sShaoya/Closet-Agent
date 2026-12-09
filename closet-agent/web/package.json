@@ -27,6 +27,7 @@
     "sharp": "^0.35.5"
   },
   "devDependencies": {
+    "@mermaid-js/mermaid-cli": "^12.2.0",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^26.6.6",

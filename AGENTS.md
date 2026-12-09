@@ -38,12 +38,12 @@ openspec/                # specs (openspec/specs/) and changes; config.yaml = ho
 
 What runs by itself, and what doesn't (details in each script's header comment):
 
-| Script                     | Runs when                                                                                                               | Triggered by                     | Automatic? |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------- |
-| `.claude/hooks/format.sh`  | after each file edit (Edit/Write); formats it, reports lint errors it can't fix                                         | Claude Code hook (`PostToolUse`) | ✅         |
-| `.claude/hooks/checks.sh`  | before a turn ends, if `web/` or `pipeline/` has uncommitted changes; a failure comes back to fix                       | Claude Code hook (`Stop`)        | ✅         |
-| `.githooks/pre-commit`     | on `git commit`, if UI files are staged (`web/src/app/`, `web/src/components/`, `web/e2e/`, …); runs `npm run test:e2e` | Git hook                         | ✅         |
-| `verify.sh` (verify skill) | for changes a user can see, or when asked; never on its own                                                             | the agent or the user            | ❌         |
+| Script                     | Runs when                                                                                                                                                                   | Triggered by                     | Automatic? |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------- |
+| `.claude/hooks/format.sh`  | after each file edit (Edit/Write); formats it, reports lint errors it can't fix, and Mermaid diagram errors in `.md` files (drawn with mermaid-cli in the installed Chrome) | Claude Code hook (`PostToolUse`) | ✅         |
+| `.claude/hooks/checks.sh`  | before a turn ends, if `web/` or `pipeline/` has uncommitted changes; a failure comes back to fix                                                                           | Claude Code hook (`Stop`)        | ✅         |
+| `.githooks/pre-commit`     | on `git commit`, if UI files are staged (`web/src/app/`, `web/src/components/`, `web/e2e/`, …); runs `npm run test:e2e`                                                     | Git hook                         | ✅         |
+| `verify.sh` (verify skill) | for changes a user can see, or when asked; never on its own                                                                                                                 | the agent or the user            | ❌         |
 
 Also in `.claude/settings.json`: reading or editing `closet-agent/.env` is blocked; editing files in
 `closet-agent/database/` with file tools is blocked (shell commands are not, so the Safety rules still apply); the
