@@ -3,7 +3,7 @@
 ## Purpose
 
 Let the user browse every wardrobe item by category and subcategory, with how often and when each was last worn.
-Baseline of Stage 1 (see `docs/ARCHITECTURE.md` §4.3; verified in `docs/baseline-verification.md`, V1).
+Baseline of Stage 1.
 
 ## Requirements
 

@@ -15,8 +15,7 @@ are in the root `AGENTS.md`; follow both.
 
 ## What's here
 
-The UI (Chat, Wardrobe, Stats, Calendar pages), the API routes, and every runtime Claude call. How it fits
-together: `../../docs/ARCHITECTURE.md`.
+The UI (Chat, Wardrobe, Stats, Calendar pages), the API routes, and every runtime Claude call.
 
 ## Tech stack
 

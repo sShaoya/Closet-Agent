@@ -7,7 +7,6 @@ Instructions for AI coding agents working anywhere in this repo. Rules for the N
 
 Closet Agent: a chat-based wardrobe assistant for one user. Send an outfit photo → the agent finds the pieces in the
 wardrobe → the user confirms → it saves the outfit with a collage. Wardrobe, Stats and Calendar pages show the data.
-How the parts fit together: `docs/ARCHITECTURE.md`.
 
 ```
 closet-agent/web/        # Next.js app (UI, API routes, all Claude calls at runtime) — see its AGENTS.md
@@ -16,7 +15,6 @@ closet-agent/database/   # REAL data: wardrobe photos, closet.db, outfits/ (git-
 closet-agent/.tools/     # local Node (not on the system PATH); closet-agent/.venv = Python
 openspec/                # specs (openspec/specs/) and changes; config.yaml = how to write them
 .claude/skills/          # verify-closet-agent: drive the app in Chrome on a copy of the data
-docs/                    # architecture, baseline verification
 ```
 
 ## Safety

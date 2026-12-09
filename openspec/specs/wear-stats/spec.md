@@ -3,7 +3,7 @@
 ## Purpose
 
 Show which wardrobe items the user wears most and least in the current week, month or year, from saved outfits.
-Baseline of Stage 1 (see `docs/ARCHITECTURE.md` §4.3; verified in `docs/baseline-verification.md`, V2).
+Baseline of Stage 1.
 
 ## Requirements
 

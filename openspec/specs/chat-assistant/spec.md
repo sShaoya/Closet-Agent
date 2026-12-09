@@ -3,7 +3,7 @@
 ## Purpose
 
 A chat with Claude about using the app: where to find things, and the entry point for logging an outfit photo.
-Baseline of Stage 1 (see `docs/ARCHITECTURE.md` §4.2; verified in `docs/baseline-verification.md`, V5).
+Baseline of Stage 1.
 
 ## Requirements
 

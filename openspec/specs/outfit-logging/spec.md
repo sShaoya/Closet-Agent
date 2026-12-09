@@ -3,8 +3,7 @@
 ## Purpose
 
 Let the user record what they wore from one photo: Claude finds the pieces and suggests matching wardrobe items,
-the user confirms them, and the app saves the outfit with a collage. Baseline of Stage 1 (see
-`docs/ARCHITECTURE.md` §4.1). Last in-app proof: 2026-11-20 (not re-run in `docs/baseline-verification.md`, V6).
+the user confirms them, and the app saves the outfit with a collage. Baseline of Stage 1. Last in-app proof: 2026-11-20.
 
 ## Requirements
 

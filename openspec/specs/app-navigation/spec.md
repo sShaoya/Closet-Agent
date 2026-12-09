@@ -3,7 +3,7 @@
 ## Purpose
 
 Let the user move between the app's pages on a computer and on a phone.
-Baseline of Stage 1 (verified in `docs/baseline-verification.md`, V4).
+Baseline of Stage 1.
 
 ## Requirements
 

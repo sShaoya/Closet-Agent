@@ -3,8 +3,7 @@
 ## Purpose
 
 Define where wardrobe items come from and what is known about each one: photos sorted into folders, tagged by
-Claude offline, with tagging accuracy measured against the user's hand labels. Baseline of Stage 1 (see
-`docs/ARCHITECTURE.md` §4.4, §5).
+Claude offline, with tagging accuracy measured against the user's hand labels. Baseline of Stage 1.
 
 ## Requirements
 

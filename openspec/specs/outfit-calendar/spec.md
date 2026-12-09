@@ -3,7 +3,7 @@
 ## Purpose
 
 Show the user's logged outfits on a month calendar and let them look at a day's collages.
-Baseline of Stage 1 (see `docs/ARCHITECTURE.md` §4.3; verified in `docs/baseline-verification.md`, V3).
+Baseline of Stage 1.
 
 ## Requirements
 
