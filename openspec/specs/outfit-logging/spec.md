@@ -55,8 +55,14 @@ every remaining row is confirmed.
 #### Scenario: Change a suggestion
 
 - **WHEN** the user chooses Change on a row
-- **THEN** an item picker opens with the closest matches first, then the rest of the wardrobe
+- **THEN** an item picker opens on the piece's own subcategory (for example Jeans), with the closest matches first
+- **AND** under "All" the closest matches come first, then the rest of the wardrobe
 - **AND** the chosen item replaces the suggestion
+
+#### Scenario: Add a missing item
+
+- **WHEN** the user chooses "+ Add a missing item" and picks a wardrobe item
+- **THEN** a new row with that item is added, already confirmed
 
 #### Scenario: Collage blocked until all confirmed
 
@@ -66,8 +72,9 @@ every remaining row is confirmed.
 ### Requirement: Save the outfit with a collage
 
 When the user makes the collage, the system SHALL crop the photo to the person on the app's own server (the photo is
-not sent to any outside service for this step), build a collage of the photo next to the confirmed items, save the outfit with those
-items for today's date, and show the collage and a list of the saved pieces in the chat. The saved outfit SHALL
+not sent to any outside service for this step), build a collage of the photo next to the confirmed items, save the
+outfit with those items for the date given with the save request (today if no valid date is given), and show the
+collage and a list of the saved pieces in the chat. The saved outfit SHALL
 count towards wear statistics and appear in the calendar.
 
 #### Scenario: Collage saved
@@ -76,24 +83,37 @@ count towards wear statistics and appear in the calendar.
 - **THEN** the chat shows the collage and "Saved your outfit for <date> with N pieces" with the list
 - **AND** the outfit and exactly the confirmed items are stored for that date
 
+#### Scenario: No date given
+
+- **WHEN** a save request comes without a date, or with one that is not YYYY-MM-DD
+- **THEN** the outfit is saved for today
+
 #### Scenario: Nothing picked
 
 - **WHEN** the user removes every row
 - **THEN** Make collage stays disabled
 - **AND** if a save request with no items reaches the server anyway, nothing is saved and the user is asked to pick at least one item
 
+### Requirement: Collage falls back to the full photo
+
+If cropping the photo to the person fails, the collage SHALL use the full photo, and the outfit SHALL still be
+saved. The user SHALL NOT be told.
+
+#### Scenario: Crop fails
+
+- **WHEN** cropping to the person fails while making the collage
+- **THEN** the collage shows the full photo and the outfit is saved as usual
+
 ### Requirement: Keep Claude calls bounded
 
-Analysing one photo SHALL use one Claude call to find the pieces plus one call per detected piece to match it;
-saving the outfit SHALL use no Claude calls.
+Analysing one photo SHALL use one Claude call to find the pieces plus at most one call per detected piece to match
+it (none for a piece with no similar wardrobe items); saving the outfit SHALL use no Claude calls.
 
 #### Scenario: Cost of one photo
 
 - **WHEN** a photo with N detected pieces is logged and saved
-- **THEN** exactly 1 + N Claude calls were made
+- **THEN** at most 1 + N Claude calls were made (exactly 1 + N when every piece has similar wardrobe items)
 
 ## Open questions (not requirements)
 
 - Should an unsaved photo expire? The app says "This outfit photo has expired", but drafts are never cleaned up or expired today.
-- Should outfits only ever be saved for today? The server accepts a date; the app always sends today.
-- If cropping to the person fails, the full photo is used without telling the user. Intended?
