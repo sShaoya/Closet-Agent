@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { insertItem, makeDataDir } from "./helpers/tempData";
+import { insertItem, makeDataDir, setDraftTime } from "./helpers/tempData";
 
 vi.mock("@/lib/llm/client", async (original) => ({ ...(await original<object>()), askJson: vi.fn() }));
 vi.mock("@/lib/cutout", () => ({ cropToPerson: vi.fn() }));
@@ -96,6 +96,14 @@ describe("analyzeOotd", () => {
     expect(matchCalls()).toBe(0);
   });
 
+  it("deletes drafts older than 24 hours first, even when Claude fails", async () => {
+    const old = saveDraft(photo, {});
+    setDraftTime(dir, old, Date.now() / 1000 - 25 * 60 * 60);
+    ask.mockRejectedValue(new Error("Claude down"));
+    await expect(analyzeOotd(photo)).rejects.toThrow("Claude down");
+    expect(drafts().some((f) => f.startsWith(old))).toBe(false);
+  });
+
   it("gives each piece its suggestion, or none when Claude finds no match", async () => {
     fakeClaude({ is_outfit_photo: true, message_if_not: "", items: [worn("upper_body/coat"), worn("shoes")] }, (ids) =>
       ids.includes(coat) ? coat : "none",
@@ -148,6 +156,19 @@ describe("saving an outfit (finalize route)", () => {
     const body = await (await saveRequest({ draftId, itemIds: [shoes], date })).json();
     expect(body.isSaved).toBe(true);
     expect(outfitRows().at(-1)!.worn_on).toBe(localDate());
+  });
+
+  it("refuses a draft older than 24 hours without saving anything", async () => {
+    const draftId = saveDraft(photo, {});
+    setDraftTime(dir, draftId, Date.now() / 1000 - 25 * 60 * 60);
+    const rowsBefore = outfitRows().length;
+    const filesBefore = fs.readdirSync(path.join(dir, "outfits"));
+    expect(await finalizeOotd(draftId, [shoes], "2026-11-22")).toEqual({
+      isSaved: false,
+      message: "This outfit photo has expired. Please send it again.",
+    });
+    expect(outfitRows()).toHaveLength(rowsBefore);
+    expect(fs.readdirSync(path.join(dir, "outfits"))).toEqual(filesBefore);
   });
 
   it("uses the full photo when cropping fails, and still saves", async () => {

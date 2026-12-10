@@ -34,6 +34,7 @@ Preconditions:
 - **Side effects.** `"$V" db "SELECT COUNT(*) FROM outfits"` is the starting count + 1. `"$V" db "SELECT o.worn_on, i.tags->>'item_type' FROM outfits o JOIN outfit_items oi ON oi.outfit_id=o.id JOIN items i ON i.id=oi.item_id WHERE o.id=(SELECT MAX(id) FROM outfits)"` lists exactly the confirmed items, dated today. The newest `data/outfits/*-collage.jpg` exists, and `data/outfits/drafts/` holds no files for this draft.
 - **Second view.** Run `b goto "/stats?period=week"`. The confirmed items appear under `Most worn` with `1×`. In the Wardrobe their cards read `Worn N× · last <today>`.
 - **Reject path.** Attach a non-outfit image (for example a wardrobe item photo, which is a product shot: any file under the run's `data/wardrobe/`) and Send. The reply is a short, kind message with no review card, and the `outfits` count does not change.
+- **Expired photo.** Attach and Send a photo as above and wait for the review card. Set the new draft's files in the run's copy to 25 hours old: `touch -t "$(date -v-25H +%Y%m%d%H%M.%S)" <run>/data/outfits/drafts/*` (the copy starts with no drafts, so only this one is there). Confirm or remove every row and tap `Make collage`. The chat shows `⚠️ This outfit photo has expired. Please send it again.`, the review card stays open, and `"$V" db "SELECT COUNT(*) FROM outfits"` is unchanged. Capture `b shot outfit-photo/expired.png`. Driven on 2026-12-09.
 
 ## Gotchas
 
