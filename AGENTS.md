@@ -50,19 +50,21 @@ override Superpowers' defaults: never write to `docs/superpowers/`, and no separ
 4. Build: by default, `openspec-apply-change` in this session, using `superpowers:test-driven-development` for each
    task. For a change with more than about 5 tasks, ask the user whether to use
    `superpowers:subagent-driven-development` instead (a new subagent builds each task from `tasks.md`, a reviewer
-   subagent checks that task's commit; costs many more tokens). Never `executing-plans`.
+   subagent checks that task's commit; costs many more tokens). When asking, say that it commits each task on the
+   current branch without asking; if that branch is `main`, create a feature branch first. When it finishes, skip
+   its `finishing-a-development-branch` step and go to step 6. Never `executing-plans`.
 5. Bugs: `superpowers:systematic-debugging`. Before ticking a task: `superpowers:verification-before-completion` and
    the Checks below.
 6. Finish: before `openspec-archive-change`, every box in `tasks.md` must be `[x]` and the Checks must pass. Then run
-   the `reviewer` agent on the change and fix its critical and important findings (each fix with a failing test
-   first). If anything is missing, go back to step 4; after 5 rounds, stop and report to the user.
+   the `reviewer` agent on the change and fix its critical and important findings (each code fix with a failing
+   test first). If anything is missing, go back to step 4; after 5 rounds, stop and report to the user.
 
 No git worktrees. No commits unless asked (Superpowers commits after each task by default), with one exception: in
 subagent-driven development, commit each task on the current feature branch without asking, so the reviewer
 subagent can review that task's commit. Never commit to `main`, push or merge without asking.
 
 Before merging a branch into `main`: run the `reviewer` agent on the whole branch (`main...HEAD`) and fix its
-critical and important findings, each fix with a failing test first. Merge only when the user says so.
+critical and important findings, each code fix with a failing test first. Merge only when the user says so.
 
 ## Checks
 
