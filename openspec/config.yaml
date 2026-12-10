@@ -19,7 +19,12 @@ rules:
   design:
     - Say which files under web/src/lib/ change, and where any SQL, LLM calls and prompts go
   tasks:
+    - Write tasks.md with the superpowers:writing-plans skill if it is installed, in this file's format, not its own
+      (no plan header, no separate plan file, no commit steps)
     - Start tasks.md with a test plan made with the test-plan skill (its table, left-out cases and SPEC GAPs)
+    - Then task groups `## N. Name` with one checkbox per task, `- [ ] N.M ...`; put the steps under it as plain
+      sub-bullets, not checkboxes - Files (exact paths), Interfaces (consumes / produces), the failing test first
+      (test name and exact values), then the code
     - Every "new" row in the test plan becomes a task (or part of one)
     - One small, focused change per task (it must pass lint, typecheck and tests on its own)
     - Every new function in src/lib/ has a matching unit-test task

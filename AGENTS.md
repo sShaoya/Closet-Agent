@@ -34,6 +34,27 @@ openspec/                # specs (openspec/specs/) and changes; config.yaml = ho
 - Do not add new dependencies without asking first.
 - If requirements are unclear, ask instead of guessing.
 
+### OpenSpec + Superpowers
+
+Superpowers (Claude Code plugin) does the thinking and the build discipline; OpenSpec owns the files. These rules
+override Superpowers' defaults: never write to `docs/superpowers/`, and no separate plan file.
+
+1. Create the change: `openspec new change <name>`.
+2. High-level design: `superpowers:brainstorming`. Save the design to `openspec/changes/<name>/design.md`, following
+   the `design` rules in `openspec/config.yaml`. Then go to step 3, not to `writing-plans`.
+3. Requirements and low-level design: `openspec-propose` for the same change. It keeps the existing `design.md`,
+   writes `proposal.md` and `specs/`, and writes `tasks.md` with `superpowers:writing-plans` (format in the `tasks`
+   rules of `openspec/config.yaml`).
+4. Build: `openspec-apply-change`, using `superpowers:test-driven-development` for each task. For a change with more
+   than about 5 tasks, offer `superpowers:subagent-driven-development` instead (a subagent builds each task from
+   `tasks.md`, then a reviewer subagent checks the uncommitted diff; costs more tokens). Never `executing-plans`.
+5. Bugs: `superpowers:systematic-debugging`. Before ticking a task: `superpowers:verification-before-completion` and
+   the Checks below.
+6. Finish: before `openspec-archive-change`, every box in `tasks.md` must be `[x]` and the Checks must pass. If not,
+   go back to step 4 for what is missing; after 5 rounds, stop and report to the user.
+
+No git worktrees and no commits unless asked (Superpowers commits after each task by default).
+
 ## Checks
 
 What runs by itself, and what doesn't (details in each script's header comment):
