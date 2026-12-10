@@ -2,7 +2,8 @@
 //
 // analyzeOotd (step 1, before the user reviews): Claude checks the photo and lists the worn pieces, then
 //   matches each one against photos of similar wardrobe items (lib/llm/outfit.ts). The photo is kept as a
-//   draft while the user confirms, changes, removes or adds items.
+//   draft while the user confirms, changes, removes or adds items. Before anything else, drafts older than
+//   24 hours are deleted (lazy clean-up: there is no timer).
 // finalizeOotd (step 2, after the user confirms): crop the photo to the person (lib/cutout.ts, local model),
 //   make the collage of the confirmed items (lib/collage.ts), save the outfit.
 import sharp from "sharp";
@@ -14,7 +15,7 @@ import { OOTD_MODEL } from "@/lib/llm/client";
 import { analyzeOutfit, matchItem } from "@/lib/llm/outfit";
 import { NOT_AN_OUTFIT_FALLBACK } from "@/lib/llm/prompts/outfit";
 import { candidatesFor } from "@/lib/matching";
-import { deleteDraft, loadDraft, saveDraft, writeOutfitFiles } from "@/lib/storage";
+import { deleteDraft, deleteOldDrafts, loadDraft, saveDraft, writeOutfitFiles } from "@/lib/storage";
 import type { Item, SuggestedPiece } from "@/lib/types";
 import { itemSummary, taxonomy, wardrobeTypes } from "@/lib/wardrobe";
 
@@ -23,6 +24,7 @@ export type FinalizeResult = { isSaved: false; message: string } | { isSaved: tr
 
 /** Step 1: check the photo, list the worn items and suggest a wardrobe match for each. */
 export async function analyzeOotd(upload: Buffer): Promise<AnalyzeResult> {
+  deleteOldDrafts();
   // Normalise: upright JPEG, at most 1568 px (larger only costs tokens)
   const photo = await sharp(upload)
     .rotate()

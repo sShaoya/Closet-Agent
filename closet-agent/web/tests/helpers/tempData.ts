@@ -62,3 +62,8 @@ export function makeItem(id: number, category: string, subcategory: string, extr
     tags: tagsFor(category, subcategory, extra),
   };
 }
+
+/** Set the modified time of an outfit draft's files (`<id>.jpg` and `<id>.json`) to `seconds` since the epoch. */
+export function setDraftTime(dir: string, draftId: string, seconds: number) {
+  for (const ext of [".jpg", ".json"]) fs.utimesSync(path.join(dir, "outfits", "drafts", draftId + ext), seconds, seconds);
+}

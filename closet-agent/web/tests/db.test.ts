@@ -2,15 +2,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { describe, expect, it } from "vitest";
-import { insertItem, makeDataDir, tagsFor } from "./helpers/tempData";
+import { describe, expect, it, vi } from "vitest";
+import { insertItem, makeDataDir, setDraftTime, tagsFor } from "./helpers/tempData";
 
 const dir = makeDataDir(["shoes", "upper_body/coat"]);
 process.env.CLOSET_DATA_DIR = dir; // read when lib/paths loads, so import after this line
 const { getItem, listItems } = await import("@/lib/db/items");
 const { getOutfit, insertOutfit, listOutfitsBetween } = await import("@/lib/db/outfits");
 const { daysLogged, wearStats } = await import("@/lib/db/stats");
-const { deleteDraft, loadDraft, photoFile, saveDraft, writeOutfitFiles } = await import("@/lib/storage");
+const { DRAFT_MAX_AGE_MS, deleteDraft, deleteOldDrafts, loadDraft, photoFile, saveDraft, writeOutfitFiles } = await import("@/lib/storage");
 const { finalizeOotd } = await import("@/lib/ootd");
 
 const shoes = insertItem(dir, { category: "shoes", subcategory: "shoes", tags: { item_type: "white sneakers" } });
@@ -96,6 +96,59 @@ describe("storage", () => {
   });
   it("resolves item photos inside the data folder", () => {
     expect(photoFile(getItem(shoes)!)).toBe(path.join(dir, getItem(shoes)!.imagePath));
+  });
+});
+
+describe("draft expiry", () => {
+  const T = 1_800_000_000; // a whole second, so the file time has no rounding
+  it("loads a draft 1 ms under 24 hours old", () => {
+    const id = saveDraft(Buffer.from("jpeg"), {});
+    setDraftTime(dir, id, T);
+    expect(loadDraft(id, T * 1000 + DRAFT_MAX_AGE_MS - 1)).toBeDefined();
+  });
+  it("treats a draft 1 ms over 24 hours old as missing", () => {
+    const id = saveDraft(Buffer.from("jpeg"), {});
+    setDraftTime(dir, id, T);
+    expect(loadDraft(id, T * 1000 + DRAFT_MAX_AGE_MS + 1)).toBeUndefined();
+  });
+});
+
+describe("deleteOldDrafts", () => {
+  const hoursAgo = (h: number) => Date.now() / 1000 - h * 60 * 60;
+  const draftFiles = (id: string) => [".jpg", ".json"].map((ext) => path.join(dir, "outfits", "drafts", id + ext));
+  it("deletes drafts older than 24 hours and nothing else", () => {
+    const old = saveDraft(Buffer.from("old"), {});
+    setDraftTime(dir, old, hoursAgo(25));
+    const recent = saveDraft(Buffer.from("recent"), {});
+    setDraftTime(dir, recent, hoursAgo(1));
+    const saved = writeOutfitFiles({ photo: Buffer.from("p"), collage: Buffer.from("c"), wornOn: "2026-11-22" });
+    const savedFiles = [saved.photoPath, saved.collagePath!].map((f) => path.join(dir, f));
+    for (const f of savedFiles) fs.utimesSync(f, hoursAgo(25), hoursAgo(25));
+
+    deleteOldDrafts();
+
+    expect(draftFiles(old).some((f) => fs.existsSync(f))).toBe(false);
+    expect(loadDraft(recent)).toBeDefined();
+    expect(savedFiles.every((f) => fs.existsSync(f))).toBe(true);
+  });
+  it("never throws: no drafts folder, or a file it can't delete", () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    fs.rmSync(path.join(dir, "outfits", "drafts"), { recursive: true, force: true });
+    expect(() => deleteOldDrafts()).not.toThrow();
+
+    const old = saveDraft(Buffer.from("old"), {});
+    setDraftTime(dir, old, hoursAgo(25));
+    const rm = vi.spyOn(fs, "rmSync").mockImplementation(() => {
+      throw new Error("permission denied");
+    });
+    try {
+      expect(() => deleteOldDrafts()).not.toThrow();
+      expect(logged).toHaveBeenCalled();
+    } finally {
+      rm.mockRestore(); // restored even if an assertion fails, so later tests can delete files
+      logged.mockRestore();
+    }
+    deleteDraft(old); // leave no old draft behind for later tests
   });
 });
 

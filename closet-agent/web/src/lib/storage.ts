@@ -24,6 +24,8 @@ export function writeOutfitFiles(o: { photo: Buffer; collage: Buffer | null; wor
 // ---------- outfit drafts: photo kept between "analyze" and "finalize" while the user reviews ----------
 const DRAFTS_DIR = path.join(OUTFITS_DIR, "drafts");
 const DRAFT_ID = /^[a-z0-9-]{8,40}$/; // ids come back from the browser: never let them form a path
+/** A draft older than this (by its file's modified time) is expired: it can't be saved, and it gets deleted. */
+export const DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 export function saveDraft(photo: Buffer, meta: unknown): string {
   fs.mkdirSync(DRAFTS_DIR, { recursive: true });
@@ -33,15 +35,35 @@ export function saveDraft(photo: Buffer, meta: unknown): string {
   return id;
 }
 
-export function loadDraft(id: string): { photo: Buffer; meta: unknown } | undefined {
+/** The draft's photo and metadata, or undefined if it is missing or expired. */
+export function loadDraft(id: string, now = Date.now()): { photo: Buffer; meta: unknown } | undefined {
   if (!DRAFT_ID.test(id)) return undefined;
   try {
+    if (now - fs.statSync(path.join(DRAFTS_DIR, `${id}.jpg`)).mtimeMs > DRAFT_MAX_AGE_MS) return undefined;
     return {
       photo: fs.readFileSync(path.join(DRAFTS_DIR, `${id}.jpg`)),
       meta: JSON.parse(fs.readFileSync(path.join(DRAFTS_DIR, `${id}.json`), "utf8")),
     };
   } catch {
     return undefined;
+  }
+}
+
+/** Delete every draft file older than DRAFT_MAX_AGE_MS. Never throws: a failed clean-up is only logged. */
+export function deleteOldDrafts(now = Date.now()) {
+  try {
+    if (!fs.existsSync(DRAFTS_DIR)) return;
+    for (const name of fs.readdirSync(DRAFTS_DIR)) {
+      const file = path.join(DRAFTS_DIR, name);
+      try {
+        const stat = fs.statSync(file);
+        if (stat.isFile() && now - stat.mtimeMs > DRAFT_MAX_AGE_MS) fs.rmSync(file, { force: true });
+      } catch (e) {
+        console.error("could not delete old draft:", file, e);
+      }
+    }
+  } catch (e) {
+    console.error("could not clean up old drafts:", e);
   }
 }
 
