@@ -29,6 +29,8 @@ openspec/                # specs (openspec/specs/) and changes; config.yaml = ho
 ## Workflow
 
 - New features and behavior changes go through OpenSpec: propose → apply → archive (`openspec/`).
+- Skip OpenSpec for changes that don't change what the app does: wording, styling, refactoring, adding tests, and bug
+  fixes that restore the behavior a spec already describes. The Checks below still apply.
 - Make small, focused changes, one task at a time. Before writing code for a non-trivial task, state the plan.
 - Do not modify files outside the scope of the task. Don't disable lint rules or type checks to make errors go away.
 - Do not add new dependencies without asking first.
@@ -45,15 +47,22 @@ override Superpowers' defaults: never write to `docs/superpowers/`, and no separ
 3. Requirements and low-level design: `openspec-propose` for the same change. It keeps the existing `design.md`,
    writes `proposal.md` and `specs/`, and writes `tasks.md` with `superpowers:writing-plans` (format in the `tasks`
    rules of `openspec/config.yaml`).
-4. Build: `openspec-apply-change`, using `superpowers:test-driven-development` for each task. For a change with more
-   than about 5 tasks, offer `superpowers:subagent-driven-development` instead (a subagent builds each task from
-   `tasks.md`, then a reviewer subagent checks the uncommitted diff; costs more tokens). Never `executing-plans`.
+4. Build: by default, `openspec-apply-change` in this session, using `superpowers:test-driven-development` for each
+   task. For a change with more than about 5 tasks, ask the user whether to use
+   `superpowers:subagent-driven-development` instead (a new subagent builds each task from `tasks.md`, a reviewer
+   subagent checks that task's commit; costs many more tokens). Never `executing-plans`.
 5. Bugs: `superpowers:systematic-debugging`. Before ticking a task: `superpowers:verification-before-completion` and
    the Checks below.
-6. Finish: before `openspec-archive-change`, every box in `tasks.md` must be `[x]` and the Checks must pass. If not,
-   go back to step 4 for what is missing; after 5 rounds, stop and report to the user.
+6. Finish: before `openspec-archive-change`, every box in `tasks.md` must be `[x]` and the Checks must pass. Then run
+   the `reviewer` agent on the change and fix its critical and important findings (each fix with a failing test
+   first). If anything is missing, go back to step 4; after 5 rounds, stop and report to the user.
 
-No git worktrees and no commits unless asked (Superpowers commits after each task by default).
+No git worktrees. No commits unless asked (Superpowers commits after each task by default), with one exception: in
+subagent-driven development, commit each task on the current feature branch without asking, so the reviewer
+subagent can review that task's commit. Never commit to `main`, push or merge without asking.
+
+Before merging a branch into `main`: run the `reviewer` agent on the whole branch (`main...HEAD`) and fix its
+critical and important findings, each fix with a failing test first. Merge only when the user says so.
 
 ## Checks
 
