@@ -15,6 +15,10 @@ describe("sendMessage", () => {
       { role: "user", content: "b" },
     ]);
   });
+  it("passes on a recommended outfit's collage URL", async () => {
+    const f = fetchReturning({ text: "Wear this", messages: [], image: "/api/recommendations/2026-12-09-0123abcd.jpg" });
+    expect((await sendMessage([], "what should I wear today?", f)).image).toBe("/api/recommendations/2026-12-09-0123abcd.jpg");
+  });
   it("throws the server's error message", async () => {
     await expect(sendMessage([], "x", fetchReturning({ error: "Claude API error" }, 502))).rejects.toThrow("Claude API error");
   });

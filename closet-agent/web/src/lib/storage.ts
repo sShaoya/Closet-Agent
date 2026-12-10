@@ -1,8 +1,9 @@
-// Photo files on disk: item photos, saved outfit photos + collages, and outfit drafts.
+// Photo files on disk: item photos, saved outfit photos + collages, outfit drafts, and recommendation collages.
 // (Records about them live in the database: lib/db/.)
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { dataFile, OUTFITS_DIR } from "@/lib/paths";
+import { dataFile, OUTFITS_DIR, RECOMMENDATIONS_DIR } from "@/lib/paths";
 import type { Item } from "@/lib/types";
 
 /** Absolute path of an item's original photo. */
@@ -70,4 +71,20 @@ export function deleteOldDrafts(now = Date.now()) {
 export function deleteDraft(id: string) {
   if (!DRAFT_ID.test(id)) return;
   for (const ext of [".jpg", ".json"]) fs.rmSync(path.join(DRAFTS_DIR, id + ext), { force: true });
+}
+
+// ---------- recommendation collages: suggestions only, not outfits (no database record) ----------
+const RECOMMENDATION_FILE = /^\d{4}-\d{2}-\d{2}-[0-9a-f]{8}\.jpg$/; // names come back from the browser
+
+/** Save a recommended outfit's collage; returns its file name ("<date>-<8 hex>.jpg"). */
+export function saveRecommendationCollage(jpeg: Buffer, date: string): string {
+  fs.mkdirSync(RECOMMENDATIONS_DIR, { recursive: true });
+  const name = `${date}-${crypto.randomBytes(4).toString("hex")}.jpg`;
+  fs.writeFileSync(path.join(RECOMMENDATIONS_DIR, name), jpeg);
+  return name;
+}
+
+/** Absolute path of a recommendation collage, or undefined if `name` isn't a valid collage name. */
+export function recommendationFile(name: string): string | undefined {
+  return RECOMMENDATION_FILE.test(name) ? path.join(RECOMMENDATIONS_DIR, name) : undefined;
 }

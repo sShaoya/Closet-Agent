@@ -1,4 +1,5 @@
 // Outfit collage: the photo (cropped to the person) on the left, the worn items on the right, same height.
+// Items-only collage (a recommended outfit): just the item grid.
 import sharp, { type OverlayOptions } from "sharp";
 import { photoFile } from "@/lib/storage";
 import type { Item } from "@/lib/types";
@@ -60,25 +61,52 @@ export async function makeCollage(photo: Buffer, items: Item[]): Promise<Buffer>
   const person = await sharp(photo).resize({ width: L.photoW, height: L.photoH, fit: "cover" }).toBuffer();
   layers.push({ input: person, left: L.PAD, top: L.PAD });
 
+  layers.push(...(await itemLayers(items, { left: L.gridX, top: L.PAD, rows: L.rows, cell: L.cell })));
+  return sharp({ create: { width: L.width, height: L.height, channels: 3, background: "#ffffff" } })
+    .composite(layers)
+    .jpeg({ quality: 88 })
+    .toBuffer();
+}
+
+/** A grid's position and size: top-left corner, rows per column and square cell size (px). */
+type Grid = { left: number; top: number; rows: number; cell: number };
+
+/** One layer per item, filling the grid top-to-bottom, then the next column; a last column with fewer items is
+ * centred. */
+async function itemLayers(items: Item[], g: Grid): Promise<OverlayOptions[]> {
+  const layers: OverlayOptions[] = [];
   for (const [i, item] of items.entries()) {
-    const col = Math.floor(i / L.rows),
-      row = i % L.rows; // fill top-to-bottom, then the next column
-    const inCol = Math.min(L.rows, items.length - col * L.rows); // a last column with fewer items is centred
-    const colTop = L.PAD + Math.floor(((L.rows - inCol) * L.cell) / 2);
-    const inset = Math.round(L.cell * 0.06); // breathing room around each item
+    const col = Math.floor(i / g.rows),
+      row = i % g.rows;
+    const inCol = Math.min(g.rows, items.length - col * g.rows);
+    const colTop = g.top + Math.floor(((g.rows - inCol) * g.cell) / 2);
+    const inset = Math.round(g.cell * 0.06); // breathing room around each item
     const pic = await sharp(photoFile(item))
       .rotate()
       .flatten({ background: "#ffffff" })
       .trim({ threshold: 10 }) // cut white borders so items fill their cell
-      .resize({ width: L.cell - 2 * inset, height: L.cell - 2 * inset, fit: "inside" })
+      .resize({ width: g.cell - 2 * inset, height: g.cell - 2 * inset, fit: "inside" })
       .toBuffer({ resolveWithObject: true });
     layers.push({
       input: pic.data,
-      left: L.gridX + col * L.cell + Math.floor((L.cell - pic.info.width) / 2),
-      top: colTop + row * L.cell + Math.floor((L.cell - pic.info.height) / 2),
+      left: g.left + col * g.cell + Math.floor((g.cell - pic.info.width) / 2),
+      top: colTop + row * g.cell + Math.floor((g.cell - pic.info.height) / 2),
     });
   }
-  return sharp({ create: { width: L.width, height: L.height, channels: 3, background: "#ffffff" } })
+  return layers;
+}
+
+/** White canvas with only the items (in collage order), up to 3 columns, within 1200 x 1500. */
+export async function makeItemsCollage(items: Item[]): Promise<Buffer> {
+  const PAD = 40,
+    MAX_W = 1200,
+    MAX_H = 1500,
+    MAX_CELL = 360;
+  const cols = Math.min(3, Math.max(1, Math.ceil(items.length / 2)));
+  const rows = Math.max(1, Math.ceil(items.length / cols));
+  const cell = Math.floor(Math.min(MAX_CELL, (MAX_W - 2 * PAD) / cols, (MAX_H - 2 * PAD) / rows));
+  const layers = await itemLayers(sortForCollage(items), { left: PAD, top: PAD, rows, cell });
+  return sharp({ create: { width: 2 * PAD + cols * cell, height: 2 * PAD + rows * cell, channels: 3, background: "#ffffff" } })
     .composite(layers)
     .jpeg({ quality: 88 })
     .toBuffer();

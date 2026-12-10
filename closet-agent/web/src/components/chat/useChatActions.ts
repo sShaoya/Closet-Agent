@@ -30,7 +30,12 @@ export function useChatActions() {
       history.add({ role: "user", text });
       const reply = await sendMessage(history.apiMessages, text); // on error, apiMessages stay unchanged
       history.setApiMessages(reply.messages);
-      history.add({ role: "assistant", text: reply.text });
+      // A recommended outfit comes with its collage; Claude's next turn gets only the text (apiMessages).
+      history.add({
+        role: "assistant",
+        text: reply.text,
+        ...(reply.image && { attachment: { type: "image", url: reply.image } }),
+      });
     });
 
   const sendOutfitPhoto = (file: File, caption: string) =>

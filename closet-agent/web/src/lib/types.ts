@@ -43,6 +43,9 @@ export type OutfitWithItems = Outfit & { itemIds: number[] };
 export type CalendarDay = { date: string; day: number; isInMonth: boolean };
 
 export type WearStat = { count: number; lastWorn: string | null }; // count = distinct days worn
+
+/** Today's forecast for the outfit recommendation (lib/weather.ts). Feels-like temperatures, °C. */
+export type Weather = { place: string; date: string; feelsLikeLowC: number; feelsLikeHighC: number };
 export type Period = "week" | "month" | "year";
 export type WearRow = { item: Item; count: number; lastWorn: string | null };
 

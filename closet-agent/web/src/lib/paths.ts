@@ -6,6 +6,7 @@ export const DATA_DIR = path.resolve(process.env.CLOSET_DATA_DIR ?? path.join(pr
 export const DB_PATH = path.join(DATA_DIR, "closet.db");
 export const WARDROBE_DIR = path.join(DATA_DIR, "wardrobe");
 export const OUTFITS_DIR = path.join(DATA_DIR, "outfits");
+export const RECOMMENDATIONS_DIR = path.join(DATA_DIR, "recommendations"); // collages of recommended outfits
 
 /** Absolute path of a file stored relative to DATA_DIR (item photos, outfit photos, collages). */
 export function dataFile(relPath: string): string {

@@ -1,4 +1,4 @@
-// POST /api/chat  { messages } -> { text, messages }
+// POST /api/chat  { messages } -> { text, messages, image? }  (image = a recommended outfit's collage URL)
 // The browser keeps the conversation and sends it back each turn (no server-side session to lose).
 import type { BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { chat } from "@/lib/llm/chat";

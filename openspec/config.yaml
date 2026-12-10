@@ -10,7 +10,7 @@ context: |
   designs and tasks must follow it.
   Real Claude API calls cost money: prefer designs that keep them few, and say in design.md
   how many LLM calls a feature makes per user action.
-  Time and location come from the server (its clock, time zone and settings), not a fixed place.
+  Time comes from the server (its clock and time zone). Location is fixed to Vancouver, BC for now.
 
 rules:
   proposal:

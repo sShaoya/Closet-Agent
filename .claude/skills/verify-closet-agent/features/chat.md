@@ -1,6 +1,6 @@
 # Chat
 
-The Chat page is a conversation with Claude about the user's wardrobe. The user types a message and taps Send; a `Thinking…` line shows while waiting, then the reply appears (Markdown). The conversation is kept in the browser and survives reloads and page switches; the `New chat` button (circular arrow) starts over. Claude only knows the app's pages and the outfit photo feature, and says so when asked for something else.
+The Chat page is a conversation with Claude about the user's wardrobe. The user types a message and taps Send; a `Thinking…` line shows while waiting, then the reply appears (Markdown). The conversation is kept in the browser and survives reloads and page switches; the `New chat` button (circular arrow) starts over. Claude only knows the app's pages, the outfit photo feature and today's outfit recommendation (recipe: `recommend-outfit.md`; that reply carries an `Outfit collage` image), and says so when asked for something else.
 
 ## Sub-features
 

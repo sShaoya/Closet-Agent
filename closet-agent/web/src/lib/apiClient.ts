@@ -11,7 +11,7 @@ async function post<T>(url: string, body: unknown, fetchFn: typeof fetch): Promi
 
 /** A normal chat turn. `messages` is the full API conversation so far. */
 export async function sendMessage(messages: unknown[], text: string, fetchFn: typeof fetch = fetch) {
-  return post<{ text: string; messages: unknown[] }>(
+  return post<{ text: string; messages: unknown[]; image?: string }>(
     "/api/chat",
     { messages: [...messages, { role: "user", content: text }] },
     fetchFn,
