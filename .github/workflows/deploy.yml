@@ -76,9 +76,14 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      # The size lives here, not only in the portal, so it can't drift: 0.5 Gi was too small for the cut-out model
+      # (the container was killed while making a collage). 0.5 CPU / 1 Gi stays inside the free monthly grant for
+      # about 100 running hours; min replicas 0 means it costs nothing while asleep.
       - name: Point the Container App at the new image
         run: |
           az containerapp update \
             --name "${{ vars.AZURE_CONTAINER_APP }}" \
             --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
-            --image "$IMAGE:${{ github.sha }}"
+            --image "$IMAGE:${{ github.sha }}" \
+            --cpu 0.5 --memory 1.0Gi \
+            --min-replicas 0 --max-replicas 1
