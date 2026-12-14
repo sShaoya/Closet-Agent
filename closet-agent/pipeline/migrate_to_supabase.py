@@ -44,6 +44,9 @@ def _files(rows: dict[str, list[dict]]) -> list[tuple[str, bool]]:
 
 def migrate(sqlite_path: Path, data_dir: Path, conn, upload: Callable[[str, bytes, str], None] = upload) -> dict[str, int]:
     have = conn.execute("SELECT (SELECT COUNT(*) FROM items) + (SELECT COUNT(*) FROM outfits) AS n").fetchone()["n"]
+    # That SELECT opened a transaction (psycopg's default). End it, so `conn.transaction()` below is a real transaction
+    # that commits, not a savepoint inside this one that is thrown away when the connection closes.
+    conn.rollback()
     if have:
         raise SystemExit("Cloud already has data: nothing changed")
 

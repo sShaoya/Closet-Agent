@@ -26,21 +26,26 @@ Do the steps in order. Keep a private note of the values you copy (marked **copy
 3. **Create your login**: Authentication → Users → Add user → Create new user: your email and a strong password, tick
    "Auto confirm user". This is the only account that can use the app.
 4. **Photo bucket**: Storage → New bucket → name `closet`, **Public bucket off** (private).
-5. **Tables**: SQL Editor → New query → paste all of `closet-agent/pipeline/schema.sql` → Run. It creates the three
-   tables and turns on Row Level Security, so Supabase's public API can't read them.
+5. **Tables**: nothing to do. The move in step 2 creates them (from `pipeline/schema.sql`, with Row Level Security on,
+   so Supabase's public API can't read them).
 6. **copy** these values:
-   - Project Settings → Data API → **Project URL** → `SUPABASE_URL`
+   - The **Project URL** on the project's home page (also under Project Settings → API / REST API) → `SUPABASE_URL`,
+     exactly `https://<project id>.supabase.co`. If the page shows `…supabase.co/rest/v1/`, leave out `/rest/v1/`:
+     with it, photo uploads fail with `PGRST125 Invalid path`.
    - Project Settings → API Keys → **Legacy API keys** tab → `anon` `public` → `SUPABASE_ANON_KEY`, and
      `service_role` `secret` → `SUPABASE_SERVICE_ROLE_KEY` (the service role key can do anything: never put it in the
      browser, a commit, or a chat)
-   - Connect (top bar) → **Transaction pooler** → the URI (port **6543**), with your database password filled in →
-     `DATABASE_URL`
+   - Connect (top bar) → Connection string → **Method: Transaction pooler** (a dropdown) → the URI (host
+     `….pooler.supabase.com`, port **6543**), with your database password filled in → `DATABASE_URL`. Not "Direct
+     connection": that one is IPv6 only, and Azure can't reach it.
 
 ## 2. Your Mac: cloud keys and the one-time move
 
 1. Copy `closet-agent/.env.cloud.example` to `closet-agent/.env.cloud` and fill in `DATABASE_URL`, `SUPABASE_URL`,
    `SUPABASE_SERVICE_ROLE_KEY`. The file is git-ignored. Only the Python scripts read it; the local web app never does.
-2. Move your data (once; no Claude calls; your `closet.db` and photos are only read):
+2. **python.org Python on a Mac only:** if Python says `CERTIFICATE_VERIFY_FAILED`, run once
+   `open "/Applications/Python 3.15/Install Certificates.command"` (that installer doesn't set up HTTPS certificates).
+3. Move your data (once; no Claude calls; your `closet.db` and photos are only read):
 
    ```bash
    cd closet-agent/pipeline
@@ -53,23 +58,27 @@ Do the steps in order. Keep a private note of the values you copy (marked **copy
 
 ## 3. Azure (the app)
 
-All in the Azure portal, <https://portal.azure.com>. Sign up for a free account if you don't have one (a card is
-asked for, but this setup stays in the free grants).
+All in the Azure portal, <https://portal.azure.com>. First create a free account at <https://azure.microsoft.com/free>
+(a card is asked for, but this setup stays in the free grants). Signing in to the portal without one fails with
+`AADSTS90072 … does not exist in tenant 'Microsoft Services'`. Check Subscriptions shows one **Active** subscription.
 
-1. **Resource group**: search "Resource groups" → Create → name `closet-agent`, region **East US 2** (closest to the Supabase database in Ohio; for a
-   Supabase project in Canada (Central), use Canada Central).
-2. **Container App**: search "Container Apps" → Create.
-   - Basics: resource group `closet-agent`, name `closet-agent`, the same region as the resource group. Container Apps environment →
-     Create new → name `closet-agent-env`, plan **Consumption only**. In the environment's **Monitoring** tab set
-     Logs destination to **Don't save logs** (Log Analytics would bill for log storage).
-   - Container: tick **Use quickstart image** for now (the first deploy replaces it). CPU **0.5**, memory **1 Gi**.
-   - Ingress: **enabled**, traffic from **anywhere**, target port **3000**.
-   - Create.
-3. **Scaling** (the app's page → Application → Scale): min replicas **0**, max replicas **1**. Min 0 means it costs
-   nothing while idle; the first visit after a quiet time takes a few seconds longer.
-4. **Secrets** (Settings → Secrets → Add, type Container Apps Secret): `anthropic-api-key`, `database-url`,
+1. **Container App** (it also creates the resource group): search "Container Apps" → Create.
+   - Basics: Resource group → **Create new resource group** → `closet-agent`. Name `closet-agent`. Region: the one
+     closest to your Supabase database (this project: **East US**, for Ohio). Then Container Apps environment →
+     **Create new environment** (grey until the resource group is set) → name `closet-agent-env`, only the
+     **Consumption** workload profile, zone redundancy **Disabled**, **Monitoring** tab: Logs destination **Don't save
+     logs** (Log Analytics would bill for log storage).
+   - Container: tick **Use quickstart image**. Its CPU, memory and port are fixed while ticked; change them in step 2.
+   - Review + create: **check the Region line** before Create (it can jump to another region when the environment is
+     created).
+2. **After it's created**, on the app's page:
+   - Ingress → target port **3000** → Save.
+   - Containers → Edit and deploy → the container: CPU **0.5**, memory **1 Gi**; Scale tab: min replicas **0**, max
+     **1** → Create. Min 0 means it costs nothing while idle; the first visit after a quiet time takes a few seconds
+     longer.
+3. **Secrets** (Settings → Secrets → Add, type Container Apps Secret): `anthropic-api-key`, `database-url`,
    `supabase-anon-key`, `supabase-service-role-key` with the values from step 1.6 and your Anthropic key.
-5. **Environment variables** (Application → Containers → Edit and deploy → the container → Environment variables):
+4. **Environment variables** (Application → Containers → Edit and deploy → the container → Environment variables):
 
    | Name                        | Source           | Value                       |
    | --------------------------- | ---------------- | --------------------------- |
@@ -81,8 +90,9 @@ asked for, but this setup stays in the free grants).
 
    (`CLOSET_CLOUD=1` is already in the image. Without all five, the app stops at start instead of running unprotected.)
 
-6. **copy** the app's **Application Url** (Overview), e.g. `https://closet-agent.<something>.eastus2.azurecontainerapps.io`.
-7. **A cost alert**: search "Cost Management" → Budgets → Add → scope your subscription, amount **$1** per month,
+5. **copy** the app's **Application Url** (the Container App's Overview → Essentials, right side), e.g.
+   `https://closet-agent.<something>.eastus.azurecontainerapps.io`.
+6. **A cost alert**: search "Cost Management" → Budgets → Add → scope your subscription, amount **$1** per month,
    alert at 100% to your email. You'll hear about it if anything starts costing money.
 
 ## 4. GitHub Actions may update the app (no password stored)
@@ -90,11 +100,14 @@ asked for, but this setup stays in the free grants).
 1. Search "Microsoft Entra ID" → App registrations → New registration → name `closet-agent-deploy` → Register.
    **copy** its Application (client) ID and Directory (tenant) ID.
 2. In that registration: Certificates & secrets → Federated credentials → Add credential → scenario **GitHub Actions
-   deploying Azure resources** → Organization `sShaoya`, Repository `Closet-Agent`, Entity **Branch**, Branch `main`
-   → Add. **While stage-3 isn't merged yet**, add a second one the same way for Branch `stage-3` (delete it after the
-   merge).
-3. Resource group `closet-agent` → Access control (IAM) → Add role assignment → role **Contributor** → members:
-   `closet-agent-deploy` → Review + assign. (It can change only this resource group.)
+   deploying Azure resources** → Organization `sShaoya` (ID `97773301`), Repository `Closet-Agent` (ID `1464949770`),
+   Entity **Branch**, Branch `main` → Add. The IDs are asked because GitHub sends ID-based subjects; the Subject
+   identifier must read `repo:sShaoya@97773301/Closet-Agent@1464949770:ref:refs/heads/main`. (Find the IDs with
+   `gh api users/sShaoya -q .id` and `gh api repos/sShaoya/Closet-Agent -q .id`.) **While stage-3 isn't merged yet**,
+   add a second one the same way for Branch `stage-3` (delete it after the merge).
+3. Resource group `closet-agent` → Access control (IAM) → Add role assignment → role **Container Apps Contributor**
+   (Job function roles tab) → members: `closet-agent-deploy` → Review + assign. It can manage only the Container Apps
+   in this resource group. (If that role is missing: Privileged administrator roles tab → Contributor.)
 4. **copy** your Subscription ID (search "Subscriptions").
 5. GitHub repo → Settings → Secrets and variables → Actions:
    - Secrets: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`

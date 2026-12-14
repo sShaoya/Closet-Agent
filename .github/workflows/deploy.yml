@@ -52,13 +52,24 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # Build, then test the exact image before anyone can use it: start it and check every route with native modules
+      # loads (a file missing from the image once broke every photo upload). Push only if that passes.
       - uses: docker/build-push-action@v6
         with:
           context: closet-agent/web
-          push: true
+          load: true
           tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
+      - name: Smoke-test the image (local mode, no Claude calls, no cloud)
+        run: |
+          docker run -d --name smoke -p 3000:3000 -e CLOSET_CLOUD= -e CLOSET_DATA_DIR=/tmp/smoke "$IMAGE:${{ github.sha }}"
+          closet-agent/web/scripts/smoke-image.sh http://127.0.0.1:3000 || { docker logs smoke; exit 1; }
+          docker rm -f smoke
+      - name: Push the image
+        run: |
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
 
       - uses: azure/login@v2
         with:

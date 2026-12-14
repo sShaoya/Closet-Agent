@@ -9,6 +9,7 @@ process.env.CLOSET_DATA_DIR = dir; // read when lib/paths loads, so import after
 const { getItem, listItems } = await import("@/lib/db/items");
 const { getOutfit, insertOutfit, listOutfitsBetween } = await import("@/lib/db/outfits");
 const { daysLogged, wearStats } = await import("@/lib/db/stats");
+const { closeDb } = await import("@/lib/db/connection");
 const { DRAFT_MAX_AGE_MS, deleteDraft, deleteOldDrafts, fileStore, loadDraft, saveDraft, writeOutfitFiles } =
   await import("@/lib/storage");
 const { finalizeOotd } = await import("@/lib/ootd");
@@ -71,6 +72,13 @@ describe("outfits and wear stats", () => {
     expect(month[0].tags).toEqual({ n: 1 });
     expect(await listOutfitsBetween("2026-11-03", "2026-11-09")).toEqual([]);
     expect(await listOutfitsBetween("2026-11-10", "2026-11-10")).toHaveLength(2); // both ends included
+  });
+
+  it("a saved outfit is still there after the database is closed and opened again (read back through a new connection)", async () => {
+    const id = await insertOutfit({ photoPath: "outfits/r.jpg", collagePath: null, wornOn: "2026-12-02", tags: null, itemIds: [shoes] });
+    await closeDb(); // like a restart: anything not committed is gone
+    expect(await getOutfit(id)).toMatchObject({ id, wornOn: "2026-12-02" });
+    expect((await listOutfitsBetween("2026-12-02", "2026-12-02"))[0].itemIds).toEqual([shoes]);
   });
 
   it("rolls back an outfit whose items don't exist", async () => {

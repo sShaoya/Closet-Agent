@@ -122,3 +122,18 @@ def test_move_never_changes_the_old_database(pg_url, old_data):
     finally:
         conn.close()
     assert (old_data / "closet.db").read_bytes() == before
+
+
+def test_moved_rows_are_committed_and_seen_by_a_new_connection(pg_url, old_data):
+    """Regression: the rows were only visible on the move's own connection and were lost when it closed."""
+    conn = db.connect()
+    try:
+        migrate_to_supabase.migrate(old_data / "closet.db", old_data, conn, upload=FakeUpload())
+    finally:
+        conn.close()  # like the script's end: anything not committed is thrown away here
+    other = db.connect()
+    try:
+        assert other.execute("SELECT COUNT(*)::int AS n FROM items").fetchone() == {"n": 2}
+        assert other.execute("SELECT COUNT(*)::int AS n FROM outfit_items").fetchone() == {"n": 2}
+    finally:
+        other.close()

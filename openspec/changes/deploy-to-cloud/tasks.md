@@ -215,18 +215,18 @@ folder"` (`"../closet.db"` throws).
 
 ## 7. Container and deploy
 
-- [ ] 7.1 Standalone build and Dockerfile; verify the GitHub Actions build job succeeds (no Docker on the Mac)
+- [x] 7.1 Standalone build and Dockerfile; verify the GitHub Actions build job succeeds (no Docker on the Mac)
   - Files: `web/next.config.ts` (`output: "standalone"`), new `web/Dockerfile`, new `web/.dockerignore`
     (excludes `.env*`, `.cache`, `.models`, `node_modules`, `tests`, `e2e`)
   - Dockerfile: Node 24 slim; `ENV TZ=America/Vancouver CLOSET_CLOUD=1 NODE_ENV=production`; download
     `u2net_human_seg.onnx` from the rembg GitHub release with a pinned URL and `sha256sum -c` into `.models/`;
     copy `.next/standalone`, `.next/static`, `public`, and `pipeline/schema.sql`; `CMD node server.js` on port 3000.
-- [ ] 7.2 Deploy workflow; verify a manual run pushes `ghcr.io/sshaoya/closet-agent:<sha>` and updates the Container App
+- [x] 7.2 Deploy workflow; verify a manual run pushes `ghcr.io/sshaoya/closet-agent:<sha>` and updates the Container App
   - Files: new `.github/workflows/deploy.yml`
   - `workflow_dispatch` only (push-to-main trigger left off). Jobs: checkout → build and push image to GHCR (public
     package) → `azure/login` with OIDC (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` repo
     secrets) → `az containerapp update --image …`. Runs `npm run lint && npm run typecheck && npm test` first.
-- [ ] 7.3 Setup guide; verify every command in it was run during 8.1 and matches what worked
+- [x] 7.3 Setup guide; verify every command in it was run during 8.1 and matches what worked
   - Files: new `closet-agent/DEPLOY.md`
   - Sections in order: create Supabase project (region near Vancouver; turn off sign-ups; create the one user;
     private bucket `closet`; run `schema.sql`); fill `.env.cloud`; Azure: resource group, Container Apps
@@ -236,7 +236,7 @@ folder"` (`"../closet.db"` throws).
 
 ## 8. Go live and verify
 
-- [ ] 8.1 With the user: create the cloud resources per `DEPLOY.md`, run the move, deploy; verify move counts read = written (183 items, 6 outfits)
+- [x] 8.1 With the user: create the cloud resources per `DEPLOY.md`, run the move, deploy; verify move counts read = written (183 items, 6 outfits)
   - The user creates accounts and pastes secrets; the agent never reads `.env.cloud`. Running the move makes no
     Claude calls.
 - [x] 8.2 In-app verification on the Mac (verify-closet-agent skill): chat, outfit photo, recommendation, Wardrobe, Stats, Calendar on the PGlite copy; evidence in `.verify/<run>/`

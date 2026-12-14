@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
   output: process.env.CLOSET_CLOUD === "1" ? "standalone" : undefined,
   // Never copy local data or dev files into the standalone server (the image is public): resized wardrobe photos,
   // the cut-out model (the Dockerfile downloads it), tests. File tracing otherwise picks them up from process.cwd().
+  // onnxruntime-node's add-on loads libonnxruntime (.so/.dylib) at runtime, which file tracing can't see: copy the
+  // library for the platform being built (linux/x64 in the Docker image), or photo routes fail to load.
+  outputFileTracingIncludes: {
+    "/api/**": [`./node_modules/onnxruntime-node/bin/napi-v6/${process.platform}/${process.arch}/*`],
+  },
   outputFileTracingExcludes: {
     "**": [".cache/**", ".models/**", "tests/**", "e2e/**", "scripts/**", "*.md", "tsconfig.tsbuildinfo", "dev.sh"],
   },

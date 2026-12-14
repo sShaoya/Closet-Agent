@@ -29,6 +29,9 @@ ADD --checksum=sha256:01eb6a29a5c4d8edb30b56adad9bb3a2a0535338e480724a213e0acfd2
     https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net_human_seg.onnx ./.models/u2net_human_seg.onnx
 # The resized-photo cache (lib/photos.ts) is written here; it starts empty on every container start.
 RUN mkdir -p .cache/photos && chown -R node:node .cache && chmod 644 .models/u2net_human_seg.onnx
+# Fail the build, not the phone: native modules must load in this image (file tracing once left out libonnxruntime),
+# and the cut-out model must open.
+RUN node -e "require('sharp'); require('onnxruntime-node').InferenceSession.create('.models/u2net_human_seg.onnx').then(() => console.log('native modules + model OK'))"
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

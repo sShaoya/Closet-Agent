@@ -133,7 +133,11 @@ Before calling a change done, run what applies (commands from `closet-agent/web/
 | anything a user can see                                                           | the `verify-closet-agent` skill (see `web/AGENTS.md`, Testing)             |
 | a prompt, the tag vocabulary (wardrobe folders), or tagging / item-matching logic | `npm run eval`, with accuracy before and after                             |
 
-- Every new function in `web/src/lib/` gets a unit test. Bug fixes include a test that fails before the fix.
+- Every new function in `web/src/lib/` gets a unit test. Bug fixes include a test that fails before the fix:
+  reproduce the bug first (run the test and see it fail for the bug's reason), then fix it.
+- A test of saved data reads it back through a separate path (a new database connection, a fresh read of the file),
+  never through the object that wrote it: the writer can see its own uncommitted work. This covers every save:
+  saving an outfit, importing new clothes, moving data, and any future save.
 - Do not delete or weaken existing tests to make them pass.
 - Report what you ran, what passed or failed, and where any evidence is.
 
