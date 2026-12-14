@@ -23,7 +23,7 @@ Preconditions:
 
 - **Open.** Run `b goto /` then `b click "Stats" --contains --role link` and `b wait-text "Least worn"`. The `Week` pill is selected, and the summary reads `This week (since <Monday>) · N days with an outfit logged · M of <total> items not worn`.
 - **Switch period.** Choose Month. Run `b click "Month" --role link` and `b wait-text "This month"`. The summary says `since <Mon> 1`.
-- **Check most worn.** Read the counts from the copy for the same period: `"$V" db "SELECT i.tags->>'item_type' AS item, COUNT(DISTINCT o.worn_on) AS days FROM outfit_items oi JOIN outfits o ON o.id=oi.outfit_id JOIN items i ON i.id=oi.item_id WHERE o.worn_on >= '<period start>' GROUP BY i.id ORDER BY days DESC LIMIT 5"`. The page's `Most worn` rows match these items and counts (ties broken by most recent).
+- **Check most worn.** Read the counts from the copy for the same period: `"$V" db "SELECT i.tags::json->>'item_type' AS item, COUNT(DISTINCT o.worn_on) AS days FROM outfit_items oi JOIN outfits o ON o.id=oi.outfit_id JOIN items i ON i.id=oi.item_id WHERE o.worn_on >= '<period start>' GROUP BY i.id ORDER BY days DESC LIMIT 5"`. The page's `Most worn` rows match these items and counts (ties broken by most recent).
 - **Least worn spread.** Under `Least worn`, the first rows come from different categories (for example Blazer, Jeans, Dress, Shoes, Bags) when several items share the lowest count.
 - **Open an item.** Choose a row. Run `b click "<item name>" --contains --role link` and `b wait-gone "Most worn"`. The Wardrobe opens at that item's subcategory.
 - **Proof.** Run `b shot wear-stats/month.png` and `b aria wear-stats/month.aria.yml` for each period checked.

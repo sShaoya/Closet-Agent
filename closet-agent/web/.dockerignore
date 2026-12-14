@@ -1,0 +1,13 @@
+# Never send local data, secrets or build leftovers into the image build (the image is public).
+.env*
+node_modules
+.next
+.cache
+.models
+tests
+e2e
+test-results
+playwright-report
+*.tsbuildinfo
+Dockerfile
+.dockerignore

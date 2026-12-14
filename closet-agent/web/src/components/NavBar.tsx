@@ -1,10 +1,11 @@
 "use client";
 
 // Left-side menu. Computer: always visible on the left. Phone: a top bar with a menu button that slides the menu in.
-import { CalendarDays, ChartColumn, Menu, MessageCircle, Shirt, X } from "lucide-react";
+import { CalendarDays, ChartColumn, LogOut, Menu, MessageCircle, Shirt, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { signOut } from "@/app/login/actions";
 
 const LINKS = [
   { href: "/", label: "Chat", icon: MessageCircle },
@@ -13,13 +14,15 @@ const LINKS = [
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
 ];
 
-export default function NavBar() {
+/** `canSignOut`: the cloud app (sign-in on) shows a Sign out item; local runs don't. */
+export default function NavBar({ canSignOut }: { canSignOut: boolean }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const current = LINKS.find((l) => isActive(l.href));
   const handleOpenMenu = () => setIsOpen(true);
   const handleCloseMenu = () => setIsOpen(false);
+  if (pathname === "/login") return null; // no menu before signing in
 
   return (
     <>
@@ -66,6 +69,17 @@ export default function NavBar() {
             </Link>
           ))}
         </nav>
+        {canSignOut && (
+          <form action={signOut} className="mt-auto px-2 pb-[calc(env(safe-area-inset-bottom)+12px)]">
+            <button
+              type="submit"
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] text-neutral-700 hover:bg-neutral-100"
+            >
+              <LogOut size={18} />
+              Sign out
+            </button>
+          </form>
+        )}
       </aside>
     </>
   );

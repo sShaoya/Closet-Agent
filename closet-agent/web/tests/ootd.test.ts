@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { insertItem, makeDataDir, setDraftTime } from "./helpers/tempData";
+import { insertItem, makeDataDir, testQuery } from "./helpers/tempData";
 
 vi.mock("@/lib/llm/client", async (original) => ({ ...(await original<object>()), askJson: vi.fn() }));
 vi.mock("@/lib/cutout", () => ({ cropToPerson: vi.fn() }));
@@ -19,15 +19,14 @@ const { POST: finalizeRoute } = await import("@/app/api/ootd/finalize/route");
 const { getItem } = await import("@/lib/db/items");
 const { saveDraft } = await import("@/lib/storage");
 const { localDate } = await import("@/lib/dates");
-const { DatabaseSync } = await import("node:sqlite");
 
 const ask = vi.mocked(askJson);
 const crop = vi.mocked(cropToPerson);
 
 /** A wardrobe item with a real photo file (the collage and the matching step read it). */
 async function itemWithPhoto(category: string, subcategory: string, itemType: string) {
-  const id = insertItem(dir, { category, subcategory, tags: { item_type: itemType } });
-  const file = path.join(dir, getItem(id)!.imagePath);
+  const id = await insertItem(dir, { category, subcategory, tags: { item_type: itemType } });
+  const file = path.join(dir, (await getItem(id))!.imagePath);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   await sharp({ create: { width: 60, height: 60, channels: 3, background: "#336699" } })
     .png()
@@ -60,24 +59,11 @@ const matchCalls = () => ask.mock.calls.filter(([, s]) => !isAnalyzeCall(s)).len
 
 const drafts = () =>
   fs.existsSync(path.join(dir, "outfits", "drafts")) ? fs.readdirSync(path.join(dir, "outfits", "drafts")) : [];
-const outfitRows = () => {
-  const db = new DatabaseSync(path.join(dir, "closet.db"));
-  try {
-    return db.prepare("SELECT id, worn_on FROM outfits ORDER BY id").all() as { id: number; worn_on: string }[];
-  } finally {
-    db.close();
-  }
-};
-const itemsOf = (outfitId: number) => {
-  const db = new DatabaseSync(path.join(dir, "closet.db"));
-  try {
-    return (
-      db.prepare("SELECT item_id FROM outfit_items WHERE outfit_id = ? ORDER BY item_id").all(outfitId) as { item_id: number }[]
-    ).map((r) => r.item_id);
-  } finally {
-    db.close();
-  }
-};
+const outfitRows = () => testQuery<{ id: number; worn_on: string }>("SELECT id, worn_on FROM outfits ORDER BY id");
+const itemsOf = async (outfitId: number) =>
+  (
+    await testQuery<{ item_id: number }>("SELECT item_id FROM outfit_items WHERE outfit_id = $1 ORDER BY item_id", [outfitId])
+  ).map((r) => r.item_id);
 const saveRequest = (body: object) =>
   finalizeRoute(new Request("http://test/api/ootd/finalize", { method: "POST", body: JSON.stringify(body) }));
 
@@ -97,8 +83,7 @@ describe("analyzeOotd", () => {
   });
 
   it("deletes drafts older than 24 hours first, even when Claude fails", async () => {
-    const old = saveDraft(photo, {});
-    setDraftTime(dir, old, Date.now() / 1000 - 25 * 60 * 60);
+    const old = await saveDraft(photo, {}, Date.now() - 25 * 60 * 60 * 1000);
     ask.mockRejectedValue(new Error("Claude down"));
     await expect(analyzeOotd(photo)).rejects.toThrow("Claude down");
     expect(drafts().some((f) => f.startsWith(old))).toBe(false);
@@ -138,46 +123,45 @@ describe("analyzeOotd", () => {
 
 describe("saving an outfit (finalize route)", () => {
   it("saves exactly the confirmed items for the given date, writes the files, deletes the draft, makes no Claude call", async () => {
-    const draftId = saveDraft(photo, {});
+    const draftId = await saveDraft(photo, {});
     const res = await saveRequest({ draftId, itemIds: [coat, jeans, coat], date: "2026-11-20" });
     const body = await res.json();
     expect(body).toMatchObject({ isSaved: true, collageUrl: expect.stringContaining(String(body.outfitId)) });
     expect(body.text).toMatch(/^Saved your outfit for 2026-11-20 with \*\*2\*\* pieces:/);
-    const saved = outfitRows().at(-1)!;
+    const saved = (await outfitRows()).at(-1)!;
     expect(saved).toEqual({ id: body.outfitId, worn_on: "2026-11-20" });
-    expect(itemsOf(saved.id)).toEqual([coat, jeans].sort((a, b) => a - b)); // the duplicate once
+    expect(await itemsOf(saved.id)).toEqual([coat, jeans].sort((a, b) => a - b)); // the duplicate once
     expect(fs.readdirSync(path.join(dir, "outfits")).filter((f) => f.startsWith("2026-11-20"))).toHaveLength(2); // photo + collage
     expect(drafts().some((f) => f.startsWith(draftId))).toBe(false);
     expect(ask).not.toHaveBeenCalled();
   });
 
   it.each([undefined, "20-11-2026", "yesterday"])("saves for today when the date is %s", async (date) => {
-    const draftId = saveDraft(photo, {});
+    const draftId = await saveDraft(photo, {});
     const body = await (await saveRequest({ draftId, itemIds: [shoes], date })).json();
     expect(body.isSaved).toBe(true);
-    expect(outfitRows().at(-1)!.worn_on).toBe(localDate());
+    expect((await outfitRows()).at(-1)!.worn_on).toBe(localDate());
   });
 
   it("refuses a draft older than 24 hours without saving anything", async () => {
-    const draftId = saveDraft(photo, {});
-    setDraftTime(dir, draftId, Date.now() / 1000 - 25 * 60 * 60);
-    const rowsBefore = outfitRows().length;
+    const draftId = await saveDraft(photo, {}, Date.now() - 25 * 60 * 60 * 1000);
+    const rowsBefore = (await outfitRows()).length;
     const filesBefore = fs.readdirSync(path.join(dir, "outfits"));
     expect(await finalizeOotd(draftId, [shoes], "2026-11-22")).toEqual({
       isSaved: false,
       message: "This outfit photo has expired. Please send it again.",
     });
-    expect(outfitRows()).toHaveLength(rowsBefore);
+    expect(await outfitRows()).toHaveLength(rowsBefore);
     expect(fs.readdirSync(path.join(dir, "outfits"))).toEqual(filesBefore);
   });
 
   it("uses the full photo when cropping fails, and still saves", async () => {
     crop.mockRejectedValue(new Error("model missing"));
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const draftId = saveDraft(photo, {});
+    const draftId = await saveDraft(photo, {});
     const r = await finalizeOotd(draftId, [shoes], "2026-11-21");
     expect(r.isSaved).toBe(true);
     expect(crop).toHaveBeenCalledOnce();
-    expect(outfitRows().at(-1)!.worn_on).toBe("2026-11-21");
+    expect((await outfitRows()).at(-1)!.worn_on).toBe("2026-11-21");
   });
 });

@@ -3,6 +3,8 @@
     "deny": [
       "Read(**/closet-agent/.env)",
       "Edit(**/closet-agent/.env)",
+      "Read(**/closet-agent/.env.cloud)",
+      "Edit(**/closet-agent/.env.cloud)",
       "Edit(**/closet-agent/database/**)"
     ],
     "ask": [

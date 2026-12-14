@@ -7,9 +7,9 @@ Edit the lists here; both sides pick up the change.
 
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "database"  # photos + closet.db, shared with web/
+DATA_DIR = Path(__file__).resolve().parent.parent / "database"  # original photos (the pipeline's input)
 WARDROBE_DIR = DATA_DIR / "wardrobe"
-DB_PATH = DATA_DIR / "closet.db"
+CLOUD_ENV = DATA_DIR.parent / ".env.cloud"  # cloud keys (DATABASE_URL, Supabase) for the pipeline; see DEPLOY.md
 # Photo paths stored anywhere (DB, labels, eval caches) are relative to DATA_DIR, e.g. "wardrobe/shoes/x.png".
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 

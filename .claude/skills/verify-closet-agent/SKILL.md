@@ -17,10 +17,10 @@ Before driving a feature, read [features/README.md](features/README.md) and the 
 "$V" launch          # ~5 s: next build, next start on :3123, headless Chrome on CDP :9333
 ```
 
-- Creates `closet-agent/.verify/<run-id>/` with `data/` (copy of `closet.db` and `outfits/`; `wardrobe/` is a read-only symlink to the real photos), `evidence/`, `logs/`, `run.env`, and points `.verify/latest` at it.
+- Creates `closet-agent/.verify/<run-id>/` with `data/` (copy of the local database `database/pglite/` and `outfits/`; `wardrobe/` is a read-only symlink to the real photos), `evidence/`, `logs/`, `run.env`, and points `.verify/latest` at it.
 - Ready means usable: it waits until `GET /api/items` returns as many items as the copied database holds and Chrome has a page. It prints `verify: ready — <n> items at http://127.0.0.1:3123` and `RUN=…`. Anything else is a failed launch (read `logs/build.log`, `logs/app.log`).
 - Override ports with `APP_PORT=… CDP_PORT=… "$V" launch`.
-- Seed data is the user's real wardrobe (copied). There is no empty-database mode: items only come from `pipeline/import_wardrobe.py`, which calls Claude for every photo. If `database/closet.db` is missing, launch stops and says so.
+- Seed data is the user's real wardrobe (copied). There is no empty-database mode: items only come from `pipeline/import_wardrobe.py`, which calls Claude for every photo. If `database/pglite/` is missing, launch stops and says how to make it (`node scripts/sqlite-to-pglite.mts` in `web/`, a one-time copy of `database/closet.db`).
 - One run at a time: launch refuses while another run's processes are alive, because `next build` writes the shared `web/.next`. It never touches the user's own dev server (`./dev.sh` on :3000) or `database/`.
 - After changing code, `cleanup` and `launch` again: the server serves the build made at launch.
 
@@ -49,7 +49,7 @@ b text [--out f.txt]                      # visible text
 b aria f.aria.yml                         # Playwright ARIA snapshot (YAML: roles, names, levels, link URLs)
 b shot f.png [--full]                     # screenshot
 b eval "localStorage.getItem('closet-agent-chat-v2')"   # read-only page checks
-"$V" db "SELECT COUNT(*) FROM outfits"    # read-only SQL on the run's database copy
+"$V" db "SELECT COUNT(*) FROM outfits"    # read-only SQL (Postgres) on a snapshot of the run's database copy; one JSON row per line
 ```
 
 - Names are Playwright accessible names: the aria-label if there is one, else the element's DOM text. They are exact and case-sensitive unless you pass `--contains`, and CSS `uppercase` doesn't count: the tab shows `LOWER BODY` but is named `Lower body`. A `title` alone doesn't name an element that has content, so icon buttons carry an `aria-label` (`New chat`, `Attach an outfit photo`).

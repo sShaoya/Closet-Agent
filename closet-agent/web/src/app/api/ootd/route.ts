@@ -2,13 +2,14 @@
 //   { isOutfit: false, text }                  not an outfit photo (kind message)
 //   { isOutfit: true, text, draftId, pieces }  worn pieces with suggested wardrobe matches, for the user to review
 // Step 2 (after the user confirms) is POST /api/ootd/finalize.
+import { withAuth } from "@/lib/auth";
 import { describeLlmError } from "@/lib/llm/client";
 import { analyzeOotd } from "@/lib/ootd";
 import type { AnalyzeResponse } from "@/lib/types";
 
 const MAX_BYTES = 12 * 1024 * 1024;
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const { image } = (await request.json()) as { image?: string };
   if (!image) return Response.json({ error: "image required" }, { status: 400 });
   const upload = Buffer.from(image, "base64");
@@ -33,3 +34,5 @@ export async function POST(request: Request) {
     throw e;
   }
 }
+
+export const POST = withAuth(handlePOST);

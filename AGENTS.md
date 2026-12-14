@@ -11,7 +11,8 @@ wardrobe → the user confirms → it saves the outfit with a collage. Wardrobe,
 ```
 closet-agent/web/        # Next.js app (UI, API routes, all Claude calls at runtime) — see its AGENTS.md
 closet-agent/pipeline/   # Python scripts: import + tag photos, hand labels, evals
-closet-agent/database/   # REAL data: wardrobe photos, closet.db, outfits/ (git-ignored)
+closet-agent/database/   # wardrobe photos (import input), closet.db (old, frozen), pglite/ (local copy), outfits/ (git-ignored)
+                         # The cloud (Supabase) is the only live copy of the data: closet-agent/DEPLOY.md
 closet-agent/.tools/     # local Node (not on the system PATH); closet-agent/.venv = Python
 openspec/                # specs (openspec/specs/) and changes; config.yaml = how to write them
 .claude/skills/          # verify-closet-agent: drive the app in Chrome on a copy of the data
@@ -41,9 +42,24 @@ openspec/                # specs (openspec/specs/) and changes; config.yaml = ho
 Superpowers (Claude Code plugin) does the thinking and the build discipline; OpenSpec owns the files. These rules
 override Superpowers' defaults: never write to `docs/superpowers/`, and no separate plan file.
 
+0. Slice: before brainstorming a feature that brings in more than 2 unfamiliar concepts or would need more than
+   about 8 tasks, propose a list of small changes. Each one brings in at most 1–2 major new concepts, leaves the app
+   working and can be verified on its own. The user picks the order; each slice is its own OpenSpec change.
 1. Create the change: `openspec new change <name>`.
-2. High-level design: `superpowers:brainstorming`. Save the design to `openspec/changes/<name>/design.md`, following
-   the `design` rules in `openspec/config.yaml`. Then go to step 3, not to `writing-plans`.
+2. High-level design: `superpowers:brainstorming`, as a conversation in which the user forms the design, not a
+   finished design handed over for review:
+   - One significant decision at a time, in layers: the problem → how it works today → what must change → options
+     and trade-offs → how the chosen one works → components, interfaces and files. Go a layer deeper only when the
+     user is ready.
+   - Explain each unfamiliar technology inside the problem it solves, before asking the user to choose, and name the
+     transferable principle behind the choice.
+   - Decide routine and minor details yourself, and list them for the user instead of asking about each one.
+   - `design.md` records only decisions already discussed. Anything new, including what the builder check raises,
+     goes to the user first; a decision the user hasn't made is marked as proposed, needing approval.
+
+   Save the design to `openspec/changes/<name>/design.md`, following the `design` rules in `openspec/config.yaml`.
+   Then go to step 3, not to `writing-plans`.
+
 3. Requirements and low-level design: `openspec-propose` for the same change. It keeps the existing `design.md`,
    writes `proposal.md` and `specs/`, and writes `tasks.md` with `superpowers:writing-plans` (format in the `tasks`
    rules of `openspec/config.yaml`).
@@ -58,6 +74,8 @@ override Superpowers' defaults: never write to `docs/superpowers/`, and no separ
 6. Finish: before `openspec-archive-change`, every box in `tasks.md` must be `[x]` and the Checks must pass. Then run
    the `reviewer` agent on the change and fix its critical and important findings (each code fix with a failing
    test first). If anything is missing, go back to step 4; after 5 rounds, stop and report to the user.
+7. Learn: when the change is finished, offer the `learn-change` skill (installed in the user's own skills folder;
+   skip this step if it isn't available) so the user can explain what was built, how and why.
 
 No git worktrees. No commits unless asked (Superpowers commits after each task by default), with one exception: in
 subagent-driven development, commit each task on the current feature branch without asking, so the reviewer
@@ -108,7 +126,8 @@ Before calling a change done, run what applies (commands from `closet-agent/web/
 - Do not edit the hand-labeled data to improve scores. If the user decides a label was wrong, say so in the commit
   and report how the score moved because of it.
 - After moving photos between wardrobe folders, run `pipeline/sync_labels.py` (labels and eval cache follow the
-  photo) and update the item's paths in `closet.db` too, or the next import adds a duplicate.
+  photo) and update the item's path in Supabase (`items.image_path`) and its Storage key too, or the next import adds a
+  duplicate.
 
 ## Python (pipeline/)
 

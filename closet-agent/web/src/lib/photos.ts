@@ -1,11 +1,11 @@
-// Resized copies of photos (originals are up to several MB), cached on disk as WebP.
+// Resized copies of photos (originals are up to several MB), cached on the local disk as WebP.
 // Item photos: /api/photos (browser) and the outfit matcher (photos sent to Claude).
 // Outfit photos: /api/outfits/:id/photo (calendar thumbnails).
+// Originals are read through the file store (local folder, or Supabase Storage in the cloud).
 import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { dataFile } from "@/lib/paths";
-import { photoFile } from "@/lib/storage";
+import { type FileStore, fileStore } from "@/lib/storage";
 import type { Item, Outfit } from "@/lib/types";
 
 // CLOSET_CACHE_DIR lets the e2e tests keep their fake photos out of the real cache (file names are item ids).
@@ -17,14 +17,22 @@ export function snapWidth(width: number): number {
   return PHOTO_WIDTHS.find((x) => x >= width) ?? PHOTO_WIDTHS.at(-1)!;
 }
 
-/** WebP of `src`, at most `width` px on its longest side, transparent areas made white. Cached as `<key>-<w>.webp`
- * and rebuilt when the original is newer. */
-export async function resizedImage(src: string, key: string, width: number, cacheDir: string = CACHE_DIR): Promise<Buffer> {
+/** WebP of the stored file `key`, at most `width` px on its longest side, transparent areas made white. Cached as
+ * `<cacheKey>-<w>.webp` and rebuilt when the original is newer. Throws if the original is missing. */
+export async function resizedImage(
+  key: string,
+  cacheKey: string,
+  width: number,
+  cacheDir: string = CACHE_DIR,
+  store: FileStore = fileStore(),
+): Promise<Buffer> {
   const w = snapWidth(width);
-  const cached = path.join(cacheDir, `${key}-${w}.webp`);
-  const [s, c] = await Promise.all([fs.stat(src), fs.stat(cached).catch(() => null)]);
-  if (c && c.mtimeMs >= s.mtimeMs) return fs.readFile(cached);
-  const body = await sharp(src)
+  const cached = path.join(cacheDir, `${cacheKey}-${w}.webp`);
+  const [version, c] = await Promise.all([store.version(key), fs.stat(cached).catch(() => null)]);
+  if (c && version !== undefined && c.mtimeMs >= version) return fs.readFile(cached);
+  const original = await store.get(key);
+  if (!original) throw new Error(`photo missing: ${key}`);
+  const body = await sharp(original)
     .rotate() // respect EXIF orientation
     .resize({ width: w, height: w, fit: "inside", withoutEnlargement: true })
     .flatten({ background: "#ffffff" })
@@ -36,9 +44,9 @@ export async function resizedImage(src: string, key: string, width: number, cach
 }
 
 export function resizedPhoto(item: Item, width: number): Promise<Buffer> {
-  return resizedImage(photoFile(item), String(item.id), width);
+  return resizedImage(item.imagePath, String(item.id), width);
 }
 
 export function resizedOutfitPhoto(outfit: Outfit, width: number): Promise<Buffer> {
-  return resizedImage(dataFile(outfit.photoPath), `outfit-${outfit.id}`, width);
+  return resizedImage(outfit.photoPath, `outfit-${outfit.id}`, width);
 }

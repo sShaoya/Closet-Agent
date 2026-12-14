@@ -2,10 +2,9 @@
 // Claude (askJson) and the weather service (fetchFn) are faked: no API calls, no cost.
 import fs from "node:fs";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { insertItem, makeDataDir } from "./helpers/tempData";
+import { insertItem, makeDataDir, testQuery } from "./helpers/tempData";
 
 vi.mock("@/lib/llm/client", async (original) => ({ ...(await original<object>()), askJson: vi.fn() }));
 
@@ -25,8 +24,8 @@ const weatherOk = async () => Response.json(WEATHER_REPLY);
 
 /** A wardrobe item with a real photo file (the collage and call 3 read it). */
 async function itemWithPhoto(category: string, subcategory: string, itemType: string) {
-  const id = insertItem(dir, { category, subcategory, tags: { item_type: itemType } });
-  const file = path.join(dir, getItem(id)!.imagePath);
+  const id = await insertItem(dir, { category, subcategory, tags: { item_type: itemType } });
+  const file = path.join(dir, (await getItem(id))!.imagePath);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   await sharp({ create: { width: 60, height: 60, channels: 3, background: "#336699" } })
     .png()
@@ -40,22 +39,16 @@ const dress = await itemWithPhoto("dress", "dress", "green dress");
 const boots = await itemWithPhoto("shoes", "shoes", "brown boots");
 const sneakers = await itemWithPhoto("shoes", "shoes", "white sneakers");
 
-function db() {
-  return new DatabaseSync(path.join(dir, "closet.db"));
-}
 /** Save an outfit worn on `date` with these items (test setup only). */
-function wear(date: string, ...itemIds: number[]) {
-  const conn = db();
-  const outfitId = Number(
-    conn.prepare("INSERT INTO outfits (photo_path, worn_on) VALUES ('x.jpg', ?)").run(date).lastInsertRowid,
+async function wear(date: string, ...itemIds: number[]) {
+  const [{ id }] = await testQuery<{ id: number }>(
+    "INSERT INTO outfits (photo_path, worn_on) VALUES ('x.jpg', $1) RETURNING id",
+    [date],
   );
-  for (const id of itemIds) conn.prepare("INSERT INTO outfit_items (outfit_id, item_id) VALUES (?, ?)").run(outfitId, id);
-  conn.close();
+  for (const itemId of itemIds) await testQuery("INSERT INTO outfit_items (outfit_id, item_id) VALUES ($1, $2)", [id, itemId]);
 }
-function outfitCount() {
-  const conn = db();
-  const n = (conn.prepare("SELECT COUNT(*) AS n FROM outfits").get() as { n: number }).n;
-  conn.close();
+async function outfitCount() {
+  const [{ n }] = await testQuery<{ n: number }>("SELECT COUNT(*)::int AS n FROM outfits");
   return n;
 }
 const recommendationFiles = () =>
@@ -68,11 +61,10 @@ const call2Text = () => {
 
 const INCOMPLETE = "I couldn't put together a complete outfit. Please try again.";
 
-beforeEach(() => {
+beforeEach(async () => {
   ask.mockReset();
-  const conn = db();
-  conn.exec("DELETE FROM outfit_items; DELETE FROM outfits;");
-  conn.close();
+  await testQuery("DELETE FROM outfit_items");
+  await testQuery("DELETE FROM outfits");
   fs.rmSync(path.join(dir, "recommendations"), { recursive: true, force: true });
 });
 
@@ -88,7 +80,7 @@ describe("recommendOutfit", () => {
     ask
       .mockResolvedValueOnce({ candidate_ids: [shirt, jeans, boots, dress].map(String) })
       .mockResolvedValueOnce({ item_ids: [shirt, jeans, boots].map(String), reason: "Layers for a cool day." });
-    const before = outfitCount();
+    const before = await outfitCount();
 
     const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk });
 
@@ -98,12 +90,12 @@ describe("recommendOutfit", () => {
     expect(result.image).toMatch(/^\/api\/recommendations\/2026-12-09-[0-9a-f]{8}\.jpg$/);
     expect(recommendationFiles()).toEqual([result.image!.split("/").pop()]);
     expect(ask).toHaveBeenCalledTimes(2);
-    expect(outfitCount()).toBe(before); // only a suggestion: nothing saved as worn
+    expect(await outfitCount()).toBe(before); // only a suggestion: nothing saved as worn
   });
 
   it("leaves out items worn today or the two days before, but not three days ago", async () => {
-    wear("2026-12-07", tee);
-    wear("2026-12-06", dress);
+    await wear("2026-12-07", tee);
+    await wear("2026-12-06", dress);
     ask
       .mockResolvedValueOnce({ candidate_ids: [shirt, jeans, boots].map(String) })
       .mockResolvedValueOnce({ item_ids: [shirt, jeans, boots].map(String), reason: "Simple." });
@@ -124,8 +116,8 @@ describe("recommendOutfit", () => {
   });
 
   it("says what is missing, without calling Claude, when every pair of shoes was worn recently", async () => {
-    wear("2026-12-08", boots);
-    wear("2026-12-09", sneakers);
+    await wear("2026-12-08", boots);
+    await wear("2026-12-09", sneakers);
     const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk });
     expect(result).toEqual({
       text: "I can't make a complete outfit from what you haven't worn in the last 3 days: no shoes.",
@@ -134,7 +126,7 @@ describe("recommendOutfit", () => {
   });
 
   it("names each missing part clearly when several are missing", async () => {
-    wear("2026-12-08", shirt, tee, jeans, dress, boots, sneakers);
+    await wear("2026-12-08", shirt, tee, jeans, dress, boots, sneakers);
     const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk });
     expect(result.text).toBe(
       "I can't make a complete outfit from what you haven't worn in the last 3 days: no top and bottom, or a dress; no shoes.",

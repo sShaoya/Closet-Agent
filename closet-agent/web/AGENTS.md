@@ -19,7 +19,9 @@ The UI (Chat, Wardrobe, Stats, Calendar pages), the API routes, and every runtim
 
 ## Tech stack
 
-- Next.js (App Router), TypeScript, React; SQLite via `node:sqlite` (Supabase later); deployment later on Vercel
+- Next.js (App Router), TypeScript, React; Postgres: Supabase in the cloud, PGlite locally (`lib/db/connection.ts`);
+  photos: Supabase Storage in the cloud, `../database/` locally (`lib/storage/`); deployed as a Docker image on Azure
+  Container Apps (`../DEPLOY.md`). `CLOSET_CLOUD=1` (set only in the image) switches to the cloud and turns sign-in on
 - Tests: Vitest (unit), Playwright test files (e2e), Playwright driving the installed Google Chrome (verify skill)
 
 ## Commands
