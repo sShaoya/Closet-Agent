@@ -17,12 +17,39 @@ rules:
     - State what is out of scope
     - Keep it short (one screen)
   design:
-    - Say which files under web/src/lib/ change, and where any SQL, LLM calls and prompts go
+    - Written for the user, who must be able to read it in about 10 minutes and explain every core decision.
+      About 100 lines of text (diagrams and tables not counted)
+    - "Use these 7 sections: 1 Context & Scope, 2 High-Level Architecture, 3 Key Workflows,
+      4 Component Design & Interfaces, 5 Design Decisions & Trade-offs, 6 Failure Handling & Risks, 7 Code Impact"
+    - "1 Context & Scope: a Today vs After table, then Goals, Out of scope and Constraints
+      (including how many LLM calls each user action makes)"
+    - "2 High-Level Architecture: one diagram, then one line per component: what it is responsible for"
+    - "3 Key Workflows: sequence diagrams for core flows only (usually 1-3), with their error branches"
+    - "4 Component Design & Interfaces: core new or changed components only, as a table:
+      Component | Responsibility | Interface | Hides | Called by. Names must match the code"
+    - "5 Design Decisions & Trade-offs: in three groups.
+      Core (at most 4), each as Problem / Options / Choice and why / Cost;
+      Good to know, one line each; Builder's call, names only.
+      More than 4 core decisions means the change is too big: slice it first (AGENTS.md step 0)"
+    - "6 Failure Handling & Risks: one table, What can fail | Effect | How it's handled, sized for a one-user app"
+    - "7 Code Impact: files that change, one line each, and new dependencies. Where SQL, LLM calls and prompts go"
+    - Explain a new technology term in half a sentence where it first appears
+    - Leave out implementation details (ports, driver settings, resource sizes, env var lists, exact steps);
+      they go in tasks.md or setup docs
+    - Record only decisions the user made. A gap or risk found while writing goes to the user as a question; if it
+      must be written down before they decide, mark it "Proposed" (at most 3 per design)
+    - When apply changes a decision or an interface, update design.md in the same task
   tasks:
     - Write tasks.md with the superpowers:writing-plans skill if it is installed, in this file's format, not its own
       (no plan header, no separate plan file, no commit steps)
-    - Start tasks.md with a test plan made with the test-plan skill (its table, left-out cases and SPEC GAPs)
-    - Then task groups `## N. Name` with one checkbox per task, `- [ ] N.M ...`; put the steps under it as plain
+    - "Before tasks.md, write openspec/changes/<name>/test-plan.md in two layers.
+      Top layer, for the user (about 20 lines): a table What must not go wrong | What would happen |
+      How it's checked | Cases, one row per risk, most serious first; then Not tested, and why;
+      then Manual checks as checkboxes. The user approves this layer.
+      Bottom layer, for the builder: the test-plan skill's output (its numbered table, left-out cases and SPEC GAPs).
+      Every risk in the top layer points to case numbers in the bottom layer"
+    - tasks.md does not repeat the test plan; tasks name the test cases they build by number (e.g. "case 11")
+    - tasks.md is task groups `## N. Name` with one checkbox per task, `- [ ] N.M ...`; put the steps under it as plain
       sub-bullets, not checkboxes - Files (exact paths), Interfaces (consumes / produces), the failing test first
       (test name and exact values), then the code
     - Every "new" row in the test plan becomes a task (or part of one)
@@ -34,7 +61,7 @@ rules:
 operations:
   apply:
     guidance:
-      - Do not start implementing until I have approved the test plan in tasks.md
+      - Do not start implementing until I have approved the top layer of test-plan.md
       - Run npm run lint && npm run typecheck && npm test (from closet-agent/web) before ticking a task
       - Ask before adding dependencies
   archive:

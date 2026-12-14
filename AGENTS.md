@@ -48,6 +48,8 @@ override Superpowers' defaults: never write to `docs/superpowers/`, and no separ
 1. Create the change: `openspec new change <name>`.
 2. High-level design: `superpowers:brainstorming`, as a conversation in which the user forms the design, not a
    finished design handed over for review:
+   - Start with a decision list: every decision this change needs, each marked core / good to know / builder's
+     call, with one line on why it matters. The user picks the order. Builder's-call items are only listed.
    - One significant decision at a time, in layers: the problem → how it works today → what must change → options
      and trade-offs → how the chosen one works → components, interfaces and files. Go a layer deeper only when the
      user is ready.
@@ -61,14 +63,17 @@ override Superpowers' defaults: never write to `docs/superpowers/`, and no separ
    Then go to step 3, not to `writing-plans`.
 
 3. Requirements and low-level design: `openspec-propose` for the same change. It keeps the existing `design.md`,
-   writes `proposal.md` and `specs/`, and writes `tasks.md` with `superpowers:writing-plans` (format in the `tasks`
-   rules of `openspec/config.yaml`).
+   writes `proposal.md` and `specs/`, then `test-plan.md`, then `tasks.md` with `superpowers:writing-plans` (formats
+   in the `tasks` rules of `openspec/config.yaml`). Stop for the user to approve the top layer of `test-plan.md`
+   before building.
 4. Build: by default, `openspec-apply-change` in this session, using `superpowers:test-driven-development` for each
    task. For a change with more than about 5 tasks, ask the user whether to use
    `superpowers:subagent-driven-development` instead (a new subagent builds each task from `tasks.md`, a reviewer
    subagent checks that task's commit; costs many more tokens). When asking, say that it commits each task on the
    current branch without asking; if that branch is `main`, create a feature branch first. When it finishes, skip
    its `finishing-a-development-branch` step and go to step 6. Never `executing-plans`.
+   If a task needs to change a decision or an interface in `design.md`, stop and tell the user before changing it;
+   once they agree, update `design.md` in the same task.
 5. Bugs: `superpowers:systematic-debugging`. Before ticking a task: `superpowers:verification-before-completion` and
    the Checks below.
 6. Finish: before `openspec-archive-change`, every box in `tasks.md` must be `[x]` and the Checks must pass. Then run
