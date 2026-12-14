@@ -14,6 +14,8 @@ context: |
 
 rules:
   proposal:
+    - "End with a Learning section: the learning focus (AI agent design, system architecture or building with AI)
+      and 2-3 questions the user should be able to answer without looking when the change is done"
     - State what is out of scope
     - Keep it short (one screen)
   design:
