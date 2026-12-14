@@ -1,12 +1,14 @@
 // Crop an outfit photo to the person: trim away the background around them, keeping the real background
-// right next to them (no cut-out). The person is located locally with U²-Net human segmentation (u2net_human_seg.onnx, Apache-2.0, from the rembg project),
-// so the photo isn't sent anywhere for this step. Preprocessing follows rembg's u2net session.
+// right next to them (no cut-out). The person is located locally with U²-Netp (u2netp.onnx, 4.6 MB, Apache-2.0, from the
+// rembg project), so the photo isn't sent anywhere for this step. Preprocessing follows rembg's u2net session.
+// Why the small model: the larger u2net_human_seg needs about 1.8 GB of memory per run, more than the cloud container's
+// 1 GB (it was killed while making a collage); u2netp needs about 650 MB and cropped our test photos as well or better.
 import path from "node:path";
 import fs from "node:fs";
 import * as ort from "onnxruntime-node";
 import sharp from "sharp";
 
-const MODEL_PATH = path.join(process.cwd(), ".models", "u2net_human_seg.onnx");
+const MODEL_PATH = path.join(process.cwd(), ".models", "u2netp.onnx");
 const SIZE = 320; // model input is 320x320
 const MEAN = [0.485, 0.456, 0.406];
 const STD = [0.229, 0.224, 0.225];

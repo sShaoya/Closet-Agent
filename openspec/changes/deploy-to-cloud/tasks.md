@@ -219,7 +219,7 @@ folder"` (`"../closet.db"` throws).
   - Files: `web/next.config.ts` (`output: "standalone"`), new `web/Dockerfile`, new `web/.dockerignore`
     (excludes `.env*`, `.cache`, `.models`, `node_modules`, `tests`, `e2e`)
   - Dockerfile: Node 24 slim; `ENV TZ=America/Vancouver CLOSET_CLOUD=1 NODE_ENV=production`; download
-    `u2net_human_seg.onnx` from the rembg GitHub release with a pinned URL and `sha256sum -c` into `.models/`;
+    `u2netp.onnx` (was `u2net_human_seg.onnx`, too big for 1 GB) from the rembg GitHub release with a pinned URL and `sha256sum -c` into `.models/`;
     copy `.next/standalone`, `.next/static`, `public`, and `pipeline/schema.sql`; `CMD node server.js` on port 3000.
 - [x] 7.2 Deploy workflow; verify a manual run pushes `ghcr.io/sshaoya/closet-agent:<sha>` and updates the Container App
   - Files: new `.github/workflows/deploy.yml`

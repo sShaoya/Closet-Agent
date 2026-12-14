@@ -44,5 +44,5 @@ Preconditions:
 - The picker's item tiles are buttons whose name contains the item's name (photo alt + caption): click them with `--contains`. The tabs inside the picker are buttons too (not links), named in normal case (`Lower body`).
 - `Make collage` matches only the enabled button exactly; while rows are left it is named `Make collage (N to confirm)` and is disabled.
 - A draft is single-use. After `Make collage` succeeds, the review card can't be re-submitted. If collage-making fails, the card returns to editable and a red `⚠️` message explains why.
-- Cropping to the person uses the local model `web/.models/u2net_human_seg.onnx`. If that file is missing, the collage uses the uncropped photo and the server logs `cutout: model missing`; that is a degraded pass, report it.
+- Cropping to the person uses the local model `web/.models/u2netp.onnx` (copy it from the rembg release; see `web/Dockerfile`). If that file is missing, the collage uses the uncropped photo and the server logs `cutout: model missing`; that is a degraded pass, report it.
 - The date saved is the browser's local date (`localDate()`), sent with the request.

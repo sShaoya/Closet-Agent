@@ -14,7 +14,8 @@ What exists today:
   308 MB, 34 over 2 MB), outfit photos + collages, outfit drafts (`outfits/drafts/`, 24 h expiry), recommendation
   collages. Reads/writes are in `lib/storage.ts`, `lib/photos.ts` (resized WebP cache in `web/.cache/photos`),
   `api/outfits/[id]/collage/route.ts` and `api/recommendations/[file]/route.ts`.
-- **Cut-out model:** `web/.models/u2net_human_seg.onnx` (176 MB, git-ignored), run with `onnxruntime-node`; `sharp`
+- **Cut-out model:** `web/.models/u2net_human_seg.onnx` (176 MB, git-ignored; replaced by `u2netp.onnx`, 4.6 MB, during
+  this change: the big model needs about 1.8 GB per run, more than the 1 GB container), run with `onnxruntime-node`; `sharp`
   for images. Both are native modules.
 - **Python pipeline** (Mac only): `import_wardrobe.py` tags new photos with Claude and inserts them with
   `pipeline/db.py` into SQLite. `vocab.py` holds `DATA_DIR` / `DB_PATH`.
@@ -269,7 +270,7 @@ resumed from the dashboard). Accepted for now; Supabase Pro ($25/month) removes 
 
 ## Risks
 
-- **Cold start** may be slower than 30 s (big image: Node + sharp + onnxruntime + 176 MB model). Measured in
+- **Cold start** may be slower than 30 s (image: Node + sharp + onnxruntime + the cut-out model). Measured in
   verification; if it's bad, the next step is loading the model lazily or a smaller image, not min replicas ≥ 1.
 - **PGlite vs. real Postgres** differences: unit tests run on PGlite; one manual check runs the app against the real
   Supabase before the move is called done.
