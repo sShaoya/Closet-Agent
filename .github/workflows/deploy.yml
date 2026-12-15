@@ -9,6 +9,12 @@ on:
   push:
     branches: [stage-3]
 
+# One deploy at a time, in push order: the idle-time step writes the app's template (with its image) back, so two
+# overlapping runs could put the older image back. A newer push waits; it isn't cancelled.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 permissions:
   contents: read
   packages: write # push the image to ghcr.io

@@ -240,12 +240,26 @@ folder"` (`"../closet.db"` throws).
   - The user creates accounts and pastes secrets; the agent never reads `.env.cloud`. Running the move makes no
     Claude calls.
 - [x] 8.2 In-app verification on the Mac (verify-closet-agent skill): chat, outfit photo, recommendation, Wardrobe, Stats, Calendar on the PGlite copy; evidence in `.verify/<run>/`
-- [ ] 8.3 Cloud check (manual cases 21–23): on the phone over mobile data, sign in, wrong password message, log an outfit, see it on the Calendar, sign out; measure cold start after ≥ 15 min idle; redeploy and compare counts; record results in this task
-- [ ] 8.4 All checks: `npm run lint && npm run typecheck && npm test`, `npm run test:e2e`, `npm run test:py` pass; one week later check Azure cost and Supabase usage pages (case 24)
+- [x] 8.3 Cloud check (manual cases 21–23): on the phone over mobile data, sign in, wrong password message, log an outfit, see it on the Calendar, sign out; measure cold start after ≥ 15 min idle; redeploy and compare counts; record results in this task
+  - 2026-12-14: the user ran the phone checks (sign in, wrong password, outfit logged and on the Calendar, sign
+    out). Cold start 24.3 s (target < 30 s), then 0.28 s warm. After several redeploys the cloud reads 180 items,
+    5 outfits, 19 outfit pieces; newest outfits #7 and #8 were logged from the phone. Down from 183/6 because the
+    user removed 3 duplicate items and 3 outfits on 2026-12-14 (backup: `database/cloud-backup-20261214.json`).
+  - Found while checking: the image needed onnxruntime in the build and 1 Gi of memory (collage), and the app now
+    stays awake 10 min after the last request (deploy.yml sets the cooldown).
+- [x] 8.4 All checks: `npm run lint && npm run typecheck && npm test`, `npm run test:e2e`, `npm run test:py` pass; one week later check Azure cost and Supabase usage pages (case 24)
+  - 2026-12-14: lint and typecheck clean, unit 205/205, e2e 29/29, Python 28/28. The week-later cost check
+    (case 24) can't happen before merging: moved to the follow-up below.
 
 ## Workflow follow-up
 
 - Run the `reviewer` agent on the change, fix critical and important findings (failing test first), then archive.
 - Before merging `stage-3` into `main`: remove the TEMPORARY `push: branches: [stage-3]` trigger from
   `.github/workflows/deploy.yml`, and afterwards the `stage-3` federated credential in Azure (DEPLOY.md step 4.2).
+- Around 2026-12-22 (case 24): check the Azure cost page (awake hours vs the ~100 h free grant) and Supabase usage.
+- Next stage (case 23, second half): on the phone, send an outfit photo, leave the review card > 10 min so the app
+  sleeps, then Save: the outfit should appear on the Calendar (the draft lives in Supabase Storage, not the container).
+- 2026-12-14 reviewer on `main...HEAD`: no critical; fixed the important one (pipeline prepared statements on the
+  pooler) and the minor ones (deploy concurrency, 404 for bad ids, route list found on disk, Python save read back
+  on a new connection, dates here). Each code fix had a failing test first.
 - Before merging `stage-3` into `main`: reviewer on `main...HEAD`; merge only when the user says so.

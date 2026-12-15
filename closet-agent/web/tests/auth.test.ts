@@ -1,4 +1,6 @@
 // Sign-in checks (lib/auth.ts): API routes refuse requests without a session; pages without one go to /login.
+import fs from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { accessDecision, currentUser, withAuth } from "@/lib/auth";
 
@@ -54,16 +56,24 @@ describe("accessDecision", () => {
 });
 
 describe("every API route needs a session in the cloud", () => {
-  const ROUTES = [
-    ["@/app/api/chat/route", "POST"],
-    ["@/app/api/items/route", "GET"],
-    ["@/app/api/ootd/route", "POST"],
-    ["@/app/api/ootd/finalize/route", "POST"],
-    ["@/app/api/photos/[id]/route", "GET"],
-    ["@/app/api/outfits/[id]/photo/route", "GET"],
-    ["@/app/api/outfits/[id]/collage/route", "GET"],
-    ["@/app/api/recommendations/[file]/route", "GET"],
-  ] as const;
+  // Found on disk, not listed by hand, so a new route without withAuth fails this test.
+  const API_DIR = path.join(import.meta.dirname, "..", "src", "app", "api");
+  const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
+  const ROUTES = fs
+    .globSync("**/route.ts", { cwd: API_DIR })
+    .flatMap((file) => {
+      const mod = `@/app/api/${file.replace(/\.ts$/, "")}`;
+      const source = fs.readFileSync(path.join(API_DIR, file), "utf8");
+      return METHODS.filter((m) => new RegExp(`export (const|async function|function) ${m}\\b`).test(source)).map(
+        (m) => [mod, m] as const,
+      );
+    })
+    .sort();
+
+  it("finds every route file", () => {
+    expect(ROUTES.length).toBeGreaterThanOrEqual(8);
+    expect(ROUTES).toContainEqual(["@/app/api/chat/route", "POST"]);
+  });
 
   it("answers 401 to a request without a session, for each route", async () => {
     vi.stubEnv("CLOSET_CLOUD", "1");

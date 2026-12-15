@@ -25,9 +25,18 @@ def test_insert_and_list_items(conn):
     item_id = db.insert_item(conn, "wardrobe/shoes/a.png", "shoes", "shoes", TAGS)
     assert db.item_exists(conn, "wardrobe/shoes/a.png")
     assert not db.item_exists(conn, "wardrobe/shoes/b.png")
-    assert db.list_items(conn) == [
+    conn.close()  # PGlite serves one connection at a time
+    with db.connect() as reader:  # a new connection: sees the item only if insert_item committed it
+        saved = db.list_items(reader)
+    assert saved == [
         {"id": item_id, "image_path": "wardrobe/shoes/a.png", "category": "shoes", "subcategory": "shoes", "tags": TAGS}
     ]
+
+
+def test_connect_never_prepares_statements(conn):
+    # Supabase's transaction pooler can run each transaction on a different server connection, where a prepared
+    # statement made earlier doesn't exist. The web app turns them off too (prepare: false).
+    assert conn.prepare_threshold is None
 
 
 def test_image_path_is_unique(conn):

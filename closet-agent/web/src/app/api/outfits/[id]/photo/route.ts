@@ -1,11 +1,13 @@
 // GET /api/outfits/:id/photo?w=320 -> the outfit's original photo, resized and cached (calendar thumbnails).
 import { withAuth } from "@/lib/auth";
 import { getOutfit } from "@/lib/db/outfits";
+import { parseId } from "@/lib/ids";
 import { resizedOutfitPhoto } from "@/lib/photos";
 
 async function handleGET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const outfit = await getOutfit(Number(id));
+  const dbId = parseId(id);
+  const outfit = dbId === null ? undefined : await getOutfit(dbId);
   if (!outfit) return new Response("Not found", { status: 404 });
   const width = Number(new URL(request.url).searchParams.get("w")) || 320;
   try {

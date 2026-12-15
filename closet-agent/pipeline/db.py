@@ -21,7 +21,9 @@ def connect() -> psycopg.Connection:
     url = os.environ.get("DATABASE_URL")
     if not url:
         raise SystemExit("DATABASE_URL missing: add it to closet-agent/.env.cloud (see DEPLOY.md)")
-    conn = psycopg.connect(url, row_factory=dict_row)
+    # prepare_threshold=None: no prepared statements. Supabase's transaction pooler (port 6543) may run each
+    # transaction on a different server connection, where one prepared earlier doesn't exist (web: prepare: false).
+    conn = psycopg.connect(url, row_factory=dict_row, prepare_threshold=None)
     conn.execute(SCHEMA_FILE.read_text())
     conn.commit()
     return conn
