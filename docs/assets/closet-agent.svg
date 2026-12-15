@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="660" viewBox="0 0 1440 660" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Closet Agent — from today's outfit to your personal archive</title>
+  <desc id="desc">A workflow illustration on an ivory background. An outfit silhouette becomes three reviewed wardrobe pieces, then an archived collage. No personal photos are used.</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#DED9CD" stroke-opacity=".3"/></pattern>
+    <linearGradient id="photo" x1="148" y1="200" x2="400" y2="480" gradientUnits="userSpaceOnUse"><stop stop-color="#CEC8B8"/><stop offset="1" stop-color="#E8E2D5"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#292A21" flood-opacity=".07"/></filter>
+    <g id="shirt"><path d="M-21-35L-47-23-62 10-37 20-25-3V57H25V-3L37 20 62 10 47-23 21-35C15-20-15-20-21-35Z" fill="#70785C" stroke="#545C44" stroke-width="2" stroke-linejoin="round"/><path d="M-21-35C-14-13 14-13 21-35M-23 48H23" stroke="#92997D" stroke-width="2"/></g>
+    <g id="pants"><path d="M-28-48H28L36 59H6L0-12-6 59H-36L-28-48Z" fill="#414845" stroke="#303733" stroke-width="2" stroke-linejoin="round"/><path d="M-27-38H27M0-46V-16M-26-34L-15-22M26-34L15-22" stroke="#6D746D" stroke-width="2"/></g>
+    <g id="shoes"><path d="M-45-13H-24L-17 4 10 14C16 17 16 28 8 29H-46C-53 27-52 18-48 14L-45-13Z" fill="#F5F2E8" stroke="#9C9C8C" stroke-width="2"/><path d="M-48 20H11M-23 0L-12 2M-19 7L-7 9" stroke="#B2AD9D" stroke-width="2"/><path d="M0-28H21L28-11 55-1C61 2 61 13 53 14H-1C-8 12-7 3-3-1L0-28Z" fill="#EBE7DB" stroke="#9C9C8C" stroke-width="2"/><path d="M-3 5H56M22-15L33-13M26-8L38-6" stroke="#B2AD9D" stroke-width="2"/></g>
+    <g id="check"><circle r="10" fill="#E7EBDD"/><path d="M-4 0L-1 3 5-4" stroke="#566345" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </defs>
+  <rect width="1440" height="660" rx="24" fill="#F5F2E9"/>
+  <rect width="1440" height="660" rx="24" fill="url(#grid)"/>
+  <circle cx="1334" cy="66" r="190" fill="#E6E9DB" opacity=".55"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <path d="M65 59L80 49 95 59V76L80 86 65 76Z" stroke="#667252" stroke-width="2"/><path d="M72 67H88M80 59V75" stroke="#667252" stroke-width="2"/>
+    <text x="110" y="74" fill="#30382B" font-size="18" font-weight="600" letter-spacing="3">CLOSET AGENT</text>
+    <text x="1376" y="72" fill="#747967" font-size="12" letter-spacing="2" text-anchor="end">A LITTLE LESS “WHAT DID I WEAR?”</text>
+    <text x="64" y="146" fill="#292F27" font-family="Georgia, 'Times New Roman', serif" font-size="48">An outfit today. A story over time.</text>
+    <text x="66" y="181" fill="#77796C" font-size="17">The clothes you own, connected to the life you wear them in.</text>
+
+    <g filter="url(#shadow)">
+      <rect x="64" y="225" width="367" height="342" rx="18" fill="#FFFEF9" stroke="#E3DFD4"/>
+      <rect x="89" y="250" width="157" height="228" rx="10" fill="url(#photo)"/>
+      <path d="M100 454L233 309M89 399L221 267" stroke="#F6F2E8" stroke-width="20" opacity=".22"/>
+      <ellipse cx="168" cy="460" rx="44" ry="8" fill="#555A4C" opacity=".12"/>
+      <circle cx="168" cy="291" r="15" fill="#B59074"/>
+      <path d="M153 287C151 265 183 264 183 288L176 280H157Z" fill="#3C3B30"/>
+      <path d="M145 318L132 362 144 366 157 330H178L193 364 205 360 190 318 179 311H157Z" fill="#70785C"/>
+      <path d="M146 323H188L187 377H147Z" fill="#70785C"/>
+      <path d="M148 377H186L189 447H172L167 398 163 447H146Z" fill="#414845"/>
+      <path d="M146 445H163V456H138C136 451 142 448 146 445ZM173 445H189L198 452V456H173Z" fill="#F5F2E8"/>
+      <rect x="264" y="264" width="143" height="63" rx="12" fill="#EEEFE5"/>
+      <text x="278" y="288" fill="#4E5742" font-size="12">Today's outfit.</text>
+      <text x="278" y="308" fill="#4E5742" font-size="12">Can you log it?</text>
+      <circle cx="274" cy="357" r="5" fill="#70785C"/>
+      <text x="288" y="362" fill="#77796C" font-size="12">Finding the pieces…</text>
+      <path d="M265 391H386M265 406H363M265 421H376" stroke="#E9E6DB" stroke-width="5" stroke-linecap="round"/>
+      <text x="89" y="516" fill="#30382B" font-size="16" font-weight="600">01 / Capture</text>
+      <text x="89" y="541" fill="#858578" font-size="13">One photo. Start with what you're wearing.</text>
+    </g>
+
+    <path d="M444 386H485M477 378L485 386 477 394" stroke="#949C83" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <g filter="url(#shadow)">
+      <rect x="500" y="225" width="367" height="342" rx="18" fill="#FFFEF9" stroke="#E3DFD4"/>
+      <text x="525" y="270" fill="#30382B" font-size="16" font-weight="600">Your wardrobe. Your final say.</text>
+      <g transform="translate(525 291)"><rect width="317" height="51" rx="9" fill="#F4F3EC"/><use href="#shirt" transform="translate(29 22) scale(.28)"/><text x="60" y="30" fill="#4A5142" font-size="13">Olive everyday tee</text><use href="#check" transform="translate(294 25)"/></g>
+      <g transform="translate(525 351)"><rect width="317" height="51" rx="9" fill="#F4F3EC"/><use href="#pants" transform="translate(29 25) scale(.32)"/><text x="60" y="30" fill="#4A5142" font-size="13">Charcoal trousers</text><use href="#check" transform="translate(294 25)"/></g>
+      <g transform="translate(525 411)"><rect width="317" height="51" rx="9" fill="#F4F3EC"/><use href="#shoes" transform="translate(29 26) scale(.33)"/><text x="60" y="30" fill="#4A5142" font-size="13">Cream sneakers</text><use href="#check" transform="translate(294 25)"/></g>
+      <text x="525" y="516" fill="#30382B" font-size="16" font-weight="600">02 / Make it yours</text>
+      <text x="525" y="541" fill="#858578" font-size="13">Review the matches. Correct what matters.</text>
+    </g>
+
+    <path d="M880 386H921M913 378L921 386 913 394" stroke="#949C83" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <g filter="url(#shadow)">
+      <rect x="936" y="225" width="440" height="342" rx="18" fill="#FFFEF9" stroke="#E3DFD4"/>
+      <rect x="961" y="250" width="220" height="228" rx="10" fill="#EFEDE3"/>
+      <use href="#shirt" transform="translate(1044 307) scale(.72)"/>
+      <use href="#pants" transform="translate(1032 406) scale(.7)"/>
+      <use href="#shoes" transform="translate(1133 404) scale(.56)"/>
+      <text x="1071" y="465" fill="#8A8D7A" font-size="9" letter-spacing="2" text-anchor="middle">AN OUTFIT TO REMEMBER</text>
+      <rect x="1197" y="250" width="154" height="228" rx="10" fill="#F6F5EF"/>
+      <text x="1211" y="278" fill="#555D49" font-size="13" font-weight="600">Outfit journal</text>
+      <path d="M1211 294H1337" stroke="#E3E3D6"/>
+      <g fill="#CFD3C0">
+        <rect x="1211" y="309" width="34" height="34" rx="5"/><rect x="1257" y="309" width="34" height="34" rx="5"/><rect x="1303" y="309" width="34" height="34" rx="5"/>
+        <rect x="1211" y="355" width="34" height="34" rx="5"/><rect x="1303" y="355" width="34" height="34" rx="5"/>
+      </g>
+      <rect x="1257" y="355" width="34" height="34" rx="5" fill="#70785C"/><path d="M1267 372L1272 377 1282 366" stroke="#FFFDF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="1211" y="425" fill="#70785C" font-size="12">Saved to your story.</text>
+      <text x="1211" y="446" fill="#929584" font-size="11">See it. Wear it again.</text>
+      <text x="961" y="516" fill="#30382B" font-size="16" font-weight="600">03 / Remember</text>
+      <text x="961" y="541" fill="#858578" font-size="13">A collage, a calendar, a little more insight.</text>
+    </g>
+    <path d="M64 607H1376" stroke="#DFDED0"/>
+    <text x="65" y="635" fill="#8A8D7A" font-size="11" letter-spacing="2">BUILT FOR A REAL WARDROBE</text>
+    <text x="1376" y="635" fill="#8A8D7A" font-size="11" text-anchor="end" letter-spacing="1">NEXT.JS / TYPESCRIPT / CLAUDE / SQLITE / PYTHON</text>
+  </g>
+</svg>
