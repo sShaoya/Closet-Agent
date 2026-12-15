@@ -89,11 +89,15 @@ jobs:
             --min-replicas 0 --max-replicas 1
       # Stay awake 10 min after the last request (Azure's default is 5), so a short break doesn't mean another ~24 s
       # cold start. Costs more awake time per visit (see the free grant above). `az containerapp update` has no flag
-      # for this, so it's set on the resource directly; the last line prints it so the run log shows it took effect.
+      # for this, so the template is patched directly. Only the template is sent: a full read-then-write
+      # (`az resource update`) sends the secrets back without their values, which Azure rejects. The last line prints
+      # the scale settings so the run log shows it took effect.
       - name: Idle time before sleeping (10 min)
         run: |
           id=$(az containerapp show --name "${{ vars.AZURE_CONTAINER_APP }}" \
             --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --query id -o tsv)
-          az resource update --ids "$id" --api-version 2025-01-01 \
-            --set properties.template.scale.cooldownPeriod=600 -o none
-          az resource show --ids "$id" --api-version 2025-01-01 --query properties.template.scale
+          url="https://management.azure.com${id}?api-version=2025-01-01"
+          az rest --method get --url "$url" --query properties.template \
+            | jq '.scale.cooldownPeriod = 600 | {properties: {template: .}}' > "$RUNNER_TEMP/patch.json"
+          az rest --method patch --url "$url" --body "@$RUNNER_TEMP/patch.json" -o none
+          az rest --method get --url "$url" --query properties.template.scale
