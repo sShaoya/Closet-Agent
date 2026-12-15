@@ -10,7 +10,7 @@ const get = (file: string) => GET(new Request(`http://x/api/recommendations/${fi
 
 describe("GET /api/recommendations/:file", () => {
   it("serves a saved collage as a JPEG", async () => {
-    const name = saveRecommendationCollage(Buffer.from("jpeg bytes"), "2026-12-09");
+    const name = await saveRecommendationCollage(Buffer.from("jpeg bytes"), "2026-12-09");
     const res = await get(name);
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toBe("image/jpeg");

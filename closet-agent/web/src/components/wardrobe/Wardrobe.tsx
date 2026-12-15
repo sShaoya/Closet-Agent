@@ -6,12 +6,13 @@ import SubcategoryTiles from "@/components/wardrobe/SubcategoryTiles";
 import { listItems } from "@/lib/db/items";
 import { wearStats } from "@/lib/db/stats";
 import type { CategoryGroup } from "@/lib/types";
-import { groupItems, isFlatCategory, pickCovers } from "@/lib/wardrobe";
+import { groupItems, isFlatCategory, pickCovers, taxonomy } from "@/lib/wardrobe";
 
 export default async function Wardrobe({ searchParams }: { searchParams: PageProps<"/wardrobe">["searchParams"] }) {
   const { category, subcategory } = await searchParams;
   await connection(); // request-time: current database, today's date, random covers
-  const groups = groupItems(listItems());
+  const tax = await taxonomy();
+  const groups = groupItems(await listItems(), tax);
   if (groups.length === 0) {
     return (
       <p className="p-4">
@@ -21,7 +22,7 @@ export default async function Wardrobe({ searchParams }: { searchParams: PagePro
   }
   const group = groups.find((g) => g.category === category) ?? groups[0];
   const sub = group.subcategories.find((s) => s.subcategory === subcategory);
-  const isFlat = isFlatCategory(group); // e.g. shoes, dress: no subfolders, so no subcategory level
+  const isFlat = isFlatCategory(group, tax); // e.g. shoes, dress: no subfolders, so no subcategory level
 
   return (
     <div className="pb-10">
@@ -32,7 +33,7 @@ export default async function Wardrobe({ searchParams }: { searchParams: PagePro
           items={(sub ?? group.subcategories[0]).items}
           title={sub?.subcategory}
           hasBackLink={!isFlat}
-          stats={wearStats()}
+          stats={await wearStats()}
         />
       ) : (
         <SubcategoryTiles group={group} covers={await randomCovers(group)} />

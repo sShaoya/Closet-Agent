@@ -1,4 +1,8 @@
-"""Bulk-import wardrobe/<category>/[<subcategory>/]*.png into SQLite, then report tagging accuracy.
+"""Bulk-import wardrobe/<category>/[<subcategory>/]*.png into the cloud, then report tagging accuracy.
+
+Each new photo: a shrunk WebP copy uploaded to Supabase Storage, then tagged by Claude, then its row stored in
+Supabase Postgres. If the upload fails, nothing is tagged or stored, so the next run tries that photo again.
+Needs closet-agent/.env.cloud.
 
 Usage:
     python import_wardrobe.py --limit 5     # try a few first
@@ -10,6 +14,7 @@ import argparse
 from pathlib import Path
 
 import db
+from cloud_storage import UploadError, shrink_wardrobe_photo, upload
 from tagger import MODEL, TAG_ERRORS, tag_image
 from vocab import DATA_DIR, IMAGE_EXTS, TAXONOMY, WARDROBE_DIR
 
@@ -39,6 +44,13 @@ def import_all(root: Path, limit: int | None, model: str):
             break
         path = str(img.relative_to(DATA_DIR))  # stored relative, e.g. wardrobe/shoes/x.png
         if db.item_exists(conn, path):
+            continue
+        # Photo first: never store an item whose photo isn't in the cloud, and don't pay for tagging a photo that
+        # can't be uploaded. (Uploaded but not tagged is harmless: the next run uploads it again.)
+        try:
+            upload(path, shrink_wardrobe_photo(img), "image/webp")
+        except (UploadError, OSError) as e:
+            print(f"❌ {path}: upload failed: {e}")
             continue
         try:
             tags, usage = tag_image(str(img), model=model)

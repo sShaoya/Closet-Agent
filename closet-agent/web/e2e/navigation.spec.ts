@@ -91,3 +91,11 @@ test.describe("phone", () => {
     await expect(page).toHaveURL("/stats");
   });
 });
+
+// app-access (openspec/changes/deploy-to-cloud/specs/app-access/spec.md), "No sign-in on local runs": Local dev.
+test("local run: pages open without signing in, and the menu has no Sign out", async ({ page }) => {
+  await page.goto("/wardrobe");
+  await expect(page).toHaveURL("/wardrobe");
+  await expect(page.getByText(LOADED.Wardrobe).first()).toBeVisible();
+  await expect(menu(page).getByRole("button", { name: "Sign out" })).toHaveCount(0);
+});

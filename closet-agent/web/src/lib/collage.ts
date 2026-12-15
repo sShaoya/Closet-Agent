@@ -1,7 +1,7 @@
 // Outfit collage: the photo (cropped to the person) on the left, the worn items on the right, same height.
 // Items-only collage (a recommended outfit): just the item grid.
 import sharp, { type OverlayOptions } from "sharp";
-import { photoFile } from "@/lib/storage";
+import { fileStore } from "@/lib/storage";
 import type { Item } from "@/lib/types";
 
 // Collage order (filled column by column): clothes in the first column, then accessories above shoes,
@@ -81,7 +81,9 @@ async function itemLayers(items: Item[], g: Grid): Promise<OverlayOptions[]> {
     const inCol = Math.min(g.rows, items.length - col * g.rows);
     const colTop = g.top + Math.floor(((g.rows - inCol) * g.cell) / 2);
     const inset = Math.round(g.cell * 0.06); // breathing room around each item
-    const pic = await sharp(photoFile(item))
+    const original = await fileStore().get(item.imagePath);
+    if (!original) throw new Error(`photo missing: ${item.imagePath}`);
+    const pic = await sharp(original)
       .rotate()
       .flatten({ background: "#ffffff" })
       .trim({ threshold: 10 }) // cut white borders so items fill their cell

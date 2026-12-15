@@ -23,16 +23,16 @@ export default async function Stats({ searchParams }: { searchParams: PageProps<
   const period: Period = p === "month" || p === "year" ? p : "week";
   const since = periodStart(period);
 
-  const items = listItems();
-  const rows = wearRows(items, wearStats(since), wearStats()); // all time: "last worn" of items not worn in this period
+  const items = await listItems();
+  const rows = wearRows(items, await wearStats(since), await wearStats()); // all time: "last worn" of items not worn in this period
   const most = mostWorn(rows, TOP_N);
   const least = spreadLeastWorn(
     rows,
     TOP_N,
-    taxonomy().map((t) => t.category),
+    (await taxonomy()).map((t) => t.category),
   );
   const notWorn = rows.filter((r) => r.count === 0).length;
-  const days = daysLogged(since);
+  const days = await daysLogged(since);
 
   return (
     <div className="px-3 pt-3 pb-10">

@@ -32,9 +32,9 @@ export async function recommendOutfit(opts: { now?: Date; fetchFn?: typeof fetch
   const weather = await todayWeather(opts.fetchFn);
   if (!weather) return { text: NO_WEATHER };
 
-  const stats = wearStats(); // all time: the closet text shows each item's wear history
+  const stats = await wearStats(); // all time: the closet text shows each item's wear history
   const since = recentSince(now);
-  const unworn = listItems().filter((i) => (stats.get(i.id)?.lastWorn ?? "") < since);
+  const unworn = (await listItems()).filter((i) => (stats.get(i.id)?.lastWorn ?? "") < since);
   const missing = missingForOutfit(unworn);
   if (missing.length) {
     return {
@@ -42,13 +42,13 @@ export async function recommendOutfit(opts: { now?: Date; fetchFn?: typeof fetch
     };
   }
 
-  const candidates = await chooseCandidates(weather, closetSummary(unworn, stats, taxonomy()), unworn);
+  const candidates = await chooseCandidates(weather, closetSummary(unworn, stats, await taxonomy()), unworn);
   if (missingForOutfit(candidates).length) return { text: INCOMPLETE };
 
   const { items, reason } = await pickOutfit(weather, candidates);
   if (missingForOutfit(items).length) return { text: INCOMPLETE };
 
-  const file = saveRecommendationCollage(await makeItemsCollage(items), localDate(now));
+  const file = await saveRecommendationCollage(await makeItemsCollage(items), localDate(now));
   const place = weather.place.split(",")[0];
   const text =
     `Today in ${place} it feels like ${Math.round(weather.feelsLikeLowC)} to ${Math.round(weather.feelsLikeHighC)} °C.` +

@@ -1,7 +1,6 @@
-// The wardrobe's shape: categories and subcategories (from the folder tree), grouping and display helpers.
-import fs from "node:fs";
-import path from "node:path";
-import { WARDROBE_DIR } from "@/lib/paths";
+// The wardrobe's shape: categories and subcategories (the photo folders items were imported from), grouping and
+// display helpers.
+import { listFolders } from "@/lib/db/items";
 import type { CategoryGroup, Item, ItemSummary, Taxonomy } from "@/lib/types";
 
 // Display order of categories; folders not listed here come after, alphabetically.
@@ -24,20 +23,20 @@ export const COLOR_FAMILIES = [
   "multicolor",
 ];
 
-/** Categories -> subcategories from the folder tree (same rule as pipeline/vocab.py), in CATEGORY_ORDER. */
-export function taxonomy(root: string = WARDROBE_DIR): Taxonomy {
-  const dirs = (p: string) =>
-    fs
-      .readdirSync(p, { withFileTypes: true })
-      .filter((d) => d.isDirectory())
-      .map((d) => d.name)
-      .sort();
+/** Categories -> subcategories from the imported items' folders, in CATEGORY_ORDER (unknown categories last),
+ * subcategories sorted. A flat folder (no subfolders, e.g. shoes) has itself as its only subcategory. */
+export function taxonomyFrom(folders: { category: string; subcategory: string }[]): Taxonomy {
+  const subsByCat = new Map<string, Set<string>>();
+  for (const f of folders) subsByCat.set(f.category, (subsByCat.get(f.category) ?? new Set()).add(f.subcategory));
   const rank = (c: string) => (CATEGORY_ORDER.includes(c) ? CATEGORY_ORDER.indexOf(c) : CATEGORY_ORDER.length);
-  const categories = dirs(root).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
-  return categories.map((category) => {
-    const subs = dirs(path.join(root, category));
-    return { category, subcategories: subs.length ? subs : [category] };
-  });
+  return [...subsByCat]
+    .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+    .map(([category, subs]) => ({ category, subcategories: [...subs].sort() }));
+}
+
+/** The wardrobe's categories, from the database (the cloud has no photo folders). */
+export async function taxonomy(): Promise<Taxonomy> {
+  return taxonomyFrom(await listFolders());
 }
 
 /** "category/subcategory" names Claude may answer with ("shoes" alone when a category has no subfolders). */
@@ -46,7 +45,7 @@ export function wardrobeTypes(tax: Taxonomy): string[] {
 }
 
 /** Group items by category -> subcategory, in `tax` order (unknown ones last). */
-export function groupItems(items: Item[], tax: Taxonomy = taxonomy()): CategoryGroup[] {
+export function groupItems(items: Item[], tax: Taxonomy): CategoryGroup[] {
   const order = new Map<string, number>();
   tax.forEach(({ category, subcategories }) => subcategories.forEach((s) => order.set(`${category}/${s}`, order.size)));
   const rank = (c: string, s: string) => order.get(`${c}/${s}`) ?? 1e6;
@@ -70,10 +69,10 @@ export function groupItems(items: Item[], tax: Taxonomy = taxonomy()): CategoryG
 
 /**
  * A category is flat (items shown directly, no tiles) when its folder has no subfolders, e.g. shoes.
- * Decided by the folders, not by the items: accessories with only bags still shows a Bags tile.
+ * Decided by the folders, not by how items are tagged: accessories with only bags still shows a Bags tile.
  * A category with no folder (tagged outside the taxonomy) falls back to its items' subcategories.
  */
-export function isFlatCategory(group: CategoryGroup, tax: Taxonomy = taxonomy()): boolean {
+export function isFlatCategory(group: CategoryGroup, tax: Taxonomy): boolean {
   const subs = tax.find((t) => t.category === group.category)?.subcategories ?? group.subcategories.map((s) => s.subcategory);
   return subs.length === 1 && subs[0] === group.category;
 }

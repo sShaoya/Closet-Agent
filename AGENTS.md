@@ -11,7 +11,8 @@ wardrobe → the user confirms → it saves the outfit with a collage. Wardrobe,
 ```
 closet-agent/web/        # Next.js app (UI, API routes, all Claude calls at runtime) — see its AGENTS.md
 closet-agent/pipeline/   # Python scripts: import + tag photos, hand labels, evals
-closet-agent/database/   # REAL data: wardrobe photos, closet.db, outfits/ (git-ignored)
+closet-agent/database/   # wardrobe photos (import input), closet.db (old, frozen), pglite/ (local copy), outfits/ (git-ignored)
+                         # The cloud (Supabase) is the only live copy of the data: closet-agent/DEPLOY.md
 closet-agent/.tools/     # local Node (not on the system PATH); closet-agent/.venv = Python
 openspec/                # specs (openspec/specs/) and changes; config.yaml = how to write them
 .claude/skills/          # verify-closet-agent: drive the app in Chrome on a copy of the data
@@ -28,6 +29,10 @@ openspec/                # specs (openspec/specs/) and changes; config.yaml = ho
 
 ## Workflow
 
+The main goal of this project is the user's learning (AI agent design, system architecture, building with AI);
+finished features are how they learn. So: the user leads the parts in a change's learning focus, and the agent goes
+fast on everything else. Success for a change = the user can answer its learning questions without looking.
+
 - New features and behavior changes go through OpenSpec: propose → apply → archive (`openspec/`).
 - Skip OpenSpec for changes that don't change what the app does: wording, styling, refactoring, adding tests, and bug
   fixes that restore the behavior a spec already describes. The Checks below still apply.
@@ -41,23 +46,54 @@ openspec/                # specs (openspec/specs/) and changes; config.yaml = ho
 Superpowers (Claude Code plugin) does the thinking and the build discipline; OpenSpec owns the files. These rules
 override Superpowers' defaults: never write to `docs/superpowers/`, and no separate plan file.
 
-1. Create the change: `openspec new change <name>`.
-2. High-level design: `superpowers:brainstorming`. Save the design to `openspec/changes/<name>/design.md`, following
-   the `design` rules in `openspec/config.yaml`. Then go to step 3, not to `writing-plans`.
+0. Slice: before brainstorming a feature that brings in more than 2 unfamiliar concepts or would need more than
+   about 8 tasks, propose a list of small changes. Each one brings in at most 1–2 major new concepts, leaves the app
+   working and can be verified on its own. The user picks the order; each slice is its own OpenSpec change.
+1. Create the change: `openspec new change <name>`. Ask the user for its learning focus: one of AI agent design,
+   system architecture or building with AI. Suggest 2–3 learning questions they should be able to answer at the end
+   (e.g. "Why 3 Claude calls, not 2?"); the user edits them. They go in `proposal.md`.
+2. High-level design: `superpowers:brainstorming`, as a conversation in which the user forms the design, not a
+   finished design handed over for review:
+   - Start with a decision list: every decision this change needs, each marked core / good to know / builder's
+     call, with one line on why it matters. The user picks the order. Builder's-call items are only listed.
+   - For a decision inside the learning focus, ask for the user's own idea first, then compare it with the options.
+     Decisions outside it can be decided faster: explain briefly and recommend.
+   - One significant decision at a time, in layers: the problem → how it works today → what must change → options
+     and trade-offs → how the chosen one works → components, interfaces and files. Go a layer deeper only when the
+     user is ready.
+   - Explain each unfamiliar technology inside the problem it solves, before asking the user to choose, and name the
+     transferable principle behind the choice.
+   - Decide routine and minor details yourself, and list them for the user instead of asking about each one.
+   - `design.md` records only decisions already discussed. Anything new, including what the builder check raises,
+     goes to the user first; a decision the user hasn't made is marked as proposed, needing approval.
+
+   Save the design to `openspec/changes/<name>/design.md`, following the `design` rules in `openspec/config.yaml`.
+   Then go to step 3, not to `writing-plans`.
+
 3. Requirements and low-level design: `openspec-propose` for the same change. It keeps the existing `design.md`,
-   writes `proposal.md` and `specs/`, and writes `tasks.md` with `superpowers:writing-plans` (format in the `tasks`
-   rules of `openspec/config.yaml`).
+   writes `proposal.md` and `specs/`, then `test-plan.md`, then `tasks.md` with `superpowers:writing-plans` (formats
+   in the `tasks` rules of `openspec/config.yaml`). Stop for the user to approve the top layer of `test-plan.md`
+   before building.
 4. Build: by default, `openspec-apply-change` in this session, using `superpowers:test-driven-development` for each
    task. For a change with more than about 5 tasks, ask the user whether to use
    `superpowers:subagent-driven-development` instead (a new subagent builds each task from `tasks.md`, a reviewer
    subagent checks that task's commit; costs many more tokens). When asking, say that it commits each task on the
    current branch without asking; if that branch is `main`, create a feature branch first. When it finishes, skip
    its `finishing-a-development-branch` step and go to step 6. Never `executing-plans`.
+   If a task needs to change a decision or an interface in `design.md`, stop and tell the user before changing it;
+   once they agree, update `design.md` in the same task.
 5. Bugs: `superpowers:systematic-debugging`. Before ticking a task: `superpowers:verification-before-completion` and
    the Checks below.
 6. Finish: before `openspec-archive-change`, every box in `tasks.md` must be `[x]` and the Checks must pass. Then run
    the `reviewer` agent on the change and fix its critical and important findings (each code fix with a failing
    test first). If anything is missing, go back to step 4; after 5 rounds, stop and report to the user.
+   Before archiving, give the user a one-screen report: each risk from `test-plan.md` with its evidence; whether
+   anything in `design.md` changed and why; and 1–2 files in the learning focus to read, with what to look at in
+   each.
+7. Learn: interview the user on the change's learning questions, like an interviewer: they answer without looking,
+   then compare with the code and `design.md`; follow-up questions go deeper where an answer is thin. Use the
+   `learn-change` skill if it is installed in the user's own skills folder. Gaps send the user back to the files
+   from step 6, not to a longer explanation.
 
 No git worktrees. No commits unless asked (Superpowers commits after each task by default), with one exception: in
 subagent-driven development, commit each task on the current feature branch without asking, so the reviewer
@@ -97,7 +133,11 @@ Before calling a change done, run what applies (commands from `closet-agent/web/
 | anything a user can see                                                           | the `verify-closet-agent` skill (see `web/AGENTS.md`, Testing)             |
 | a prompt, the tag vocabulary (wardrobe folders), or tagging / item-matching logic | `npm run eval`, with accuracy before and after                             |
 
-- Every new function in `web/src/lib/` gets a unit test. Bug fixes include a test that fails before the fix.
+- Every new function in `web/src/lib/` gets a unit test. Bug fixes include a test that fails before the fix:
+  reproduce the bug first (run the test and see it fail for the bug's reason), then fix it.
+- A test of saved data reads it back through a separate path (a new database connection, a fresh read of the file),
+  never through the object that wrote it: the writer can see its own uncommitted work. This covers every save:
+  saving an outfit, importing new clothes, moving data, and any future save.
 - Do not delete or weaken existing tests to make them pass.
 - Report what you ran, what passed or failed, and where any evidence is.
 
@@ -108,7 +148,8 @@ Before calling a change done, run what applies (commands from `closet-agent/web/
 - Do not edit the hand-labeled data to improve scores. If the user decides a label was wrong, say so in the commit
   and report how the score moved because of it.
 - After moving photos between wardrobe folders, run `pipeline/sync_labels.py` (labels and eval cache follow the
-  photo) and update the item's paths in `closet.db` too, or the next import adds a duplicate.
+  photo) and update the item's path in Supabase (`items.image_path`) and its Storage key too, or the next import adds a
+  duplicate.
 
 ## Python (pipeline/)
 

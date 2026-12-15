@@ -1,0 +1,110 @@
+# Deploy Closet Agent: checks → build the image → push to GitHub Container Registry → point the Azure Container App
+# at it. Started by hand (Actions tab → Deploy → Run workflow). One-time setup: closet-agent/DEPLOY.md.
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+# One deploy at a time, in push order: the idle-time step writes the app's template (with its image) back, so two
+# overlapping runs could put the older image back. A newer push waits; it isn't cancelled.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write # push the image to ghcr.io
+  id-token: write # sign in to Azure with OIDC (no stored Azure password)
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/closet-agent
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: closet-agent/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: closet-agent/web/package-lock.json
+      - run: npm ci
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "1"
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Image name (lowercase, as the registry requires)
+        run: echo "IMAGE=${IMAGE,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Build, then test the exact image before anyone can use it: start it and check every route with native modules
+      # loads (a file missing from the image once broke every photo upload). Push only if that passes.
+      - uses: docker/build-push-action@v6
+        with:
+          context: closet-agent/web
+          load: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+      - name: Smoke-test the image (local mode, no Claude calls, no cloud)
+        run: |
+          docker run -d --name smoke -p 3000:3000 -e CLOSET_CLOUD= -e CLOSET_DATA_DIR=/tmp/smoke "$IMAGE:${{ github.sha }}"
+          closet-agent/web/scripts/smoke-image.sh http://127.0.0.1:3000 || { docker logs smoke; exit 1; }
+          docker rm -f smoke
+      - name: Push the image
+        run: |
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      # The size lives here, not only in the portal, so it can't drift: 0.5 Gi was too small for the cut-out model
+      # (the container was killed while making a collage). 0.5 CPU / 1 Gi stays inside the free monthly grant for
+      # about 100 running hours; min replicas 0 means it costs nothing while asleep.
+      - name: Point the Container App at the new image
+        run: |
+          az containerapp update \
+            --name "${{ vars.AZURE_CONTAINER_APP }}" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --image "$IMAGE:${{ github.sha }}" \
+            --cpu 0.5 --memory 1.0Gi \
+            --min-replicas 0 --max-replicas 1
+      # Stay awake 10 min after the last request (Azure's default is 5), so a short break doesn't mean another ~24 s
+      # cold start. Costs more awake time per visit (see the free grant above). `az containerapp update` has no flag
+      # for this, so the template is patched directly. Only the template is sent: a full read-then-write
+      # (`az resource update`) sends the secrets back without their values, which Azure rejects. Azure applies the
+      # patch in the background, so the step waits (up to 2 min) until it reads 600 back, and fails if it never does.
+      - name: Idle time before sleeping (10 min)
+        run: |
+          id=$(az containerapp show --name "${{ vars.AZURE_CONTAINER_APP }}" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --query id -o tsv)
+          url="https://management.azure.com${id}?api-version=2025-01-01"
+          az rest --method get --url "$url" --query properties.template \
+            | jq '.scale.cooldownPeriod = 600 | {properties: {template: .}}' > "$RUNNER_TEMP/patch.json"
+          az rest --method patch --url "$url" --body "@$RUNNER_TEMP/patch.json" -o none
+          for _ in $(seq 24); do
+            now=$(az rest --method get --url "$url" --query properties.template.scale.cooldownPeriod -o tsv)
+            [ "$now" = 600 ] && { echo "cooldownPeriod: 600"; exit 0; }
+            sleep 5
+          done
+          echo "cooldownPeriod is still $now after 2 min"; exit 1

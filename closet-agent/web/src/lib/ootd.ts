@@ -24,7 +24,7 @@ export type FinalizeResult = { isSaved: false; message: string } | { isSaved: tr
 
 /** Step 1: check the photo, list the worn items and suggest a wardrobe match for each. */
 export async function analyzeOotd(upload: Buffer): Promise<AnalyzeResult> {
-  deleteOldDrafts();
+  await deleteOldDrafts();
   // Normalise: upright JPEG, at most 1568 px (larger only costs tokens)
   const photo = await sharp(upload)
     .rotate()
@@ -32,10 +32,10 @@ export async function analyzeOotd(upload: Buffer): Promise<AnalyzeResult> {
     .jpeg({ quality: 88 })
     .toBuffer();
 
-  const analysis = await analyzeOutfit(photo, wardrobeTypes(taxonomy()));
+  const analysis = await analyzeOutfit(photo, wardrobeTypes(await taxonomy()));
   if (!analysis.is_outfit_photo) return { isOutfit: false, message: analysis.message_if_not || NOT_AN_OUTFIT_FALLBACK };
 
-  const wardrobe = listItems();
+  const wardrobe = await listItems();
   const candidates = analysis.items.map((worn) => candidatesFor(worn, wardrobe));
   const results = await Promise.all(analysis.items.map((worn, i) => matchItem(photo, worn, candidates[i])));
   const seen = new Set<number>();
@@ -49,7 +49,7 @@ export async function analyzeOotd(upload: Buffer): Promise<AnalyzeResult> {
       alternatives: candidates[i].map(itemSummary),
     };
   });
-  const draftId = saveDraft(photo, {
+  const draftId = await saveDraft(photo, {
     model: OOTD_MODEL,
     detected: analysis.items,
     suggestions: pieces.map((p) => p.suggestion?.id ?? null),
@@ -59,21 +59,21 @@ export async function analyzeOotd(upload: Buffer): Promise<AnalyzeResult> {
 
 /** Step 2: the user confirmed `itemIds`; make the collage and save the outfit. */
 export async function finalizeOotd(draftId: string, itemIds: number[], wornOn: string): Promise<FinalizeResult> {
-  const draft = loadDraft(draftId);
+  const draft = await loadDraft(draftId);
   if (!draft) return { isSaved: false, message: "This outfit photo has expired. Please send it again." };
-  const items = sortForCollage([...new Set(itemIds)].flatMap((id) => getItem(id) ?? []));
+  const items = sortForCollage((await Promise.all([...new Set(itemIds)].map(getItem))).flatMap((item) => item ?? []));
   if (items.length === 0) return { isSaved: false, message: "Pick at least one item for the collage." };
 
   // Photo cropped to the person for the collage; the saved outfit photo stays the original.
   const person = (await cropToPerson(draft.photo).catch((e) => (console.error("crop failed:", e), null))) ?? draft.photo;
   const collage = await makeCollage(person, items);
-  const files = writeOutfitFiles({ photo: draft.photo, collage, wornOn });
-  const outfitId = insertOutfit({
+  const files = await writeOutfitFiles({ photo: draft.photo, collage, wornOn });
+  const outfitId = await insertOutfit({
     ...files,
     wornOn,
     tags: { ...(draft.meta as object), confirmed: items.map((i) => i.id) }, // keeps Claude's suggestions vs. your final picks
     itemIds: items.map((i) => i.id),
   });
-  deleteDraft(draftId);
+  await deleteDraft(draftId);
   return { isSaved: true, outfitId, items };
 }

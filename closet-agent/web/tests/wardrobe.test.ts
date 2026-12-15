@@ -1,18 +1,33 @@
 import { describe, expect, it } from "vitest";
-import path from "node:path";
-import { groupItems, isFlatCategory, itemSummary, photoUrl, pickCovers, taxonomy, wardrobeTypes } from "@/lib/wardrobe";
-import { makeDataDir, makeItem } from "./helpers/tempData";
+import { groupItems, isFlatCategory, itemSummary, photoUrl, pickCovers, taxonomyFrom, wardrobeTypes } from "@/lib/wardrobe";
+import { makeItem } from "./helpers/tempData";
 
-describe("taxonomy", () => {
-  it("reads folders in CATEGORY_ORDER, unknown categories last, subfolders sorted", () => {
-    const dir = makeDataDir(["shoes", "zzz", "upper_body/coat", "upper_body/blazer", "lower_body/jeans", "accessories/bags"]);
-    expect(taxonomy(path.join(dir, "wardrobe"))).toEqual([
+describe("taxonomyFrom", () => {
+  // Rows as listFolders() returns them: one per (folder category, folder subcategory) with imported items.
+  const rows = [
+    { category: "zzz", subcategory: "zzz" },
+    { category: "accessories", subcategory: "bags" },
+    { category: "upper_body", subcategory: "coat" },
+    { category: "shoes", subcategory: "shoes" },
+    { category: "lower_body", subcategory: "jeans" },
+    { category: "upper_body", subcategory: "blazer" },
+  ];
+  it("lists categories in CATEGORY_ORDER, unknown categories last, subcategories sorted (same as the old folder scan)", () => {
+    expect(taxonomyFrom(rows)).toEqual([
       { category: "upper_body", subcategories: ["blazer", "coat"] },
       { category: "lower_body", subcategories: ["jeans"] },
       { category: "shoes", subcategories: ["shoes"] }, // no subfolders: itself
       { category: "accessories", subcategories: ["bags"] },
       { category: "zzz", subcategories: ["zzz"] },
     ]);
+  });
+  it("leaves out a folder with no imported items", () => {
+    expect(taxonomyFrom([{ category: "shoes", subcategory: "shoes" }])).toEqual([
+      { category: "shoes", subcategories: ["shoes"] },
+    ]);
+  });
+  it("is empty when nothing is imported", () => {
+    expect(taxonomyFrom([])).toEqual([]);
   });
 });
 

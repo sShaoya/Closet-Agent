@@ -17,7 +17,7 @@ export default async function OutfitCalendar({ searchParams }: { searchParams: P
   await connection(); // request-time: today's date and the current database
   const month = parseMonth(one(params.month));
   const { first, last } = monthRange(month);
-  const byDay = outfitsByDay(listOutfitsBetween(first, last));
+  const byDay = outfitsByDay(await listOutfitsBetween(first, last));
   const day = openDay(parseDay(one(params.day), month), byDay);
 
   return (

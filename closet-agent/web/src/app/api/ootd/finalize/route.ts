@@ -1,12 +1,13 @@
 // POST /api/ootd/finalize  { draftId, itemIds: number[], date: "YYYY-MM-DD" } -> FinalizeResponse
 //   { isSaved: true, text, outfitId, collageUrl }  collage of the confirmed items; outfit saved
 //   { isSaved: false, text }                       draft expired / nothing picked
+import { withAuth } from "@/lib/auth";
 import { localDate } from "@/lib/dates";
 import { collageUrl } from "@/lib/links";
 import { finalizeOotd } from "@/lib/ootd";
 import type { FinalizeResponse } from "@/lib/types";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const { draftId, itemIds, date } = (await request.json()) as { draftId?: string; itemIds?: unknown; date?: string };
   if (typeof draftId !== "string" || !Array.isArray(itemIds) || !itemIds.every((x) => Number.isInteger(x))) {
     return Response.json({ error: "draftId and itemIds required" }, { status: 400 });
@@ -26,3 +27,5 @@ export async function POST(request: Request) {
     collageUrl: collageUrl(r.outfitId),
   } satisfies FinalizeResponse);
 }
+
+export const POST = withAuth(handlePOST);

@@ -18,6 +18,8 @@ VERIFY_DIR="$ROOT/.verify"
 
 die() { echo "verify: $*" >&2; exit 1; }
 alive() { [ -n "${1:-}" ] && kill -0 "$1" 2>/dev/null; }
+# Items in a PGlite folder (reads a temporary copy, see web/scripts/db-query.mts).
+item_count() { (cd "$WEB" && PATH="$NODE_BIN:$PATH" node scripts/db-query.mts "$1" 'SELECT COUNT(*)::int AS n FROM items') | jq -r .n; }
 descendants() { local p; for p in $(pgrep -P "$1" 2>/dev/null); do echo "$p"; descendants "$p"; done; }
 load_run() {
   RUN="${RUN:-$VERIFY_DIR/latest}"
@@ -31,7 +33,7 @@ cmd_launch() {
   local app_port="${APP_PORT:-3123}" cdp_port="${CDP_PORT:-9333}"
   [ -x "$NODE_BIN/node" ] || die "local Node missing at $NODE_BIN"
   [ -x "$CHROME" ] || die "Google Chrome not found at $CHROME"
-  [ -f "$ROOT/database/closet.db" ] || die "database/closet.db missing: import the wardrobe first (pipeline/import_wardrobe.py)"
+  [ -d "$ROOT/database/pglite" ] || die "database/pglite missing: run 'node scripts/sqlite-to-pglite.mts' in web/ once (it copies database/closet.db)"
   for env in "$VERIFY_DIR"/*/run.env; do # one run at a time: `next build` writes the shared web/.next
     [ -f "$env" ] || continue
     if (. "$env"; alive "$APP_PID" || alive "$CHROME_PID"); then die "another run is still up: $(dirname "$env") (verify.sh cleanup)"; fi
@@ -45,9 +47,10 @@ cmd_launch() {
   local data="$RUN/data"
   mkdir -p "$data" "$RUN/evidence" "$RUN/logs"
   # Seed = a copy of your real data. Photos are linked read-only (the app never writes to wardrobe/).
-  cp "$ROOT/database/closet.db" "$data/closet.db"
+  cp -R "$ROOT/database/pglite" "$data/pglite"
   cp -R "$ROOT/database/outfits" "$data/outfits" 2>/dev/null || mkdir -p "$data/outfits"
   rm -rf "$data/outfits/drafts"
+  local want; want="$(item_count "$data/pglite")" # before the server opens it (PGlite: one process per folder)
   ln -s "$ROOT/database/wardrobe" "$data/wardrobe"
 
   echo "verify: building web/ ($RUN/logs/build.log)"
@@ -76,11 +79,11 @@ CHROME_PID='$(cat "$RUN/chrome.pid")'
 DATA_DIR='$data'
 EVIDENCE='$RUN/evidence'
 BUILD_ID='$(cat "$WEB/.next/BUILD_ID")'
+ITEM_COUNT='$want'
 ENV
   ln -sfn "$RUN" "$VERIFY_DIR/latest"
 
   # Ready = the app answers with the copied wardrobe (not just "a port is open") and Chrome has a page.
-  local want; want="$(sqlite3 -readonly "$data/closet.db" 'SELECT COUNT(*) FROM items')"
   for _ in $(seq 1 120); do
     local got; got="$(curl -s "http://127.0.0.1:$app_port/api/items" 2>/dev/null | jq '.items | length' 2>/dev/null || true)"
     if [ "$got" = "$want" ] && curl -s "http://127.0.0.1:$cdp_port/json/list" 2>/dev/null | jq -e 'map(select(.type=="page")) | length > 0' >/dev/null; then
@@ -110,7 +113,7 @@ cmd_doctor() {
   [ "$(cat "$WEB/.next/BUILD_ID" 2>/dev/null)" = "$BUILD_ID" ] && ok "build $BUILD_ID is current" ||
     fail "web/.next was rebuilt since launch: relaunch so the server matches the code"
   local want got
-  want="$(sqlite3 -readonly "$DATA_DIR/closet.db" 'SELECT COUNT(*) FROM items' 2>/dev/null || echo '?')"
+  want="${ITEM_COUNT:-?}"
   got="$(curl -s --max-time 10 "$APP_URL/api/items" | jq '.items | length' 2>/dev/null || echo 'no answer')"
   [ "$want" = "$got" ] && ok "GET /api/items: $got items (= the copy)" || fail "GET /api/items: $got items, copy has $want"
   curl -s --max-time 5 "http://127.0.0.1:$CDP_PORT/json/version" | jq -e .Browser >/dev/null 2>&1 &&
@@ -130,7 +133,7 @@ cmd_browser() {
 cmd_db() {
   load_run
   [ $# -eq 1 ] || die 'usage: verify.sh db "<sql>"'
-  sqlite3 -readonly -header -column "$DATA_DIR/closet.db" "$1"
+  (cd "$WEB" && PATH="$NODE_BIN:$PATH" node scripts/db-query.mts "$DATA_DIR/pglite" "$1")
 }
 
 cmd_cleanup() {
