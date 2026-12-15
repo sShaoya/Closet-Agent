@@ -87,3 +87,13 @@ jobs:
             --image "$IMAGE:${{ github.sha }}" \
             --cpu 0.5 --memory 1.0Gi \
             --min-replicas 0 --max-replicas 1
+      # Stay awake 10 min after the last request (Azure's default is 5), so a short break doesn't mean another ~24 s
+      # cold start. Costs more awake time per visit (see the free grant above). `az containerapp update` has no flag
+      # for this, so it's set on the resource directly; the last line prints it so the run log shows it took effect.
+      - name: Idle time before sleeping (10 min)
+        run: |
+          id=$(az containerapp show --name "${{ vars.AZURE_CONTAINER_APP }}" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --query id -o tsv)
+          az resource update --ids "$id" --api-version 2025-01-01 \
+            --set properties.template.scale.cooldownPeriod=600 -o none
+          az resource show --ids "$id" --api-version 2025-01-01 --query properties.template.scale
