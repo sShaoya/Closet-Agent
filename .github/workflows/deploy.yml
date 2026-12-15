@@ -4,10 +4,6 @@ name: Deploy
 
 on:
   workflow_dispatch:
-  # TEMPORARY (stage-3 only): deploy on every push to stage-3, because "Run workflow" only works once this file is on
-  # main. Remove these three lines before merging stage-3 into main (tracked in openspec/changes/deploy-to-cloud/tasks.md).
-  push:
-    branches: [stage-3]
 
 # One deploy at a time, in push order: the idle-time step writes the app's template (with its image) back, so two
 # overlapping runs could put the older image back. A newer push waits; it isn't cancelled.

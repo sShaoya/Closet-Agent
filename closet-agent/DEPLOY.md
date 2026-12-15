@@ -103,8 +103,8 @@ All in the Azure portal, <https://portal.azure.com>. First create a free account
    deploying Azure resources** → Organization `sShaoya` (ID `97773301`), Repository `Closet-Agent` (ID `1464949770`),
    Entity **Branch**, Branch `main` → Add. The IDs are asked because GitHub sends ID-based subjects; the Subject
    identifier must read `repo:sShaoya@97773301/Closet-Agent@1464949770:ref:refs/heads/main`. (Find the IDs with
-   `gh api users/sShaoya -q .id` and `gh api repos/sShaoya/Closet-Agent -q .id`.) **While stage-3 isn't merged yet**,
-   add a second one the same way for Branch `stage-3` (delete it after the merge).
+   `gh api users/sShaoya -q .id` and `gh api repos/sShaoya/Closet-Agent -q .id`.) To deploy from another branch
+   before it's merged, add a second credential for that branch (and a temporary `push` trigger), and delete both after.
 3. Resource group `closet-agent` → Access control (IAM) → Add role assignment → role **Container Apps Contributor**
    (Job function roles tab) → members: `closet-agent-deploy` → Review + assign. It can manage only the Container Apps
    in this resource group. (If that role is missing: Privileged administrator roles tab → Contributor.)
@@ -117,8 +117,7 @@ All in the Azure portal, <https://portal.azure.com>. First create a free account
 
 1. GitHub → Actions → **Deploy** → Run workflow (branch `main`). It runs the checks, builds the image, pushes it to
    `ghcr.io/sshaoya/closet-agent`, and points the app at it. (GitHub only offers "Run workflow" for workflows on
-   `main`.) **Before stage-3 is merged:** the workflow runs by itself on every push to `stage-3` instead (a temporary
-   trigger in `deploy.yml`).
+   `main`.) Later deploys work the same way: it never runs by itself.
 2. The first time only: the image starts **private**, so Azure can't pull it and the last step fails. Make it public:
    GitHub → your profile → Packages → `closet-agent` → Package settings → Change visibility → **Public**. Then run the
    workflow again. (The image holds code only: no data, no keys.)
