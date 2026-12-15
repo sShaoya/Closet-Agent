@@ -54,6 +54,12 @@ override Superpowers' defaults: never write to `docs/superpowers/`, and no separ
    (e.g. "Why 3 Claude calls, not 2?"); the user edits them. They go in `proposal.md`.
 2. High-level design: `superpowers:brainstorming`, as a conversation in which the user forms the design, not a
    finished design handed over for review:
+   - Grill me (requirements): before the decision list, interview the user about what they want, one question at a
+     time, until you both understand it the same way: who uses it and when, the main scenarios step by step, unusual
+     cases (nothing matches, a bad photo, no connection), what is out of scope, and how they will know it works. Ask
+     open questions and let the user answer in their own words first; then give your recommended answer and why. No
+     yes/no menus of features. End with the agreed requirements as a short list for the user to confirm; they feed
+     `proposal.md` and the specs. The user can say "grill me" at any time to start this.
    - Start with a decision list: every decision this change needs, each marked core / good to know / builder's
      call, with one line on why it matters. The user picks the order. Builder's-call items are only listed.
    - For a decision inside the learning focus, ask for the user's own idea first, then compare it with the options.
@@ -64,12 +70,6 @@ override Superpowers' defaults: never write to `docs/superpowers/`, and no separ
    - Explain each unfamiliar technology inside the problem it solves, before asking the user to choose, and name the
      transferable principle behind the choice.
    - Decide routine and minor details yourself, and list them for the user instead of asking about each one.
-   - Grill me: once the core decisions are made, and before saving `design.md`, question the user one question at
-     a time until they can defend every core decision. Ask, don't suggest: why this and not the other option, what
-     breaks it (edge cases, failures, cost, scale), what happens when a part goes wrong, how they would explain it in
-     an interview. Only after they answer, give your own answer and compare. Push on vague answers; move on once an
-     answer is solid. A gap found becomes an open decision for the user, never a silent fix. The user can also say
-     "grill me" at any point in the design to start this.
    - `design.md` records only decisions already discussed. Anything new, including what the builder check raises,
      goes to the user first; a decision the user hasn't made is marked as proposed, needing approval.
 
