@@ -120,6 +120,24 @@ test("Change a suggestion: closest matches first, and the pick replaces it", asy
   await expect(row(page, "I saw: blue jeans")).not.toContainText("straight-leg jeans");
 });
 
+test("Picker on a short screen: tabs and pills keep their full height (bug: they were squished)", async ({ page }) => {
+  await fakeAnalysis(page, OUTFIT);
+  await page.goto("/");
+  await sendPhoto(page);
+  await row(page, "I saw: blue jeans").getByRole("button", { name: "Change" }).click();
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(page.getByText("Everything else")).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 300 }); // now the photo grid is taller than the sheet
+  for (const name of ["Upper body", "All"]) {
+    const strip = page.getByRole("button", { name, exact: true }).locator("..");
+    const { clientHeight, scrollHeight } = await strip.evaluate((el) => ({
+      clientHeight: el.clientHeight,
+      scrollHeight: el.scrollHeight,
+    }));
+    expect(clientHeight, `${name} row is cut off`).toBeGreaterThanOrEqual(scrollHeight);
+  }
+});
+
 test("Add a missing item: a new row, already confirmed", async ({ page }) => {
   await fakeAnalysis(page, OUTFIT);
   await page.goto("/");

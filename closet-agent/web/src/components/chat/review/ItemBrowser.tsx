@@ -37,7 +37,7 @@ export default function ItemBrowser({
 
   return (
     <>
-      <div className="flex overflow-x-auto border-b border-neutral-200">
+      <div className="flex shrink-0 overflow-x-auto border-b border-neutral-200">
         {catalog.categories.map((c) => (
           <button
             key={c.category}
@@ -51,7 +51,7 @@ export default function ItemBrowser({
         ))}
       </div>
       {hasSubs && (
-        <div className="flex gap-2 overflow-x-auto px-3 py-2">
+        <div className="flex shrink-0 gap-2 overflow-x-auto px-3 py-2">
           {[null, ...category.subcategories].map((s) => (
             <button
               key={s ?? "all"}
