@@ -64,6 +64,12 @@ override Superpowers' defaults: never write to `docs/superpowers/`, and no separ
    - Explain each unfamiliar technology inside the problem it solves, before asking the user to choose, and name the
      transferable principle behind the choice.
    - Decide routine and minor details yourself, and list them for the user instead of asking about each one.
+   - Grill me: once the core decisions are made, and before saving `design.md`, question the user one question at
+     a time until they can defend every core decision. Ask, don't suggest: why this and not the other option, what
+     breaks it (edge cases, failures, cost, scale), what happens when a part goes wrong, how they would explain it in
+     an interview. Only after they answer, give your own answer and compare. Push on vague answers; move on once an
+     answer is solid. A gap found becomes an open decision for the user, never a silent fix. The user can also say
+     "grill me" at any point in the design to start this.
    - `design.md` records only decisions already discussed. Anything new, including what the builder check raises,
      goes to the user first; a decision the user hasn't made is marked as proposed, needing approval.
 
