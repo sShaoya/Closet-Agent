@@ -70,6 +70,25 @@ async function sendPhoto(page: Page) {
 const row = (page: Page, text: string) => page.locator("div.rounded-xl.border").filter({ hasText: text });
 const collageButton = (page: Page) => page.getByRole("button", { name: /^Make collage/ });
 
+// The file input allows several photos so the iPhone picker stays on the album, where a tap can be undone (#8).
+// The chat still attaches one photo, the first one picked, and says so when more were picked.
+const ONLY_FIRST = "Only the first photo is used. Send one outfit at a time.";
+
+test("Picking two photos attaches only the first, with a note", async ({ page }) => {
+  await page.goto("/");
+  const second = { ...(await photoFile()), name: "second.jpg" };
+  await page.locator('input[type="file"]').setInputFiles([await photoFile(), second]);
+  await expect(page.getByRole("img", { name: "Attached outfit photo" })).toHaveCount(1);
+  await expect(page.getByText(ONLY_FIRST)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send" })).toBeEnabled();
+});
+
+test("Picking one photo shows no 'only the first' note", async ({ page }) => {
+  await page.goto("/");
+  await attachPhoto(page);
+  await expect(page.getByText(ONLY_FIRST)).toHaveCount(0);
+});
+
 test("Attach and remove: preview with a remove button, nothing sent", async ({ page }) => {
   const calls = await fakeAnalysis(page, OUTFIT);
   await page.goto("/");

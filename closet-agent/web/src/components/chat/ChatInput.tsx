@@ -8,7 +8,8 @@ import AttachedPhoto from "@/components/chat/AttachedPhoto";
 import { shrinkPhoto } from "@/lib/shrinkPhoto";
 
 // previewUrl: a small data URL (nothing to free later); null if the browser can't read the image (Send then reports it).
-type Attached = { file: File; previewUrl: string | null };
+// hasMorePicked: more than one photo was picked; only the first is attached.
+type Attached = { file: File; previewUrl: string | null; hasMorePicked: boolean };
 
 export default function ChatInput({
   isBusy,
@@ -40,10 +41,11 @@ export default function ChatInput({
 
   async function handlePhotoPicked(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    const hasMorePicked = (e.target.files?.length ?? 0) > 1;
     e.target.value = ""; // allow picking the same file again
     if (!file) return;
     const previewUrl = await shrinkPhoto(file, 240, 0.7).catch(() => null);
-    setPhoto({ file, previewUrl }); // attach only; Send sends it
+    setPhoto({ file, previewUrl, hasMorePicked }); // attach only; Send sends it
   }
 
   const handleAttachClick = () => fileRef.current?.click();
@@ -53,7 +55,7 @@ export default function ChatInput({
 
   return (
     <div className="sticky bottom-0 border-t border-neutral-200 bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-      {photo && <AttachedPhoto previewUrl={photo.previewUrl} onRemove={handleRemovePhoto} />}
+      {photo && <AttachedPhoto previewUrl={photo.previewUrl} hasMorePicked={photo.hasMorePicked} onRemove={handleRemovePhoto} />}
 
       <form onSubmit={handleSubmit} className="flex items-center gap-2">
         {hasMessages && (
@@ -67,7 +69,9 @@ export default function ChatInput({
             <RotateCcw size={20} />
           </button>
         )}
-        <input ref={fileRef} type="file" accept="image/*" hidden onChange={handlePhotoPicked} />
+        {/* `multiple` keeps the iPhone picker on the album, where a tapped photo can be unselected; single-photo mode
+            takes the first tap as final (#8). handlePhotoPicked uses only the first photo. */}
+        <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={handlePhotoPicked} />
         <button
           type="button"
           onClick={handleAttachClick}
