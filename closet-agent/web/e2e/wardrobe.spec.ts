@@ -83,3 +83,23 @@ test("Direct link: /wardrobe?category=lower_body&subcategory=jeans shows the jea
   await expect(card(page, "straight-leg jeans")).toBeVisible();
   await expect(tab(page, "Lower body")).toHaveClass(HIGHLIGHT);
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("Tabs: the gap between each tab's text is the same (#6)", async ({ page }) => {
+    await page.goto("/wardrobe");
+    await expect(tab(page, "Upper body")).toBeVisible(); // the tabs are hidden while the page is still loading
+    // Measure the text itself (not the tab box): a Range around the label gives its on-screen extent.
+    const gaps = await tabs(page).evaluateAll((links) => {
+      const text = links.map((a) => {
+        const range = document.createRange();
+        range.selectNodeContents(a);
+        return range.getBoundingClientRect();
+      });
+      return text.slice(1).map((r, i) => r.left - text[i].right);
+    });
+    const spread = Math.max(...gaps) - Math.min(...gaps);
+    expect(spread, `gaps between tab labels: ${gaps.map((g) => g.toFixed(1)).join(", ")}`).toBeLessThanOrEqual(1);
+  });
+});
