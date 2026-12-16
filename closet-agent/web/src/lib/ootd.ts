@@ -15,6 +15,7 @@ import { OOTD_MODEL } from "@/lib/llm/client";
 import { analyzeOutfit, matchItem } from "@/lib/llm/outfit";
 import { NOT_AN_OUTFIT_FALLBACK } from "@/lib/llm/prompts/outfit";
 import { candidatesFor } from "@/lib/matching";
+import { OUTFIT_PHOTO_MAX_PX } from "@/lib/shrinkPhoto";
 import { deleteDraft, deleteOldDrafts, loadDraft, saveDraft, writeOutfitFiles } from "@/lib/storage";
 import type { Item, SuggestedPiece } from "@/lib/types";
 import { itemSummary, taxonomy, wardrobeTypes } from "@/lib/wardrobe";
@@ -22,15 +23,22 @@ import { itemSummary, taxonomy, wardrobeTypes } from "@/lib/wardrobe";
 export type AnalyzeResult = { isOutfit: false; message: string } | { isOutfit: true; draftId: string; pieces: SuggestedPiece[] };
 export type FinalizeResult = { isSaved: false; message: string } | { isSaved: true; outfitId: number; items: Item[] };
 
+/** The photo as an upright JPEG of at most OUTFIT_PHOTO_MAX_PX (larger only costs tokens). The app's own upload
+ * already is one (lib/shrinkPhoto.ts): keep it as it is, since each JPEG save loses detail (#9). */
+async function normalisePhoto(upload: Buffer): Promise<Buffer> {
+  const { format, width = Infinity, height = Infinity, orientation = 1 } = await sharp(upload).metadata();
+  if (format === "jpeg" && orientation === 1 && Math.max(width, height) <= OUTFIT_PHOTO_MAX_PX) return upload;
+  return sharp(upload)
+    .rotate()
+    .resize({ width: OUTFIT_PHOTO_MAX_PX, height: OUTFIT_PHOTO_MAX_PX, fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 88 })
+    .toBuffer();
+}
+
 /** Step 1: check the photo, list the worn items and suggest a wardrobe match for each. */
 export async function analyzeOotd(upload: Buffer): Promise<AnalyzeResult> {
   await deleteOldDrafts();
-  // Normalise: upright JPEG, at most 1568 px (larger only costs tokens)
-  const photo = await sharp(upload)
-    .rotate()
-    .resize({ width: 1568, height: 1568, fit: "inside", withoutEnlargement: true })
-    .jpeg({ quality: 88 })
-    .toBuffer();
+  const photo = await normalisePhoto(upload);
 
   const analysis = await analyzeOutfit(photo, wardrobeTypes(await taxonomy()));
   if (!analysis.is_outfit_photo) return { isOutfit: false, message: analysis.message_if_not || NOT_AN_OUTFIT_FALLBACK };

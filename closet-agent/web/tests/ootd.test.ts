@@ -17,7 +17,7 @@ const { cropToPerson } = await import("@/lib/cutout");
 const { analyzeOotd, finalizeOotd } = await import("@/lib/ootd");
 const { POST: finalizeRoute } = await import("@/app/api/ootd/finalize/route");
 const { getItem } = await import("@/lib/db/items");
-const { saveDraft } = await import("@/lib/storage");
+const { loadDraft, saveDraft } = await import("@/lib/storage");
 const { localDate } = await import("@/lib/dates");
 
 const ask = vi.mocked(askJson);
@@ -87,6 +87,31 @@ describe("analyzeOotd", () => {
     ask.mockRejectedValue(new Error("Claude down"));
     await expect(analyzeOotd(photo)).rejects.toThrow("Claude down");
     expect(drafts().some((f) => f.startsWith(old))).toBe(false);
+  });
+
+  // The phone already sends an upright JPEG of at most 1568 px (lib/shrinkPhoto.ts): saving it again would only lose
+  // detail (#9). The saved draft is read back from its file.
+  it("keeps an upload that is already an upright JPEG of at most 1568 px byte for byte (no second save)", async () => {
+    fakeClaude({ is_outfit_photo: true, message_if_not: "", items: [worn("shoes")] });
+    const noise = Buffer.alloc(1176 * 1568 * 3).map(() => Math.floor(Math.random() * 256)); // detail a re-save would change
+    const upload = await sharp(noise, { raw: { width: 1176, height: 1568, channels: 3 } })
+      .jpeg({ quality: 88 })
+      .toBuffer();
+    const r = await analyzeOotd(upload);
+    if (!r.isOutfit) throw new Error("expected an outfit");
+    expect((await loadDraft(r.draftId))!.photo.equals(upload)).toBe(true);
+  });
+
+  it("shrinks a bigger upload to 1568 px and turns a sideways one upright", async () => {
+    fakeClaude({ is_outfit_photo: true, message_if_not: "", items: [worn("shoes")] });
+    const sideways = await sharp({ create: { width: 2000, height: 1500, channels: 3, background: "#8899aa" } })
+      .withMetadata({ orientation: 6 }) // "turn 90° when showing": upright it is 1500 x 2000
+      .jpeg()
+      .toBuffer();
+    const r = await analyzeOotd(sideways);
+    if (!r.isOutfit) throw new Error("expected an outfit");
+    const saved = await sharp((await loadDraft(r.draftId))!.photo).metadata();
+    expect([saved.width, saved.height, saved.orientation ?? 1]).toEqual([1176, 1568, 1]);
   });
 
   it("gives each piece its suggestion, or none when Claude finds no match", async () => {
