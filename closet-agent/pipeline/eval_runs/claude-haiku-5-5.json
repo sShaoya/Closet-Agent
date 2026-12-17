@@ -605,73 +605,6 @@
     "warmth": 2,
     "description": "A-line black-and-white gingham mini skirt with a fitted waistband, front box pleats with pleat-fold pockets at the hips, and a short hem above the knee."
   },
-  "wardrobe/shoes/184929A4-DEE4-5C62-9B2A-AAE8E3F977C6.png": {
-    "category": "shoes",
-    "subcategory": "shoes",
-    "item_type": "low-top canvas sneakers",
-    "colors": [
-      "blue",
-      "white"
-    ],
-    "pattern": "solid",
-    "warmth": 2,
-    "description": "Blue canvas Converse Chuck Taylor-style low-top sneakers with a white rubber toe cap and midsole, black piping along the sole edge, white laces, and a star logo on the inner label."
-  },
-  "wardrobe/shoes/24EA85CA-1877-55E8-9410-FA6368C03861.png": {
-    "category": "shoes",
-    "subcategory": "shoes",
-    "item_type": "chelsea boots",
-    "colors": [
-      "black"
-    ],
-    "pattern": "solid",
-    "warmth": 4,
-    "description": "Glossy black leather pull-on Chelsea boots with elastic gussets on the sides, pull tabs at the back and heel labelled \"Tasmania Australia\", and a rounded toe with a thick black rubber sole."
-  },
-  "wardrobe/shoes/2F733C0B-9760-55B7-93F0-04DB6C93B952.png": {
-    "category": "shoes",
-    "subcategory": "shoes",
-    "item_type": "leather derby lace-up shoes",
-    "colors": [
-      "white"
-    ],
-    "pattern": "solid",
-    "warmth": 2,
-    "description": "Off-white smooth leather 3-eye lace-up shoes with a chunky black sole and yellow contrast stitching around the edge, resembling Dr. Martens 1461-style derbies, with white round laces."
-  },
-  "wardrobe/shoes/3AAD4118-7854-5DDE-9811-30DBFBB691F7.png": {
-    "category": "shoes",
-    "subcategory": "shoes",
-    "item_type": "running shoes",
-    "colors": [
-      "black"
-    ],
-    "pattern": "solid",
-    "warmth": 2,
-    "description": "All-black ASICS low-top running sneakers with a knit mesh upper, thick cushioned sole, and a blue-tinted ASICS logo and heel tab on the side."
-  },
-  "wardrobe/shoes/81050774-FBC4-5CFB-B2EE-B0B95F360691.png": {
-    "category": "shoes",
-    "subcategory": "shoes",
-    "item_type": "suede slip-on clogs",
-    "colors": [
-      "brown"
-    ],
-    "pattern": "solid",
-    "warmth": 2,
-    "description": "Camper backless mule-style clogs in sand-colored suede with a closed rounded toe, a tan cork-look insole branded \"CAMPER\" in the footbed, and a thick chunky light-colored rubber sole."
-  },
-  "wardrobe/shoes/B381762C-EA77-5434-B063-A8120862DA9A.png": {
-    "category": "shoes",
-    "subcategory": "shoes",
-    "item_type": "low-top suede sneakers",
-    "colors": [
-      "yellow"
-    ],
-    "pattern": "solid",
-    "warmth": 2,
-    "description": "Bright yellow suede low-top sneakers with yellow flat laces, yellow nylon side panels, a white heel tab and \"ALL STAR\" lettering on the tongue, with a light gum rubber sole."
-  },
   "wardrobe/upper_body/blazer/22150648-D7E6-5DE7-8B16-65B7A031DD50.png": {
     "category": "upper_body",
     "subcategory": "blazer",
@@ -717,17 +650,6 @@
     "warmth": 3,
     "description": "Relaxed-fit double-breasted blazer in a brown and grey houndstooth wool-look fabric, with notched lapels, four dark buttons in two columns, and flap pockets at the hips."
   },
-  "wardrobe/upper_body/coat/1CC79804-B9FC-5530-AF20-6EC8BC1AF3DE.png": {
-    "category": "upper_body",
-    "subcategory": "coat",
-    "item_type": "single-breasted wool-blend topcoat",
-    "colors": [
-      "blue"
-    ],
-    "pattern": "solid",
-    "warmth": 4,
-    "description": "Knee-length navy single-breasted coat with three dark buttons on the front, notched lapels, two flap pockets at the hips, and a three-button cuff detail on the sleeves."
-  },
   "wardrobe/upper_body/coat/26886316-449A-5D83-81DC-0BCDD322B859.png": {
     "category": "upper_body",
     "subcategory": "coat",
@@ -761,17 +683,6 @@
     "warmth": 4,
     "description": "Long, double-breasted black leather trench coat with a wide turned-down collar, a storm flap over the chest, shoulder epaulettes, raglan-style sleeves with buckled cuff straps, and a relaxed, full-length silhouette."
   },
-  "wardrobe/upper_body/coat/7814F2ED-FA33-5880-9DF7-3D706A45B77D.png": {
-    "category": "upper_body",
-    "subcategory": "coat",
-    "item_type": "long sherpa fleece coat",
-    "colors": [
-      "brown"
-    ],
-    "pattern": "solid",
-    "warmth": 4,
-    "description": "Knee-length camel teddy-fleece coat with a high stand-up collar, a concealed-look front of five snap or button closures, two hip patch pockets, and contrasting tan piping along the front edge, hem and cuffs."
-  },
   "wardrobe/upper_body/coat/7B1B609A-850A-548E-BF5F-60B736923776.png": {
     "category": "upper_body",
     "subcategory": "coat",
@@ -794,17 +705,6 @@
     "pattern": "solid",
     "warmth": 4,
     "description": "Full-length brown wool-blend coat with wide notched lapels, a deep V-neck opening, long sleeves, and a matching self-tie belt at the waist."
-  },
-  "wardrobe/upper_body/coat/D9F33786-4B00-53A0-B211-3D013ADD1344.png": {
-    "category": "upper_body",
-    "subcategory": "coat",
-    "item_type": "long balmacaan-style single-breasted coat",
-    "colors": [
-      "brown"
-    ],
-    "pattern": "solid",
-    "warmth": 3,
-    "description": "Knee-length camel-tan coat with a flat collar, a concealed-looking front placket with four visible tonal buttons, long sleeves with plain cuffs, and slanted side pockets."
   },
   "wardrobe/upper_body/coat/EA9E455C-1F8E-58B8-A000-B09A47DA287C.png": {
     "category": "upper_body",
@@ -883,18 +783,6 @@
     "warmth": 4,
     "description": "Burgundy full-zip stand-collar fleece jacket with raglan sleeves, a central front zipper, and two hand-warmer pockets at the lower front."
   },
-  "wardrobe/upper_body/fleece/86D63F15-0A95-5C84-8744-4DAD93A94D7F.png": {
-    "category": "upper_body",
-    "subcategory": "fleece",
-    "item_type": "v-neck fleece cardigan",
-    "colors": [
-      "black",
-      "blue"
-    ],
-    "pattern": "patterned",
-    "warmth": 4,
-    "description": "Black fleece-textured V-neck cardigan with thin purple vertical pinstripes, a five-button front placket, raglan long sleeves, and a small embroidered butterfly-leaf logo on the left chest."
-  },
   "wardrobe/upper_body/fleece/DCD3EBCE-226A-59AF-94BF-D41638BFBE38.png": {
     "category": "upper_body",
     "subcategory": "fleece",
@@ -916,17 +804,6 @@
     "pattern": "solid",
     "warmth": 2,
     "description": "Pale periwinkle/light blue full-zip hooded jacket with a fitted stretchy body, a high funnel-style hood, long sleeves with thumbholes at the cuffs, and two side zip-free pockets at the hips."
-  },
-  "wardrobe/upper_body/hoodie/81FA517D-FD55-54BD-8836-3B7F9E79B75D.png": {
-    "category": "upper_body",
-    "subcategory": "hoodie",
-    "item_type": "zip-up hooded sweatshirt",
-    "colors": [
-      "white"
-    ],
-    "pattern": "solid",
-    "warmth": 3,
-    "description": "Cropped off-white zip-up hoodie with a drawstring hood, long fitted sleeves, and front zip with two lower pockets, in a soft textured knit fabric."
   },
   "wardrobe/upper_body/jacket/0413ABEA-1D87-5E6D-B276-A24EEB0585FA.png": {
     "category": "upper_body",
@@ -1298,17 +1175,6 @@
     "warmth": 2,
     "description": "Red short-sleeved crew-neck football training top with Nike Dri-FIT tag at the inner neck, white Nike swoosh on the left chest, and white-and-red Canada Soccer crest with a maple leaf on the right chest."
   },
-  "wardrobe/upper_body/tops/10B8F9D7-6936-564C-A475-354629AF849E.png": {
-    "category": "upper_body",
-    "subcategory": "tops",
-    "item_type": "cropped tailored vest top",
-    "colors": [
-      "white"
-    ],
-    "pattern": "solid",
-    "warmth": 2,
-    "description": "Sleeveless white cropped vest with a deep V-neckline, a single hidden front closure, princess seam lines at the sides, and a flared peplum-style hem with an asymmetric drop at the front, with an Aritzia Crevette label at the neck."
-  },
   "wardrobe/upper_body/tops/3669E367-4E64-5335-B765-5585582AC41F.png": {
     "category": "upper_body",
     "subcategory": "tops",
@@ -1375,5 +1241,241 @@
     "pattern": "solid",
     "warmth": 2,
     "description": "Light grey melange sleeveless waistcoat with a deep V-neck, four brown buttons down the front, a pointed hem, and a pale blue-grey lining, with a Babaton logo label at the inside neckline."
+  },
+  "wardrobe/accessories/hats/12A37D13-AED4-5C0F-AA8A-F156C7677C90.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "knit cuffed beanie",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid",
+    "warmth": 4,
+    "description": "Olive green ribbed-knit beanie with a deep folded cuff and a small navy woven Vans logo label sewn on the front of the cuff."
+  },
+  "wardrobe/accessories/hats/131EB83E-3773-526C-AB25-410AA900A963.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "ribbed knit beanie with cuffed brim",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid",
+    "warmth": 4,
+    "description": "Dark green fisherman-style ribbed knit beanie with a deep folded cuff and small tonal embroidered \"XX\" lettering on the lower right of the cuff."
+  },
+  "wardrobe/accessories/hats/4FB56EB2-B109-54F2-AF76-F4D36614A89B.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "ribbed knit cuffed beanie",
+    "colors": [
+      "brown",
+      "white"
+    ],
+    "pattern": "solid",
+    "warmth": 4,
+    "description": "Beige ribbed knit beanie with a deep folded cuff and a lighter cream horizontal band across the body, with a slouchy rounded crown."
+  },
+  "wardrobe/accessories/hats/6F890731-8E31-52D0-BDA8-21DE0E137084.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "ribbed knit beanie with fold-up cuff",
+    "colors": [
+      "red",
+      "green"
+    ],
+    "pattern": "patterned",
+    "warmth": 4,
+    "description": "Burgundy rust-brown ribbed knit beanie with a folded cuff featuring a cream, olive green and dark green zigzag stripe pattern and a small cream embroidered \"JWA\" logo on the front of the cuff."
+  },
+  "wardrobe/accessories/hats/8105AE14-A273-5F06-9B06-F1EE229A2A46.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "ribbed knit beanie with cuff",
+    "colors": [
+      "grey"
+    ],
+    "pattern": "solid",
+    "warmth": 4,
+    "description": "Heather grey ribbed knit beanie with a deep folded cuff and a small white woven patch on the front cuff featuring red stars, a red script \"Nice\" logo, and red text beneath."
+  },
+  "wardrobe/accessories/hats/EDBA0B90-3FFA-507A-82A7-44E942778327.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "ribbed knit beanie",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid",
+    "warmth": 4,
+    "description": "Dark charcoal-black ribbed knit beanie with a deep folded cuff at the bottom and a fitted, tapered crown, appearing to be a wool or wool-blend fabric with a slightly fuzzy texture."
+  },
+  "wardrobe/accessories/hats/EE304AD0-2DBD-546D-9799-6BA8E1FA84F6.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "knit beanie",
+    "colors": [
+      "black",
+      "brown"
+    ],
+    "pattern": "patterned",
+    "warmth": 4,
+    "description": "Black knit beanie with a tan/beige grid check pattern and a small embroidered \"Auclair\" logo with a crescent moon mark near the lower right edge."
+  },
+  "wardrobe/dress/CE98F1EA-71EA-5D84-8743-9AA493C2DAD2.png": {
+    "category": "dress",
+    "subcategory": "dress",
+    "item_type": "sleeveless mini shift dress",
+    "colors": [
+      "orange"
+    ],
+    "pattern": "solid",
+    "warmth": 1,
+    "description": "Sleeveless mini shift dress in a textured bouclé-like mustard-orange fabric, with a high rounded boat neckline, a back zip closure, and a fitted waist seam that flares slightly to an A-line hem."
+  },
+  "wardrobe/dress/D54A4D89-23CD-503E-99A8-0BBBCF1E1579.png": {
+    "category": "dress",
+    "subcategory": "dress",
+    "item_type": "midi slip dress with tiered hem",
+    "colors": [
+      "white",
+      "black"
+    ],
+    "pattern": "patterned",
+    "warmth": 1,
+    "description": "Thin-strap sleeveless midi dress in white with black blurred floral or spot print, featuring a V-neckline, a front button placket running down the bodice, and a ruffled tiered flared hem."
+  },
+  "wardrobe/dress/DA981A5C-C565-5BA9-BDE9-F17C119C95CC.png": {
+    "category": "dress",
+    "subcategory": "dress",
+    "item_type": "sleeveless midi A-line dress",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid",
+    "warmth": 1,
+    "description": "Sleeveless off-white dress with a round crew neckline, a small keyhole-style zip or button detail at the back neck, fitted bodice with princess seams, and a flared A-line skirt falling to mid-calf or below."
+  },
+  "wardrobe/dress/EDDF7887-63DC-58BA-8D82-B29E6250636F.png": {
+    "category": "dress",
+    "subcategory": "dress",
+    "item_type": "mini halter shift dress",
+    "colors": [
+      "yellow"
+    ],
+    "pattern": "solid",
+    "warmth": 1,
+    "description": "Sleeveless lime-yellow mini dress with thin straps that rise to a high halter-style neckline, a centre back zip, and a straight A-line silhouette with small darted seams at the sides."
+  },
+  "wardrobe/lower_body/jeans/9211843E-5A24-5ABF-B88F-B0D1BFC435B4.png": {
+    "category": "lower_body",
+    "subcategory": "jeans",
+    "item_type": "straight-leg cropped jeans",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid",
+    "warmth": 2,
+    "description": "Off-white high-rise five-pocket jeans with a button and zip fly, a relaxed straight leg, and a cropped ankle-length hem."
+  },
+  "wardrobe/shoes/sneaker/184929A4-DEE4-5C62-9B2A-AAE8E3F977C6.png": {
+    "category": "shoes",
+    "subcategory": "shoes",
+    "item_type": "low-top canvas sneakers",
+    "colors": [
+      "blue",
+      "white"
+    ],
+    "pattern": "solid",
+    "warmth": 2,
+    "description": "Blue canvas Converse Chuck Taylor-style low-top sneakers with a white rubber toe cap and midsole, black piping along the sole edge, white laces, and a star logo on the inner label."
+  },
+  "wardrobe/shoes/boots/24EA85CA-1877-55E8-9410-FA6368C03861.png": {
+    "category": "shoes",
+    "subcategory": "shoes",
+    "item_type": "chelsea boots",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid",
+    "warmth": 4,
+    "description": "Glossy black leather pull-on Chelsea boots with elastic gussets on the sides, pull tabs at the back and heel labelled \"Tasmania Australia\", and a rounded toe with a thick black rubber sole."
+  },
+  "wardrobe/shoes/sandal/81050774-FBC4-5CFB-B2EE-B0B95F360691.png": {
+    "category": "shoes",
+    "subcategory": "shoes",
+    "item_type": "suede slip-on clogs",
+    "colors": [
+      "brown"
+    ],
+    "pattern": "solid",
+    "warmth": 2,
+    "description": "Camper backless mule-style clogs in sand-colored suede with a closed rounded toe, a tan cork-look insole branded \"CAMPER\" in the footbed, and a thick chunky light-colored rubber sole."
+  },
+  "wardrobe/shoes/sneaker/B381762C-EA77-5434-B063-A8120862DA9A.png": {
+    "category": "shoes",
+    "subcategory": "shoes",
+    "item_type": "low-top suede sneakers",
+    "colors": [
+      "yellow"
+    ],
+    "pattern": "solid",
+    "warmth": 2,
+    "description": "Bright yellow suede low-top sneakers with yellow flat laces, yellow nylon side panels, a white heel tab and \"ALL STAR\" lettering on the tongue, with a light gum rubber sole."
+  },
+  "wardrobe/shoes/sandal/89F80976-ADDA-5FD1-92F8-76CE07DE8C99.png": {
+    "category": "shoes",
+    "subcategory": "shoes",
+    "item_type": "chunky molded slide sandals with strap",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid",
+    "warmth": 1,
+    "description": "Olive green molded rubber-like sandals with thick tubular straps across the instep, an open heel strap, a sculpted footbed with a raised Camper logo, and a chunky sole."
+  },
+  "wardrobe/upper_body/vest/10B8F9D7-6936-564C-A475-354629AF849E.png": {
+    "category": "upper_body",
+    "subcategory": "tops",
+    "item_type": "cropped tailored vest top",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid",
+    "warmth": 2,
+    "description": "Sleeveless white cropped vest with a deep V-neckline, a single hidden front closure, princess seam lines at the sides, and a flared peplum-style hem with an asymmetric drop at the front, with an Aritzia Crevette label at the neck."
+  },
+  "wardrobe/shoes/leather_shoes/2F733C0B-9760-55B7-93F0-04DB6C93B952.png": {
+    "category": "shoes",
+    "subcategory": "shoes",
+    "item_type": "leather derby lace-up shoes",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid",
+    "warmth": 2,
+    "description": "Off-white smooth leather 3-eye lace-up shoes with a chunky black sole and yellow contrast stitching around the edge, resembling Dr. Martens 1461-style derbies, with white round laces."
+  },
+  "wardrobe/shoes/running_shoes/3AAD4118-7854-5DDE-9811-30DBFBB691F7.png": {
+    "category": "shoes",
+    "subcategory": "shoes",
+    "item_type": "running shoes",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid",
+    "warmth": 2,
+    "description": "All-black ASICS low-top running sneakers with a knit mesh upper, thick cushioned sole, and a blue-tinted ASICS logo and heel tab on the side."
+  },
+  "wardrobe/upper_body/fleece/7814F2ED-FA33-5880-9DF7-3D706A45B77D.png": {
+    "category": "upper_body",
+    "subcategory": "coat",
+    "item_type": "long sherpa fleece coat",
+    "colors": [
+      "brown"
+    ],
+    "pattern": "solid",
+    "warmth": 4,
+    "description": "Knee-length camel teddy-fleece coat with a high stand-up collar, a concealed-look front of five snap or button closures, two hip patch pockets, and contrasting tan piping along the front edge, hem and cuffs."
   }
 }
