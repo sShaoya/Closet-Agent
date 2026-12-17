@@ -99,3 +99,20 @@ test("local run: pages open without signing in, and the menu has no Sign out", a
   await expect(page.getByText(LOADED.Wardrobe).first()).toBeVisible();
   await expect(menu(page).getByRole("button", { name: "Sign out" })).toHaveCount(0);
 });
+
+// iPhone Safari zooms the page in when an input with text under 16 px gets focus, and keeps the zoom after the next
+// page loads: signing in left the Chat page zoomed, with the top bar and side padding off screen (#5).
+test("text inputs are at least 16 px, so iPhone Safari doesn't zoom in when one is tapped (#5)", async ({ page }) => {
+  for (const [path, ready] of [
+    ["/login", "Sign in to your wardrobe."],
+    ["/", "Hi! I'm your Closet Agent."],
+  ]) {
+    await page.goto(path);
+    await expect(page.getByText(ready)).toBeVisible();
+    const sizes = await page
+      .locator("input:not([type=file]):not([type=hidden]), textarea, select")
+      .evaluateAll((els) => els.map((el) => `${el.getAttribute("name") ?? el.tagName} ${getComputedStyle(el).fontSize}`));
+    expect(sizes.length, `inputs on ${path}`).toBeGreaterThan(0);
+    for (const s of sizes) expect(parseFloat(s.split(" ").pop()!), `${path}: ${s}`).toBeGreaterThanOrEqual(16);
+  }
+});

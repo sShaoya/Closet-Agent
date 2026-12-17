@@ -4,24 +4,42 @@ import type { Outfit, OutfitWithItems } from "@/lib/types";
 
 type Row = { id: number; photo_path: string; collage_path: string | null; worn_on: string; tags: string | null };
 
-/** Record an outfit (photo files already written) and link its items, in one transaction. Returns its id. */
+/** Record an outfit (photo files already written) and link its items, in one transaction. Returns its id.
+ * `draftId`: the outfit draft it was saved from. A second outfit with the same one is refused (isUniqueViolation). */
 export function insertOutfit(o: {
   photoPath: string;
   collagePath: string | null;
   wornOn: string;
   tags: unknown;
   itemIds: number[];
+  draftId?: string | null;
 }): Promise<number> {
   return transaction(async (tx) => {
     const [{ id }] = await tx.query<{ id: number }>(
-      "INSERT INTO outfits (photo_path, worn_on, tags, collage_path) VALUES ($1, $2, $3, $4) RETURNING id",
-      [o.photoPath, o.wornOn, JSON.stringify(o.tags), o.collagePath],
+      "INSERT INTO outfits (photo_path, worn_on, tags, collage_path, draft_id) VALUES ($1, $2, $3, $4, $5) RETURNING id",
+      [o.photoPath, o.wornOn, JSON.stringify(o.tags), o.collagePath, o.draftId ?? null],
     );
     for (const itemId of o.itemIds) {
       await tx.query("INSERT INTO outfit_items (outfit_id, item_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", [id, itemId]);
     }
     return id;
   });
+}
+
+/** True when a query failed because a unique column already has that value (Postgres error 23505, also in PGlite). */
+export function isUniqueViolation(e: unknown): boolean {
+  return typeof e === "object" && e !== null && (e as { code?: unknown }).code === "23505";
+}
+
+/** The outfit saved from this draft, with its item ids (sorted), or undefined. */
+export async function findOutfitByDraft(draftId: string): Promise<{ id: number; wornOn: string; itemIds: number[] } | undefined> {
+  const [r] = await query<{ id: number; worn_on: string; item_ids: number[] }>(
+    `SELECT o.id, o.worn_on,
+            ARRAY(SELECT oi.item_id FROM outfit_items oi WHERE oi.outfit_id = o.id ORDER BY oi.item_id) AS item_ids
+     FROM outfits o WHERE o.draft_id = $1`,
+    [draftId],
+  );
+  return r && { id: r.id, wornOn: r.worn_on, itemIds: r.item_ids };
 }
 
 function toOutfit(r: Row): Outfit {

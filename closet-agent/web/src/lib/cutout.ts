@@ -6,7 +6,7 @@
 import path from "node:path";
 import fs from "node:fs";
 import * as ort from "onnxruntime-node";
-import sharp from "sharp";
+import sharp, { type Channels } from "sharp";
 
 const MODEL_PATH = path.join(process.cwd(), ".models", "u2netp.onnx");
 const SIZE = 320; // model input is 320x320
@@ -17,11 +17,9 @@ const MARGIN = 0.06; // background kept around the person, as a share of their h
 let session: Promise<ort.InferenceSession> | null = null;
 const getSession = () => (session ??= ort.InferenceSession.create(MODEL_PATH));
 
-/** Person mask (0-255), same size as the photo. */
-async function personMask(photo: Buffer, width: number, height: number): Promise<Buffer> {
-  const { data } = await sharp(photo)
-    .removeAlpha()
-    .toColourspace("srgb")
+/** Person mask (0-255), same size as the photo. `pixels`: the photo as raw 3-channel sRGB pixels. */
+async function personMask(pixels: Buffer, width: number, height: number, channels: Channels): Promise<Buffer> {
+  const { data } = await sharp(pixels, { raw: { width, height, channels } })
     .resize(SIZE, SIZE, { fit: "fill" })
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -56,16 +54,18 @@ async function personMask(photo: Buffer, width: number, height: number): Promise
     .toBuffer();
 }
 
-/** The photo cropped to the person plus a margin of their own background; null if no person is found
- * (or the model isn't installed), so callers can fall back to the original photo. */
+/** The photo cropped to the person plus a margin of their own background, as a lossless PNG (the collage saves the
+ * only JPEG: each JPEG save loses detail, #9); null if no person is found (or the model isn't installed), so callers
+ * can fall back to the original photo. */
 export async function cropToPerson(photo: Buffer): Promise<Buffer | null> {
   if (!fs.existsSync(MODEL_PATH)) {
     console.warn(`cutout: model missing at ${MODEL_PATH}; using the original photo`);
     return null;
   }
-  const upright = await sharp(photo).rotate().removeAlpha().toBuffer({ resolveWithObject: true });
-  const { width, height } = upright.info;
-  const mask = await personMask(upright.data, width, height);
+  // Raw pixels: a plain .toBuffer() would re-save the photo as a JPEG (quality 80)
+  const upright = await sharp(photo).rotate().removeAlpha().toColourspace("srgb").raw().toBuffer({ resolveWithObject: true });
+  const { width, height, channels } = upright.info; // channels: 3 (sRGB, no alpha)
+  const mask = await personMask(upright.data, width, height, channels);
 
   // Bounding box of clearly-person pixels
   let x0 = width,
@@ -91,5 +91,8 @@ export async function cropToPerson(photo: Buffer): Promise<Buffer | null> {
     top = Math.max(0, y0 - m);
   const region = { left, top, width: Math.min(width, x1 + m + 1) - left, height: Math.min(height, y1 + m + 1) - top };
 
-  return sharp(upright.data).extract(region).jpeg({ quality: 90 }).toBuffer(); // original pixels, just cropped
+  return sharp(upright.data, { raw: { width, height, channels } })
+    .extract(region)
+    .png({ compressionLevel: 1 }) // lossless; fast to write, and it only lives until the collage is made
+    .toBuffer();
 }

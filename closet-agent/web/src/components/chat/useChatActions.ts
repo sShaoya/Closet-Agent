@@ -5,7 +5,8 @@ import { useState } from "react";
 import { useChatHistory } from "@/components/chat/useChatHistory";
 import { analyzeOutfitPhoto, finalizeOutfit, sendMessage } from "@/lib/apiClient";
 import { localDate } from "@/lib/dates";
-import { shrinkPhoto } from "@/lib/shrinkPhoto";
+import { draftPhotoUrl } from "@/lib/links";
+import { OUTFIT_PHOTO_MAX_PX, shrinkPhoto } from "@/lib/shrinkPhoto";
 import type { Review } from "@/lib/types";
 
 export function useChatActions() {
@@ -40,11 +41,15 @@ export function useChatActions() {
 
   const sendOutfitPhoto = (file: File, caption: string) =>
     run("Looking at your outfit…", async () => {
-      const [upload, thumb] = await Promise.all([shrinkPhoto(file, 1600, 0.88), shrinkPhoto(file, 360, 0.7)]).catch(() => {
+      const [upload, thumb] = await Promise.all([
+        shrinkPhoto(file, OUTFIT_PHOTO_MAX_PX, 0.88),
+        shrinkPhoto(file, 360, 0.7),
+      ]).catch(() => {
         throw new Error("I couldn't open that image. Try a JPEG or PNG photo.");
       });
-      history.add({ role: "user", text: caption, attachment: { type: "image", url: thumb } });
-      const { text, review } = await analyzeOutfitPhoto(upload.split(",")[1]);
+      const photoIndex = history.add({ role: "user", text: caption, attachment: { type: "image", url: thumb } });
+      const { text, draftId, review } = await analyzeOutfitPhoto(upload.split(",")[1]);
+      history.setPhotoLink(photoIndex, draftPhotoUrl(draftId)); // the server kept the photo: it opens full size for 24 h
       // No review = not an outfit photo: just Claude's reply.
       history.add({ role: "assistant", text, ...(review && { attachment: { type: "review", review } }) });
     });

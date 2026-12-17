@@ -21,3 +21,8 @@ export function outfitPhotoUrl(outfitId: number, width = 320): string {
 export function collageUrl(outfitId: number): string {
   return `/api/outfits/${outfitId}/collage`;
 }
+
+/** A photo you sent in the chat, at full size, while its draft is kept (served by /api/drafts/:id/photo). */
+export function draftPhotoUrl(draftId: string): string {
+  return `/api/drafts/${encodeURIComponent(draftId)}/photo`;
+}

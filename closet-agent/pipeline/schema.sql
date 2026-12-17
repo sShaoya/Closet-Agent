@@ -22,6 +22,11 @@ CREATE TABLE IF NOT EXISTS outfits (
     created_at   TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
 );
 
+-- Added for view-chat-photos: the outfit draft an outfit was saved from. Unique: one outfit per draft, so a repeated
+-- save request finds the first outfit instead of saving a second (the draft id is the idempotency key).
+-- Empty for outfits saved before it existed.
+ALTER TABLE outfits ADD COLUMN IF NOT EXISTS draft_id TEXT UNIQUE;
+
 CREATE TABLE IF NOT EXISTS outfit_items (
     outfit_id INTEGER NOT NULL REFERENCES outfits(id) ON DELETE CASCADE,
     item_id   INTEGER NOT NULL REFERENCES items(id)   ON DELETE CASCADE,

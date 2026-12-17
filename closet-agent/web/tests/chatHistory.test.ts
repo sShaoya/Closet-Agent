@@ -6,6 +6,7 @@ import {
   clearHistory,
   createChatStore,
   parseSaved,
+  setPhotoLink,
   setReview,
   STORAGE_KEY,
 } from "@/lib/chatHistory";
@@ -113,6 +114,19 @@ describe("changes", () => {
     const next = setReview(1, review)(h);
     expect(next.messages[1]).toEqual({ role: "assistant", text: "b", attachment: { type: "review", review } });
     expect(next.messages[0]).toBe(h.messages[0]);
+  });
+  it("setPhotoLink links only that message's photo, and the link survives saving and loading", () => {
+    const h = {
+      messages: [
+        { role: "user" as const, text: "", attachment: { type: "image" as const, url: "data:small" } },
+        { role: "user" as const, text: "", attachment: { type: "image" as const, url: "data:other" } },
+      ],
+      apiMessages: [],
+    };
+    const next = setPhotoLink(0, "/api/drafts/x/photo")(h);
+    expect(next.messages[0].attachment).toEqual({ type: "image", url: "data:small", fullUrl: "/api/drafts/x/photo" });
+    expect(next.messages[1]).toBe(h.messages[1]);
+    expect(parseSaved(JSON.stringify(next)).messages[0].attachment).toEqual(next.messages[0].attachment);
   });
   it("appendApiMessages keeps earlier ones", () => {
     expect(appendApiMessages([2, 3])({ messages: [], apiMessages: [1] }).apiMessages).toEqual([1, 2, 3]);

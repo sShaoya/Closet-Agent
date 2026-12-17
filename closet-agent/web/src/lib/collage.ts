@@ -58,8 +58,13 @@ export async function makeCollage(photo: Buffer, items: Item[]): Promise<Buffer>
   const L = collageLayout((meta.width ?? 3) / (meta.height ?? 4), items.length);
 
   const layers: OverlayOptions[] = [];
-  const person = await sharp(photo).resize({ width: L.photoW, height: L.photoH, fit: "cover" }).toBuffer();
-  layers.push({ input: person, left: L.PAD, top: L.PAD });
+  // Raw pixels, so the photo is saved as a JPEG only once, below: a plain .toBuffer() would re-save it as a JPEG
+  // (quality 80) when the photo is a JPEG, and each save loses detail (#9)
+  const person = await sharp(photo)
+    .resize({ width: L.photoW, height: L.photoH, fit: "cover" })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  layers.push({ input: person.data, raw: person.info, left: L.PAD, top: L.PAD });
 
   layers.push(...(await itemLayers(items, { left: L.gridX, top: L.PAD, rows: L.rows, cell: L.cell })));
   return sharp({ create: { width: L.width, height: L.height, channels: 3, background: "#ffffff" } })

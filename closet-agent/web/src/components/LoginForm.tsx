@@ -4,8 +4,8 @@
 import { useActionState } from "react";
 import { signIn } from "@/app/login/actions";
 
-const FIELD =
-  "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-[15px] outline-none focus:border-neutral-900";
+// text-base (16 px): smaller text makes iPhone Safari zoom in on tap, and the zoom stays after sign-in (#5)
+const FIELD = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base outline-none focus:border-neutral-900";
 
 export default function LoginForm() {
   const [state, formAction, isPending] = useActionState(signIn, undefined);

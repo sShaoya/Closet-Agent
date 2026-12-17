@@ -1,5 +1,5 @@
 // POST /api/ootd  { image: <base64> } -> AnalyzeResponse — step 1 of an outfit: analyze the photo
-//   { isOutfit: false, text }                  not an outfit photo (kind message)
+//   { isOutfit: false, text, draftId }         not an outfit photo (kind message); kept 24 h so it opens
 //   { isOutfit: true, text, draftId, pieces }  worn pieces with suggested wardrobe matches, for the user to review
 // Step 2 (after the user confirms) is POST /api/ootd/finalize.
 import { withAuth } from "@/lib/auth";
@@ -17,7 +17,7 @@ async function handlePOST(request: Request) {
 
   try {
     const r = await analyzeOotd(upload);
-    if (!r.isOutfit) return Response.json({ isOutfit: false, text: r.message } satisfies AnalyzeResponse);
+    if (!r.isOutfit) return Response.json({ isOutfit: false, text: r.message, draftId: r.draftId } satisfies AnalyzeResponse);
     const n = r.pieces.length;
     const found = r.pieces.filter((x) => x.suggestion).length;
     const text = n

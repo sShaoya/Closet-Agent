@@ -40,7 +40,11 @@ const OUTFIT: AnalyzeResponse = {
     },
   ],
 };
-const NOT_AN_OUTFIT: AnalyzeResponse = { isOutfit: false, text: "That looks like a product photo. Send one of you wearing it?" };
+const NOT_AN_OUTFIT: AnalyzeResponse = {
+  isOutfit: false,
+  text: "That looks like a product photo. Send one of you wearing it?",
+  draftId: "e2e-fake-photo",
+};
 
 const photoFile = async () => ({
   name: "outfit.jpg",
@@ -69,6 +73,25 @@ async function sendPhoto(page: Page) {
 }
 const row = (page: Page, text: string) => page.locator("div.rounded-xl.border").filter({ hasText: text });
 const collageButton = (page: Page) => page.getByRole("button", { name: /^Make collage/ });
+
+// The file input allows several photos so the iPhone picker stays on the album, where a tap can be undone (#8).
+// The chat still attaches one photo, the first one picked, and says so when more were picked.
+const ONLY_FIRST = "Only the first photo is used. Send one outfit at a time.";
+
+test("Picking two photos attaches only the first, with a note", async ({ page }) => {
+  await page.goto("/");
+  const second = { ...(await photoFile()), name: "second.jpg" };
+  await page.locator('input[type="file"]').setInputFiles([await photoFile(), second]);
+  await expect(page.getByRole("img", { name: "Attached outfit photo" })).toHaveCount(1);
+  await expect(page.getByText(ONLY_FIRST)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send" })).toBeEnabled();
+});
+
+test("Picking one photo shows no 'only the first' note", async ({ page }) => {
+  await page.goto("/");
+  await attachPhoto(page);
+  await expect(page.getByText(ONLY_FIRST)).toHaveCount(0);
+});
 
 test("Attach and remove: preview with a remove button, nothing sent", async ({ page }) => {
   const calls = await fakeAnalysis(page, OUTFIT);
@@ -164,4 +187,32 @@ test("Collage blocked until all confirmed: the count goes down, then the button 
   await row(page, "I saw: blue jeans").getByRole("button", { name: "Confirm" }).click();
   await expect(collageButton(page)).toHaveText("Make collage");
   await expect(collageButton(page)).toBeEnabled();
+});
+
+// Open a sent photo at full size: once the server has replied, your photo links to its draft (new tab).
+const photoLink = (page: Page) => page.getByRole("link").filter({ has: page.getByRole("img", { name: "Your outfit photo" }) });
+
+for (const [kind, reply] of [
+  ["an outfit photo", OUTFIT],
+  ["a photo that isn't an outfit", NOT_AN_OUTFIT],
+] as const) {
+  test(`Open ${kind}: your photo links to its full-size copy, also after reloading`, async ({ page }) => {
+    await fakeAnalysis(page, reply);
+    await page.goto("/");
+    await sendPhoto(page);
+    await expect(page.getByText(reply.isOutfit ? /^I saw:/ : reply.text).first()).toBeVisible();
+    await expect(photoLink(page)).toHaveAttribute("href", `/api/drafts/${reply.draftId}/photo`);
+    await expect(photoLink(page)).toHaveAttribute("target", "_blank");
+    await page.reload();
+    await expect(photoLink(page)).toHaveAttribute("href", `/api/drafts/${reply.draftId}/photo`);
+  });
+}
+
+test("Sending failed: your photo is not a link", async ({ page }) => {
+  await page.route("**/api/ootd", (route) => route.fulfill({ status: 500, json: { error: "Server down" } }));
+  await page.goto("/");
+  await sendPhoto(page);
+  await expect(page.getByText("Server down")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Your outfit photo" })).toBeVisible();
+  await expect(photoLink(page)).toHaveCount(0);
 });

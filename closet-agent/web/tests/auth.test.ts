@@ -73,6 +73,7 @@ describe("every API route needs a session in the cloud", () => {
   it("finds every route file", () => {
     expect(ROUTES.length).toBeGreaterThanOrEqual(8);
     expect(ROUTES).toContainEqual(["@/app/api/chat/route", "POST"]);
+    expect(ROUTES).toContainEqual(["@/app/api/drafts/[id]/photo/route", "GET"]);
   });
 
   it("answers 401 to a request without a session, for each route", async () => {
