@@ -29,8 +29,12 @@ def _free_port() -> int:
 @pytest.fixture(scope="session")
 def pg_server_url():
     port = _free_port()
+    # --max-connections: with the default (1), a connection opened right after the last one closed was sometimes
+    # dropped, because the server hadn't freed its only slot yet (tests/test_test_database.py).
     proc = subprocess.Popen(
-        [str(NODE), str(PGLITE_SERVER), f"--port={port}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        [str(NODE), str(PGLITE_SERVER), f"--port={port}", "--max-connections=5"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
     url = f"postgresql://postgres@127.0.0.1:{port}/postgres?sslmode=disable"
     for _ in range(100):
