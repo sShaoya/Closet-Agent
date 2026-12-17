@@ -34,10 +34,10 @@ test("Category with subcategories: Lower body shows tiles with counts", async ({
   await expect(tab(page, "Lower body")).toHaveClass(HIGHLIGHT);
 });
 
-test("Category without subcategories: Shoes lists its items at once", async ({ page }) => {
+test("Category without subcategories: Dress lists its items at once", async ({ page }) => {
   await page.goto("/wardrobe");
-  await tab(page, "Shoes").click();
-  await expect(card(page, "canvas sneakers")).toBeVisible();
+  await tab(page, "Dress").click();
+  await expect(card(page, "slip dress")).toBeVisible();
   await expect(tiles(page)).toHaveCount(0);
   await expect(backLink(page)).toHaveCount(0);
 });
