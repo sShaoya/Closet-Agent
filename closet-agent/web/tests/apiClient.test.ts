@@ -29,15 +29,17 @@ describe("sendMessage", () => {
 });
 
 describe("analyzeOutfitPhoto", () => {
-  it("returns just the text when it isn't an outfit photo", async () => {
-    expect(await analyzeOutfitPhoto("abc", fetchReturning({ isOutfit: false, text: "That's a cat!" }))).toEqual({
+  it("returns the text and the photo's draft id when it isn't an outfit photo", async () => {
+    expect(await analyzeOutfitPhoto("abc", fetchReturning({ isOutfit: false, text: "That's a cat!", draftId: "d-9" }))).toEqual({
       text: "That's a cat!",
+      draftId: "d-9",
     });
   });
   it("builds the review card from the suggested pieces", async () => {
     const pieces = [{ detected: { type: "shoes", itemType: "sneakers" }, suggestion: null, confidence: null, alternatives: [] }];
     const r = await analyzeOutfitPhoto("abc", fetchReturning({ isOutfit: true, text: "Found 1", draftId: "d-123", pieces }));
     expect(r.review).toEqual(newReview("d-123", pieces));
+    expect(r.draftId).toBe("d-123");
   });
 });
 

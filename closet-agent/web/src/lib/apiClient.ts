@@ -22,10 +22,10 @@ export async function sendMessage(messages: unknown[], text: string, fetchFn: ty
 export async function analyzeOutfitPhoto(
   imageBase64: string,
   fetchFn: typeof fetch = fetch,
-): Promise<{ text: string; review?: Review }> {
+): Promise<{ text: string; draftId: string; review?: Review }> {
   const data = await post<AnalyzeResponse>("/api/ootd", { image: imageBase64 }, fetchFn);
-  if (!data.isOutfit) return { text: data.text };
-  return { text: data.text, review: newReview(data.draftId, data.pieces) };
+  if (!data.isOutfit) return { text: data.text, draftId: data.draftId };
+  return { text: data.text, draftId: data.draftId, review: newReview(data.draftId, data.pieces) };
 }
 
 /** Step 2: make the collage from the confirmed pieces and save the outfit. */

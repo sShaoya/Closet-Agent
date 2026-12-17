@@ -1,13 +1,14 @@
 // Database + file storage, against a temporary data folder (CLOSET_DATA_DIR), never the real database/.
 import fs from "node:fs";
 import path from "node:path";
+import { PGlite } from "@electric-sql/pglite";
 import { describe, expect, it, vi } from "vitest";
 import { insertItem, makeDataDir, tagsFor, testQuery } from "./helpers/tempData";
 
 const dir = makeDataDir(["shoes", "upper_body/coat"]);
 process.env.CLOSET_DATA_DIR = dir; // read when lib/paths loads, so import after this line
 const { getItem, listItems } = await import("@/lib/db/items");
-const { getOutfit, insertOutfit, listOutfitsBetween } = await import("@/lib/db/outfits");
+const { findOutfitByDraft, getOutfit, insertOutfit, isUniqueViolation, listOutfitsBetween } = await import("@/lib/db/outfits");
 const { daysLogged, wearStats } = await import("@/lib/db/stats");
 const { closeDb } = await import("@/lib/db/connection");
 const { DRAFT_MAX_AGE_MS, deleteDraft, deleteOldDrafts, fileStore, loadDraft, saveDraft, writeOutfitFiles } =
@@ -75,7 +76,13 @@ describe("outfits and wear stats", () => {
   });
 
   it("a saved outfit is still there after the database is closed and opened again (read back through a new connection)", async () => {
-    const id = await insertOutfit({ photoPath: "outfits/r.jpg", collagePath: null, wornOn: "2026-12-02", tags: null, itemIds: [shoes] });
+    const id = await insertOutfit({
+      photoPath: "outfits/r.jpg",
+      collagePath: null,
+      wornOn: "2026-12-02",
+      tags: null,
+      itemIds: [shoes],
+    });
     await closeDb(); // like a restart: anything not committed is gone
     expect(await getOutfit(id)).toMatchObject({ id, wornOn: "2026-12-02" });
     expect((await listOutfitsBetween("2026-12-02", "2026-12-02"))[0].itemIds).toEqual([shoes]);
@@ -87,6 +94,63 @@ describe("outfits and wear stats", () => {
       insertOutfit({ photoPath: "x.jpg", collagePath: null, wornOn: "2026-12-01", tags: null, itemIds: [9999] }),
     ).rejects.toThrow();
     expect(await daysLogged("2000-01-01")).toBe(before);
+  });
+});
+
+describe("outfits.draft_id", () => {
+  const outfit = (draftId: string | null, itemIds = [shoes]) => ({
+    photoPath: "outfits/d.jpg",
+    collagePath: null,
+    wornOn: "2026-12-03",
+    tags: null,
+    itemIds,
+    draftId,
+  });
+
+  it("allows one outfit per draft, and any number without one", async () => {
+    await insertOutfit(outfit(null));
+    await insertOutfit(outfit(null));
+    await insertOutfit(outfit("uniq0001-aa"));
+    const err = await insertOutfit(outfit("uniq0001-aa")).catch((e: unknown) => e);
+    expect(isUniqueViolation(err)).toBe(true);
+    expect(isUniqueViolation(new Error("other"))).toBe(false);
+    await closeDb(); // read back through a new connection
+    const [{ n }] = await testQuery<{ n: number }>("SELECT count(*)::int AS n FROM outfits WHERE draft_id = $1", ["uniq0001-aa"]);
+    expect(n).toBe(1);
+  });
+
+  it("finds the outfit saved from a draft, with its item ids sorted", async () => {
+    const id = await insertOutfit(
+      outfit(
+        "find0001-aa",
+        [coat, shoes].sort((a, b) => b - a),
+      ),
+    );
+    expect(await findOutfitByDraft("find0001-aa")).toEqual({
+      id,
+      wornOn: "2026-12-03",
+      itemIds: [shoes, coat].sort((a, b) => a - b),
+    });
+    expect(await findOutfitByDraft("none0001-aa")).toBeUndefined();
+  });
+
+  it("adds draft_id to a database that already has outfits, and running the schema again is safe", async () => {
+    const schema = fs.readFileSync(path.join(process.cwd(), "..", "pipeline", "schema.sql"), "utf8");
+    const oldSchema = schema
+      .split("\n")
+      .filter((l) => !l.includes("draft_id"))
+      .join("\n");
+    expect(oldSchema).not.toEqual(schema); // the schema has the new line
+    const db = new PGlite();
+    await db.exec(oldSchema);
+    await db.query("INSERT INTO outfits (photo_path, worn_on) VALUES ('outfits/old.jpg', '2026-01-01')");
+    await db.exec(schema);
+    await db.exec(schema);
+    expect((await db.query("SELECT photo_path, draft_id FROM outfits")).rows).toEqual([
+      { photo_path: "outfits/old.jpg", draft_id: null },
+    ]);
+    await db.query("INSERT INTO outfits (photo_path, worn_on, draft_id) VALUES ('outfits/new.jpg', '2026-12-01', 'x')");
+    await db.close();
   });
 });
 

@@ -127,6 +127,10 @@ All in the Azure portal, <https://portal.azure.com>. First create a free account
 ## Daily use
 
 - **Deploy a new version**: merge to `main`, then Actions → Deploy → Run workflow.
+- **When `pipeline/schema.sql` changed** (e.g. `view-chat-photos` added `outfits.draft_id`): before the deploy, run
+  once in `closet-agent/pipeline/`: `../.venv/bin/python -c "import db; db.connect()"`. It runs `schema.sql` on the
+  cloud database. Every line is safe to run again, and it changes no data. Then check Supabase → Table Editor →
+  `outfits` has the new column. Without it, saving an outfit fails after the deploy.
 - **Add clothes**: put the photos in `database/wardrobe/<category>/<subcategory>/` on the Mac, then
   `../.venv/bin/python import_wardrobe.py` in `closet-agent/pipeline/` (Claude tags each new photo: one call each).
   Each photo is uploaded first, then tagged, then saved; a photo whose upload failed is tried again next time.

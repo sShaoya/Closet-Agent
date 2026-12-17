@@ -7,6 +7,7 @@ import {
   clearHistory,
   createChatStore,
   setApiMessages,
+  setPhotoLink,
   setReview,
 } from "@/lib/chatHistory";
 import type { ChatMessage, Review } from "@/lib/types";
@@ -20,12 +21,17 @@ export function useChatHistory() {
   return {
     messages,
     apiMessages,
-    /** Show a new message. */
-    add: (m: ChatMessage) => s.update(addMessage(m)),
+    /** Show a new message; returns its index. */
+    add: (m: ChatMessage) => {
+      s.update(addMessage(m));
+      return s.snapshot().messages.length - 1;
+    },
     /** Show an error as a red message (not sent to Claude). */
     addError: (e: unknown) => s.update(addError(e)),
     /** Update the review card in message number `index`. */
     setReview: (index: number, review: Review) => s.update(setReview(index, review)),
+    /** Link the photo in message number `index` to its full-size copy. */
+    setPhotoLink: (index: number, fullUrl: string) => s.update(setPhotoLink(index, fullUrl)),
     /** Replace / extend what Claude gets next turn. */
     setApiMessages: (m: unknown[]) => s.update(setApiMessages(m)),
     appendApiMessages: (m: unknown[]) => s.update(appendApiMessages(m)),

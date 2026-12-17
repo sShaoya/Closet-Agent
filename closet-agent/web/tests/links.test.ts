@@ -21,3 +21,10 @@ describe("calendar and outfit links", async () => {
     expect(collageUrl(3)).toBe("/api/outfits/3/collage");
   });
 });
+
+describe("draftPhotoUrl", async () => {
+  const { draftPhotoUrl } = await import("@/lib/links");
+  it("links to a sent photo's draft", () => {
+    expect(draftPhotoUrl("abc12345-0f")).toBe("/api/drafts/abc12345-0f/photo");
+  });
+});

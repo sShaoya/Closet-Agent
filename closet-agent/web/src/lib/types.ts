@@ -61,7 +61,8 @@ export type SuggestedPiece = {
 
 /** POST /api/ootd response. */
 export type AnalyzeResponse =
-  { isOutfit: false; text: string } | { isOutfit: true; text: string; draftId: string; pieces: SuggestedPiece[] };
+  | { isOutfit: false; text: string; draftId: string }
+  | { isOutfit: true; text: string; draftId: string; pieces: SuggestedPiece[] };
 
 /** POST /api/ootd/finalize response. */
 export type FinalizeResponse =
@@ -81,8 +82,9 @@ export type Review = { draftId: string; rows: ReviewRow[]; status: "reviewing" |
 
 /** What a message can carry besides its text: a picture, or a review card. */
 export type Attachment =
-  | { type: "image"; url: string } // yours: your outfit photo (small data URL); Claude's: the outfit collage
-  | { type: "review"; review: Review }; // Claude's: the outfit's pieces to confirm before the collage
+  // yours: your photo (small data URL), plus `fullUrl` (its full-size draft) once the server replied;
+  // Claude's: the outfit collage
+  { type: "image"; url: string; fullUrl?: string } | { type: "review"; review: Review }; // Claude's: the outfit's pieces to confirm before the collage
 
 /** One message as shown on screen: from you or from Claude, its text, and at most one attachment. */
 export type ChatMessage = {

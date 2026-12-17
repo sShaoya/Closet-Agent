@@ -16,8 +16,10 @@ const { askJson } = await import("@/lib/llm/client");
 const { cropToPerson } = await import("@/lib/cutout");
 const { analyzeOotd, finalizeOotd } = await import("@/lib/ootd");
 const { POST: finalizeRoute } = await import("@/app/api/ootd/finalize/route");
+const { POST: analyzeRoute } = await import("@/app/api/ootd/route");
 const { getItem } = await import("@/lib/db/items");
-const { loadDraft, saveDraft } = await import("@/lib/storage");
+const { closeDb } = await import("@/lib/db/connection");
+const { deleteOldDrafts, loadDraft, saveDraft } = await import("@/lib/storage");
 const { localDate } = await import("@/lib/dates");
 
 const ask = vi.mocked(askJson);
@@ -64,6 +66,11 @@ const itemsOf = async (outfitId: number) =>
   (
     await testQuery<{ item_id: number }>("SELECT item_id FROM outfit_items WHERE outfit_id = $1 ORDER BY item_id", [outfitId])
   ).map((r) => r.item_id);
+const outfitFiles = () =>
+  fs
+    .readdirSync(path.join(dir, "outfits"))
+    .filter((f) => f !== "drafts")
+    .sort();
 const saveRequest = (body: object) =>
   finalizeRoute(new Request("http://test/api/ootd/finalize", { method: "POST", body: JSON.stringify(body) }));
 
@@ -74,12 +81,37 @@ beforeEach(() => {
 });
 
 describe("analyzeOotd", () => {
-  it("not an outfit: replies kindly, saves no draft, makes no matching calls", async () => {
-    const before = drafts().length;
+  it("not an outfit: replies kindly, keeps a draft so the photo opens, makes no matching calls", async () => {
     fakeClaude({ is_outfit_photo: false, message_if_not: "Please send a photo of you wearing it.", items: [] });
-    expect(await analyzeOotd(photo)).toEqual({ isOutfit: false, message: "Please send a photo of you wearing it." });
-    expect(drafts()).toHaveLength(before);
+    const r = await analyzeOotd(photo);
+    expect(r).toEqual({ isOutfit: false, message: "Please send a photo of you wearing it.", draftId: expect.any(String) });
+    const draft = await loadDraft(r.draftId); // read back from its file
+    expect(draft?.photo.equals(photo)).toBe(true);
+    expect(draft?.meta).toMatchObject({ isOutfit: false });
+    expect(analyzeCalls()).toBe(1);
     expect(matchCalls()).toBe(0);
+  });
+
+  it("the route returns draftId for a photo that isn't an outfit", async () => {
+    fakeClaude({ is_outfit_photo: false, message_if_not: "Please send a photo of you wearing it.", items: [] });
+    const res = await analyzeRoute(
+      new Request("http://test/api/ootd", { method: "POST", body: JSON.stringify({ image: photo.toString("base64") }) }),
+    );
+    expect(await res.json()).toEqual({
+      isOutfit: false,
+      text: "Please send a photo of you wearing it.",
+      draftId: expect.any(String),
+    });
+  });
+
+  it("clean-up deletes the old kept copy of a saved outfit, and keeps its photo and collage", async () => {
+    const draftId = await saveDraft(photo, {});
+    expect((await finalizeOotd(draftId, [shoes], "2026-11-23")).isSaved).toBe(true);
+    const outfitFilesBefore = outfitFiles().filter((f) => f.startsWith("2026-11-23"));
+    expect(outfitFilesBefore).toHaveLength(2); // photo + collage
+    await deleteOldDrafts(Date.now() + 25 * 60 * 60 * 1000); // the clean-up, run 25 hours later
+    expect(drafts().some((f) => f.startsWith(draftId))).toBe(false);
+    expect(outfitFiles().filter((f) => f.startsWith("2026-11-23"))).toEqual(outfitFilesBefore);
   });
 
   it("deletes drafts older than 24 hours first, even when Claude fails", async () => {
@@ -147,7 +179,7 @@ describe("analyzeOotd", () => {
 });
 
 describe("saving an outfit (finalize route)", () => {
-  it("saves exactly the confirmed items for the given date, writes the files, deletes the draft, makes no Claude call", async () => {
+  it("saves exactly the confirmed items for the given date, writes the files, keeps the draft, makes no Claude call", async () => {
     const draftId = await saveDraft(photo, {});
     const res = await saveRequest({ draftId, itemIds: [coat, jeans, coat], date: "2026-11-20" });
     const body = await res.json();
@@ -157,7 +189,7 @@ describe("saving an outfit (finalize route)", () => {
     expect(saved).toEqual({ id: body.outfitId, worn_on: "2026-11-20" });
     expect(await itemsOf(saved.id)).toEqual([coat, jeans].sort((a, b) => a - b)); // the duplicate once
     expect(fs.readdirSync(path.join(dir, "outfits")).filter((f) => f.startsWith("2026-11-20"))).toHaveLength(2); // photo + collage
-    expect(drafts().some((f) => f.startsWith(draftId))).toBe(false);
+    expect(await loadDraft(draftId)).toBeDefined(); // kept 24 h so the photo still opens from the chat
     expect(ask).not.toHaveBeenCalled();
   });
 
@@ -178,6 +210,86 @@ describe("saving an outfit (finalize route)", () => {
     });
     expect(await outfitRows()).toHaveLength(rowsBefore);
     expect(fs.readdirSync(path.join(dir, "outfits"))).toEqual(filesBefore);
+  });
+
+  it("the same request again returns the saved outfit and saves nothing", async () => {
+    const draftId = await saveDraft(photo, {});
+    const body = { draftId, itemIds: [coat, jeans], date: "2026-11-20" };
+    const first = await (await saveRequest(body)).json();
+    const rowsAfterFirst = (await outfitRows()).length;
+    const filesAfterFirst = outfitFiles();
+    const again = await (await saveRequest(body)).json();
+    expect(again).toMatchObject({ isSaved: true, outfitId: first.outfitId });
+    expect(await outfitRows()).toHaveLength(rowsAfterFirst);
+    expect(outfitFiles()).toEqual(filesAfterFirst);
+    expect(ask).not.toHaveBeenCalled();
+  });
+
+  it("the same items in another order, one repeated, count as the same request", async () => {
+    const draftId = await saveDraft(photo, {});
+    const first = await finalizeOotd(draftId, [coat, jeans], "2026-11-20");
+    const again = await finalizeOotd(draftId, [jeans, coat, jeans], "2026-11-20");
+    expect(again).toMatchObject({ isSaved: true, outfitId: first.isSaved && first.outfitId });
+  });
+
+  it("other items for a saved photo: refused, nothing changes", async () => {
+    const draftId = await saveDraft(photo, {});
+    const first = await finalizeOotd(draftId, [coat, jeans], "2026-11-20");
+    const id = first.isSaved ? first.outfitId : -1;
+    const rows = (await outfitRows()).length;
+    expect(await finalizeOotd(draftId, [shoes], "2026-11-20")).toEqual({
+      isSaved: false,
+      message: "This photo was already saved with different items.",
+    });
+    expect(await itemsOf(id)).toEqual([coat, jeans].sort((a, b) => a - b));
+    expect(await outfitRows()).toHaveLength(rows);
+  });
+
+  it("another date for a saved photo: refused, nothing changes", async () => {
+    const draftId = await saveDraft(photo, {});
+    await finalizeOotd(draftId, [coat], "2026-11-20");
+    const rows = await outfitRows();
+    expect(await finalizeOotd(draftId, [coat], "2026-11-21")).toEqual({
+      isSaved: false,
+      message: "This photo was already saved with a different date.",
+    });
+    expect(await outfitRows()).toEqual(rows);
+  });
+
+  it("a photo that isn't an outfit can't be saved as one", async () => {
+    const draftId = await saveDraft(photo, { isOutfit: false });
+    const rows = (await outfitRows()).length;
+    expect(await finalizeOotd(draftId, [shoes], "2026-11-20")).toEqual({
+      isSaved: false,
+      message: "This photo isn't an outfit, so it can't be saved.",
+    });
+    expect(await outfitRows()).toHaveLength(rows);
+  });
+
+  it("two identical requests at the same moment save one outfit", async () => {
+    const draftId = await saveDraft(photo, {});
+    const [a, b] = await Promise.all([
+      finalizeOotd(draftId, [coat, jeans], "2026-11-20"),
+      finalizeOotd(draftId, [coat, jeans], "2026-11-20"),
+    ]);
+    expect(a).toMatchObject({ isSaved: true });
+    expect(b).toMatchObject({ isSaved: true, outfitId: a.isSaved && a.outfitId });
+    await closeDb(); // read back through a new connection
+    const [{ n }] = await testQuery<{ n: number }>("SELECT count(*)::int AS n FROM outfits WHERE draft_id = $1", [draftId]);
+    expect(n).toBe(1);
+  });
+
+  it("two requests at the same moment with other items: one saved, one refused", async () => {
+    const draftId = await saveDraft(photo, {});
+    const results = await Promise.all([
+      finalizeOotd(draftId, [coat], "2026-11-20"),
+      finalizeOotd(draftId, [shoes], "2026-11-20"),
+    ]);
+    expect(results.filter((r) => r.isSaved)).toHaveLength(1);
+    expect(results.find((r) => !r.isSaved)).toEqual({
+      isSaved: false,
+      message: "This photo was already saved with different items.",
+    });
   });
 
   it("uses the full photo when cropping fails, and still saves", async () => {

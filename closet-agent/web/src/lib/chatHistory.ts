@@ -89,6 +89,16 @@ export const setReview =
     messages: h.messages.map((m, i) => (i === index ? { ...m, attachment: { type: "review", review } } : m)),
   });
 
+/** Link the photo in message number `index` to its full-size copy (`fullUrl`). */
+export const setPhotoLink =
+  (index: number, fullUrl: string) =>
+  (h: ChatHistory): ChatHistory => ({
+    ...h,
+    messages: h.messages.map((m, i) =>
+      i === index && m.attachment?.type === "image" ? { ...m, attachment: { ...m.attachment, fullUrl } } : m,
+    ),
+  });
+
 export const setApiMessages = (apiMessages: unknown[]) => (h: ChatHistory) => ({ ...h, apiMessages });
 export const appendApiMessages = (more: unknown[]) => (h: ChatHistory) => ({ ...h, apiMessages: [...h.apiMessages, ...more] });
 export const clearHistory = () => () => EMPTY;
