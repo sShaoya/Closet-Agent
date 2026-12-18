@@ -784,20 +784,6 @@
       "winter"
     ]
   },
-  "wardrobe/upper_body/hoodie/27641283-9D10-562B-B48B-288C90823453.png": {
-    "category": "upper_body",
-    "subcategory": "hoodie",
-    "item_type": "UV protect",
-    "colors": [
-      "blue"
-    ],
-    "pattern": "solid",
-    "material": "cotton",
-    "formality": "casual",
-    "seasons": [
-      "summer"
-    ]
-  },
   "wardrobe/upper_body/blazer/CA9ED328-2E98-5420-949C-24F75AFD5662.png": {
     "category": "upper_body",
     "subcategory": "blazer",
@@ -1572,22 +1558,6 @@
       "summer"
     ]
   },
-  "wardrobe/shoes/leather_shoes/2F733C0B-9760-55B7-93F0-04DB6C93B952.png": {
-    "category": "shoes",
-    "subcategory": "leather_shoes",
-    "item_type": "",
-    "colors": [
-      "white"
-    ],
-    "pattern": "solid",
-    "material": "leather",
-    "formality": "smart casual",
-    "seasons": [
-      "spring",
-      "summer",
-      "autumn"
-    ]
-  },
   "wardrobe/shoes/running_shoes/3AAD4118-7854-5DDE-9811-30DBFBB691F7.png": {
     "category": "shoes",
     "subcategory": "running_shoes",
@@ -1629,9 +1599,23 @@
       "winter"
     ]
   },
-  "wardrobe/upper_body/hoodie/white-hoodie.png": {
+  "wardrobe/upper_body/jacket/27641283-9D10-562B-B48B-288C90823453.png": {
     "category": "upper_body",
-    "subcategory": "hoodie",
+    "subcategory": "jacket",
+    "item_type": "UV protect",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid",
+    "material": "cotton",
+    "formality": "casual",
+    "seasons": [
+      "summer"
+    ]
+  },
+  "wardrobe/upper_body/jacket/white-hoodie.png": {
+    "category": "upper_body",
+    "subcategory": "jacket",
     "item_type": "UV Protect",
     "colors": [
       "white"
@@ -1641,6 +1625,22 @@
     "formality": "casual",
     "seasons": [
       "summer"
+    ]
+  },
+  "wardrobe/shoes/dress_shoes/2F733C0B-9760-55B7-93F0-04DB6C93B952.png": {
+    "category": "shoes",
+    "subcategory": "dress_shoes",
+    "item_type": "",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid",
+    "material": "leather",
+    "formality": "smart casual",
+    "seasons": [
+      "spring",
+      "summer",
+      "autumn"
     ]
   }
 }
