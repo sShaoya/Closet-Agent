@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from PIL import Image
 from tagger import MAX_SIDE, PROMPT, clean_tags, load_image_b64, read_rules
@@ -48,11 +50,35 @@ def test_read_rules_missing_file_names_it(tmp_path):
 
 
 def test_shared_rules_cover_every_group():
+    # Step 0 picks the category; each category's steps sit in its own tag. Inside a tag, the answers (the names after
+    # "→") must be exactly that category's folders: a folder renamed on disk but not in the rules (or the reverse)
+    # would tell Claude to pick a name it can't use.
     rules = read_rules()
-    for word in ["UPPER BODY", "LOWER BODY", "SHOES", "fleece", "shorts", "sandal"]:
-        assert word in rules
+    assert "Step 0: choose the category" in rules
+    for category in ["upper_body", "lower_body", "shoes"]:
+        assert f"<{category}>" in rules and f"</{category}>" in rules
+        section = rules.split(f"<{category}>")[1].split(f"</{category}>")[0]
+        answers = set(re.findall(r"→ (?!go to step)([a-z_-]+)", section))
+        assert answers == set(TAXONOMY[category]), category
 
 
 def test_prompt_ends_with_the_shared_rules():
     assert PROMPT.startswith("This is a product photo of one clothing item")
     assert PROMPT.endswith(read_rules())
+
+
+def test_every_category_has_rules_or_is_named_as_having_none():
+    # A new category folder (e.g. outerwear/) must get its own tag or be named in the "no rules" line on purpose.
+    assert_rules_cover(read_rules(), TAXONOMY)
+
+
+def test_a_category_missing_from_the_rules_fails_the_check():
+    with pytest.raises(AssertionError, match="outerwear"):
+        assert_rules_cover(read_rules(), {**TAXONOMY, "outerwear": ["cape"]})
+
+
+def assert_rules_cover(rules: str, taxonomy: dict) -> None:
+    no_rules_line = next(line for line in rules.splitlines() if "no rules" in line).lower()
+    for category in taxonomy:
+        has_tag = f"<{category}>" in rules
+        assert has_tag or category.replace("_", " ") in no_rules_line, f"{category} has no rules and isn't named"
