@@ -18,7 +18,8 @@ that both places where Claude picks a subcategory read.
 
 - One rules text, used word for word by the tagger (Python) and the outfit-photo step (web app).
 - Wardrobe subcategory accuracy stays at or near 204/204 on all photos.
-- Outfit-photo piece types agree with the wardrobe's subcategories at least as often as today.
+- Outfit-photo piece types agree with the wardrobe's subcategories almost as often as today (accepted: 31/32 vs
+  32/32; a partly visible backpack is missed, issue #20).
 
 **Out of scope**
 
@@ -110,7 +111,8 @@ sequenceDiagram
 - Does: writes the outfit-photo analysis prompt.
 - Called by: `analyzeOutfit` in `lib/llm/outfit.ts` (1 Claude call per outfit photo).
 - In → out: unchanged (`types: string[] → string`).
-- Change: after the line that lists the wardrobe types, adds "Choose the type by these rules:" and the rules text.
+- Change: ends with `Each type is "category/subcategory".` and the rules text (which starts "Choose the
+  subcategory by these rules:").
 
 **`pipeline/import_wardrobe.py`: changed**
 
@@ -177,10 +179,10 @@ sequenceDiagram
 
 | What can fail                                                                         | Effect                                                                  | How it's handled                                                                                 |
 | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Rules help tagging but hurt outfit photos (different prompt, maybe a different model) | Outfit pieces get a wrong type, matching looks in the wrong subcategory | Check on the saved outfits before and after: the pieces the user confirmed are the right answers |
+| Rules help tagging but hurt outfit photos (different prompt, maybe a different model) | Outfit pieces get a wrong type, matching looks in the wrong subcategory | Checked on the 8 saved outfits (2 runs): 32/32 without, 30-31/32 with; a partly visible backpack is missed. Accepted; issue #20 |
 | The two prompts drift apart                                                           | Wardrobe and outfit photos disagree                                     | One file; a test checks both prompts contain its text                                            |
 | Rules file missing when tagging                                                       | Tags made without rules                                                 | `tagger.py` stops with an error instead of tagging                                               |
-| Re-tag stops halfway (network)                                                        | Some items have new tags, some old                                      | Each item is updated on its own; running it again finishes the rest                              |
+| Re-tag stops halfway (network) | Some items have new tags, some old | Each item is saved on its own, so nothing is lost; running it again re-tags all items (204 calls) |
 | A future folder has no rule                                                           | Claude falls back to the name alone                                     | Accepted; add a rule when an eval shows a problem                                                |
 
 ## 7 Code Impact

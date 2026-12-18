@@ -2,7 +2,9 @@
 
 import base64
 import io
+import json
 import os
+from pathlib import Path
 
 import anthropic
 from dotenv import load_dotenv
@@ -24,6 +26,19 @@ load_dotenv()
 
 MODEL = os.getenv("TAG_MODEL", "claude-haiku-5-5")
 MAX_SIDE = 800  # resize before sending: fewer pixels = fewer tokens
+
+# The user's subcategory rules: one file, also read by the web app's outfit-photo prompt, so both pick subcategories
+# the same way. It lives in web/ because the deployed web app is built from web/ only.
+RULES_PATH = Path(__file__).resolve().parent.parent / "web" / "src" / "lib" / "subcategoryRules.json"
+
+
+def read_rules(path: Path = RULES_PATH) -> str:
+    """The rules text. Stops if the file can't be read: tags made without the rules would be quietly worse."""
+    try:
+        return json.loads(path.read_text())["rules"]
+    except (OSError, ValueError, KeyError) as e:
+        raise SystemExit(f"Can't read the subcategory rules from {path}: {e}") from e
+
 
 TAXONOMY_TEXT = "; ".join(f"{c}: {', '.join(subs)}" for c, subs in TAXONOMY.items())
 WARMTH_TEXT = "; ".join(f"{k} = {v}" for k, v in WARMTH.items()) + ". " + WARMTH_RULE
@@ -68,6 +83,7 @@ TAG_TOOL = {
 PROMPT = (
     "This is a product photo of one clothing item or accessory from my wardrobe. "
     "Tag it by calling save_tags. Choose the single best category and a subcategory that belongs to it."
+    "\n\n" + read_rules()
 )
 
 client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from .env

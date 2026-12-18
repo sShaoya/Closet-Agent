@@ -7,7 +7,7 @@ Postgres from `conftest.py`). Group 4 calls real Claude: say the number of calls
 
 ## 1. Shared rules file and the tagger
 
-- [ ] 1.1 Rules file and `read_rules` (cases 1, 4)
+- [x] 1.1 Rules file and `read_rules` (cases 1, 4)
   - Files: new `closet-agent/web/src/lib/subcategoryRules.json`; `closet-agent/pipeline/tagger.py`;
     `closet-agent/pipeline/tests/test_tagger.py`
   - Interfaces: produces `RULES_PATH: Path` (= `closet-agent/web/src/lib/subcategoryRules.json`) and
@@ -21,7 +21,7 @@ Postgres from `conftest.py`). Group 4 calls real Claude: say the number of calls
   - Code: the JSON's `rules` value is the text of `experiments.md` "Rules v3", word for word (starting at "Choose the
     subcategory by these rules:"). `read_rules` turns a missing or unreadable file into `SystemExit` naming the path.
 
-- [ ] 1.2 Tagging prompt includes the rules (case 2)
+- [x] 1.2 Tagging prompt includes the rules (case 2)
   - Files: `closet-agent/pipeline/tagger.py`; `closet-agent/pipeline/tests/test_tagger.py`
   - Interfaces: consumes `read_rules` (1.1); `PROMPT: str` keeps its name (used by `tag_image`)
   - Failing test first: `test_prompt_ends_with_the_shared_rules`: `PROMPT.endswith(read_rules())` and
@@ -30,19 +30,19 @@ Postgres from `conftest.py`). Group 4 calls real Claude: say the number of calls
 
 ## 2. Outfit-photo prompt
 
-- [ ] 2.1 `analyzeOutfitPrompt` includes the same rules (case 3)
+- [x] 2.1 `analyzeOutfitPrompt` includes the same rules (case 3)
   - Files: `closet-agent/web/src/lib/llm/prompts/outfit.ts`; `closet-agent/web/tests/llm-outfit.test.ts`
   - Interfaces: `analyzeOutfitPrompt(types: string[]): string` unchanged; imports `{ rules }` from
     `@/lib/subcategoryRules.json`
   - Failing test first: `"analyze prompt adds the shared subcategory rules after the types"`: the prompt for
     `["upper_body/fleece", "upper_body/sweater"]` contains `rules` (from the JSON) word for word, and
     `indexOf(rules) > indexOf("(upper_body/fleece, upper_body/sweater)")`
-  - Code: after the sentence that lists the types, add `"Choose the type by these rules:"` and the rules text. The
+  - Code: end the prompt with `Each type is "category/subcategory".` and the rules text. The
     existing test "analyze prompt lists the wardrobe types" still passes.
 
 ## 3. Re-tag existing items in place
 
-- [ ] 3.1 `db.update_item_tags` (case 5)
+- [x] 3.1 `db.update_item_tags` (case 5)
   - Files: `closet-agent/pipeline/db.py`; `closet-agent/pipeline/tests/test_db.py`
   - Interfaces: produces `update_item_tags(conn, item_id: int, tags: dict) -> None` (commits)
   - Failing test first: `test_update_item_tags_replaces_tags_only`: insert `wardrobe/shoes/a.png` (folder
@@ -51,7 +51,7 @@ Postgres from `conftest.py`). Group 4 calls real Claude: say the number of calls
     `item_type` `"chelsea boots"`
   - Code: one `UPDATE items SET category, subcategory, tags WHERE id`.
 
-- [ ] 3.2 `import_wardrobe.py --retag` (cases 6, 7, 8)
+- [x] 3.2 `import_wardrobe.py --retag` (cases 6, 7, 8)
   - Files: `closet-agent/pipeline/import_wardrobe.py`; `closet-agent/pipeline/tests/test_import_wardrobe.py`
   - Interfaces: consumes `db.list_items`, `db.update_item_tags`, `tag_image`; produces
     `retag_all(model: str) -> None` and the `--retag` flag
@@ -66,31 +66,41 @@ Postgres from `conftest.py`). Group 4 calls real Claude: say the number of calls
 
 ## 4. Real runs (Claude calls, real data)
 
-- [ ] 4.1 Outfit-photo check before and after (case 11)
+- [x] 4.1 Outfit-photo check before and after (case 11)
   - One-off script in the session scratchpad (not committed): for each saved outfit, load its photo, call
     `analyzeOutfit` with today's prompt and with the rules, and count confirmed pieces whose type equals their
     item's `category/subcategory`. Say the call count first (2 × number of saved outfits, `OOTD_MODEL`).
   - Done when: "with rules" ≥ "without rules"; numbers go in the final report.
+  - Result: not met (32/32 without, 30 and 31/32 with). The user accepted it; follow-up in issue #20. See
+    `experiments.md`.
 
-- [ ] 4.2 Eval before and after (case 10)
+- [x] 4.2 Eval before and after (case 10)
   - Back up `pipeline/eval_runs/claude-haiku-5-5.json`; note the noise baseline from `experiments.md`; run
     `evaluate.py --refresh` (119 calls); compare subcategory, main colour and pattern with the baseline.
   - Done when: subcategory not lower; main colour and pattern within ±4 photos of the baseline.
+  - Result: met. Subcategory 98.3% → 100% (119/119); main colour 86.6% → 87.4% (+1 photo); pattern 95.0% → 95.0%.
+    119 calls, $0.05.
 
-- [ ] 4.3 Re-tag the cloud wardrobe (cases 9, 6 for real)
+- [x] 4.3 Re-tag the cloud wardrobe (cases 9, 6 for real)
   - Back up the `items` table to `database/items-backup-<date>-retag.json`; note item and outfit-link counts;
     run `import_wardrobe.py --retag` (204 calls); then `import_wardrobe.py --report`.
   - Done when: same item and link counts; subcategory ≥ 203/204; fleece cardigan = fleece, denim shorts = shorts,
     backless clogs = sandal.
+  - Result: met. 204 items, same ids and paths, 32 outfit links unchanged (read back through a new connection);
+    subcategory 204/204; 2 items changed (fleece cardigan, sherpa coat → fleece). 204 calls, $0.085. Backup:
+    `database/items-backup-20261217-retag.json`.
 
 ## 5. Verification
 
-- [ ] 5.1 In the app (cases 12, 13)
-  - Wardrobe page on the real data: the fleece cardigan under Fleece, clogs under Sandal, denim shorts under Shorts.
-  - With the `verify-closet-agent` skill (local app, copy of the data): send an outfit photo with the fleece
-    cardigan; its row says fleece and suggests the cardigan. Screenshots as evidence.
+- [x] 5.1 Wardrobe page on the real data (case 12)
+  - The fleece cardigan under Fleece, clogs under Sandal, denim shorts under Shorts.
+  - Result: checked by the user in the live app on 2026-12-17 (the page reads the re-tagged cloud data; no deploy
+    needed).
 
 ## Workflow follow-up
+
+- Outfit photo with the fleece cardigan (case 13): its row says fleece and suggests the cardigan. Moved here by the
+  user on 2026-12-17: it needs a new photo and the deploy. Do it right after the deploy.
 
 - The outfit-photo prompt reaches the phone app only after the next deploy (`closet-agent/DEPLOY.md`); ask first.
 - Reviewer agent on the branch, then archive; colours and pattern continue in `improve-color-pattern-accuracy`.

@@ -58,3 +58,26 @@ SHOES - shape first:
 - sneaker = casual canvas or leather sneakers.
 - leather_shoes = any other low-cut, closed leather shoe (derbies, loafers, Mary Janes, slip-on flats).
 ```
+
+## Outfit-photo check (task 4.1, claude-opus-5-5)
+
+8 saved outfits, 32 confirmed items; counted items whose true type was among the detected pieces.
+
+| Run | Without rules | With rules |
+| --- | --- | --- |
+| 1 | 32/32 | 30/32: chore jacket → coat, backpack missing |
+| 2 | 32/32 | 31/32: backpack missing |
+
+Jacket → coat in 1 of 2 runs: noise (the photo ends at the waist, so length can't be seen). The backpack (only its
+straps visible) is missing in 2 of 2 runs with the rules: the longer prompt makes Claude list fewer borderline pieces.
+The user accepted this (2026-12-17); the fix for partly visible accessories is issue #20, a separate change.
+(The check ran 3 times in total, 48 calls: run 1 was run twice by mistake.)
+
+## Eval with the shipped prompt (task 4.2)
+
+`evaluate.py --refresh`, 119 labeled photos, $0.05: subcategory 98.3% → **100%**; main colour 86.6% → 87.4% (+1 photo,
+within noise); pattern 95.0% → 95.0%.
+
+## Re-tag of the cloud wardrobe (task 4.3)
+
+204 items tagged again with the shipped prompt ($0.085): subcategory 204/204; same ids, paths and 32 outfit links.

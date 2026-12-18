@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { analysisSchema, matchSchema } from "@/lib/llm/outfit";
 import { analyzeOutfitPrompt, matchItemPrompt } from "@/lib/llm/prompts/outfit";
 import { schemaErrors } from "@/lib/llm/validate";
+import { rules } from "@/lib/subcategoryRules.json";
 import { makeItem } from "./helpers/tempData";
 
 describe("analysisSchema", () => {
@@ -36,6 +37,11 @@ describe("matchSchema", () => {
 describe("prompts", () => {
   it("analyze prompt lists the wardrobe types", () => {
     expect(analyzeOutfitPrompt(["upper_body/coat", "shoes"])).toContain("(upper_body/coat, shoes)");
+  });
+  it("analyze prompt adds the shared subcategory rules after the types", () => {
+    const p = analyzeOutfitPrompt(["upper_body/fleece", "upper_body/sweater"]);
+    expect(p).toContain(rules);
+    expect(p.indexOf(rules)).toBeGreaterThan(p.indexOf("(upper_body/fleece, upper_body/sweater)"));
   });
   it("match prompt describes the worn piece", () => {
     const p = matchItemPrompt({ item_type: "denim jacket", colors: ["blue", "white"], description: "Cropped, silver buttons." });

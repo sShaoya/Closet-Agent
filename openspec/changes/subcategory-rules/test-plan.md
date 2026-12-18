@@ -18,9 +18,10 @@
 
 **Manual checks**
 
-- [ ] Wardrobe page (real app, after the re-tag): the striped fleece cardigan is under Fleece, backless clogs under
+- [x] Wardrobe page (real app, after the re-tag): the striped fleece cardigan is under Fleece, backless clogs under
       Sandal, denim shorts under Shorts (case 12)
-- [ ] Send a photo of yourself wearing the fleece cardigan: its row says fleece and suggests the cardigan (case 13)
+- [ ] Send a photo of yourself wearing the fleece cardigan: its row says fleece and suggests the cardigan (case 13).
+      After the deploy (moved to Workflow follow-up in tasks.md).
 
 ## For the builder
 
