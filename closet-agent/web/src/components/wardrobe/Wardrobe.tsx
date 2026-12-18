@@ -22,7 +22,7 @@ export default async function Wardrobe({ searchParams }: { searchParams: PagePro
   }
   const group = groups.find((g) => g.category === category) ?? groups[0];
   const sub = group.subcategories.find((s) => s.subcategory === subcategory);
-  const isFlat = isFlatCategory(group, tax); // e.g. shoes, dress: no subfolders, so no subcategory level
+  const isFlat = isFlatCategory(group, tax); // e.g. dress: no subfolders, so no subcategory level
 
   return (
     <div className="pb-10">

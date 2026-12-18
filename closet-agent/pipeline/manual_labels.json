@@ -378,20 +378,6 @@
       "autumn"
     ]
   },
-  "wardrobe/upper_body/tops/10B8F9D7-6936-564C-A475-354629AF849E.png": {
-    "category": "upper_body",
-    "subcategory": "tops",
-    "item_type": "",
-    "colors": [
-      "white"
-    ],
-    "pattern": "solid",
-    "material": "cotton",
-    "formality": "casual",
-    "seasons": [
-      "summer"
-    ]
-  },
   "wardrobe/upper_body/tops/69E1ABC8-128B-5FC0-8AFC-05F28990FE19.png": {
     "category": "upper_body",
     "subcategory": "tops",
@@ -531,23 +517,6 @@
     "formality": "casual",
     "seasons": [
       "spring",
-      "autumn"
-    ]
-  },
-  "wardrobe/shoes/184929A4-DEE4-5C62-9B2A-AAE8E3F977C6.png": {
-    "category": "shoes",
-    "subcategory": "shoes",
-    "item_type": "",
-    "colors": [
-      "blue",
-      "white"
-    ],
-    "pattern": "solid",
-    "material": "canvas",
-    "formality": "casual",
-    "seasons": [
-      "spring",
-      "summer",
       "autumn"
     ]
   },
@@ -829,20 +798,6 @@
       "summer"
     ]
   },
-  "wardrobe/upper_body/hoodie/81FA517D-FD55-54BD-8836-3B7F9E79B75D.png": {
-    "category": "upper_body",
-    "subcategory": "hoodie",
-    "item_type": "UV Protect",
-    "colors": [
-      "white"
-    ],
-    "pattern": "solid",
-    "material": "cotton",
-    "formality": "casual",
-    "seasons": [
-      "summer"
-    ]
-  },
   "wardrobe/upper_body/blazer/CA9ED328-2E98-5420-949C-24F75AFD5662.png": {
     "category": "upper_body",
     "subcategory": "blazer",
@@ -855,21 +810,6 @@
     "formality": "smart casual",
     "seasons": [
       "autumn",
-      "winter"
-    ]
-  },
-  "wardrobe/upper_body/fleece/86D63F15-0A95-5C84-8744-4DAD93A94D7F.png": {
-    "category": "upper_body",
-    "subcategory": "fleece",
-    "item_type": "",
-    "colors": [
-      "black",
-      "purple"
-    ],
-    "pattern": "patterned",
-    "material": "fleece",
-    "formality": "casual",
-    "seasons": [
       "winter"
     ]
   },
@@ -912,20 +852,6 @@
     "pattern": "solid",
     "material": "cotton",
     "formality": "casual",
-    "seasons": [
-      "winter"
-    ]
-  },
-  "wardrobe/upper_body/coat/1CC79804-B9FC-5530-AF20-6EC8BC1AF3DE.png": {
-    "category": "upper_body",
-    "subcategory": "coat",
-    "item_type": "",
-    "colors": [
-      "blue"
-    ],
-    "pattern": "solid",
-    "material": "wool",
-    "formality": "smart casual",
     "seasons": [
       "winter"
     ]
@@ -973,20 +899,6 @@
       "winter"
     ]
   },
-  "wardrobe/upper_body/coat/7814F2ED-FA33-5880-9DF7-3D706A45B77D.png": {
-    "category": "upper_body",
-    "subcategory": "coat",
-    "item_type": "",
-    "colors": [
-      "yellow"
-    ],
-    "pattern": "solid",
-    "material": "fleece",
-    "formality": "casual",
-    "seasons": [
-      "winter"
-    ]
-  },
   "wardrobe/upper_body/coat/7B1B609A-850A-548E-BF5F-60B736923776.png": {
     "category": "upper_body",
     "subcategory": "coat",
@@ -1013,21 +925,6 @@
     "formality": "smart casual",
     "seasons": [
       "winter"
-    ]
-  },
-  "wardrobe/upper_body/coat/D9F33786-4B00-53A0-B211-3D013ADD1344.png": {
-    "category": "upper_body",
-    "subcategory": "coat",
-    "item_type": "",
-    "colors": [
-      "green"
-    ],
-    "pattern": "solid",
-    "material": "cotton",
-    "formality": "casual",
-    "seasons": [
-      "summer",
-      "autumn"
     ]
   },
   "wardrobe/upper_body/coat/EA9E455C-1F8E-58B8-A000-B09A47DA287C.png": {
@@ -1308,74 +1205,6 @@
       "summer"
     ]
   },
-  "wardrobe/shoes/24EA85CA-1877-55E8-9410-FA6368C03861.png": {
-    "category": "shoes",
-    "subcategory": "shoes",
-    "item_type": "boots",
-    "colors": [
-      "black"
-    ],
-    "pattern": "solid",
-    "material": "leather",
-    "formality": "casual",
-    "seasons": [
-      "winter"
-    ]
-  },
-  "wardrobe/shoes/2F733C0B-9760-55B7-93F0-04DB6C93B952.png": {
-    "category": "shoes",
-    "subcategory": "shoes",
-    "item_type": "",
-    "colors": [
-      "white"
-    ],
-    "pattern": "solid",
-    "material": "leather",
-    "formality": "smart casual",
-    "seasons": [
-      "spring",
-      "summer",
-      "autumn"
-    ]
-  },
-  "wardrobe/shoes/3AAD4118-7854-5DDE-9811-30DBFBB691F7.png": {
-    "category": "shoes",
-    "subcategory": "shoes",
-    "item_type": "",
-    "colors": [
-      "black"
-    ],
-    "pattern": "solid",
-    "material": "cotton",
-    "formality": "athletic",
-    "seasons": []
-  },
-  "wardrobe/shoes/81050774-FBC4-5CFB-B2EE-B0B95F360691.png": {
-    "category": "shoes",
-    "subcategory": "shoes",
-    "item_type": "sandal",
-    "colors": [
-      "brown"
-    ],
-    "pattern": "solid",
-    "material": "suede",
-    "formality": "casual",
-    "seasons": [
-      "summer"
-    ]
-  },
-  "wardrobe/shoes/B381762C-EA77-5434-B063-A8120862DA9A.png": {
-    "category": "shoes",
-    "subcategory": "shoes",
-    "item_type": "",
-    "colors": [
-      "yellow"
-    ],
-    "pattern": "solid",
-    "material": "cotton",
-    "formality": "casual",
-    "seasons": []
-  },
   "wardrobe/upper_body/t-shirt/C1427D51-1794-5996-AE5C-78052E50B3A0.png": {
     "category": "upper_body",
     "subcategory": "t-shirt",
@@ -1535,6 +1364,277 @@
     "item_type": "",
     "colors": [
       "green"
+    ],
+    "pattern": "solid",
+    "material": "cotton",
+    "formality": "casual",
+    "seasons": [
+      "summer"
+    ]
+  },
+  "wardrobe/accessories/hats/4FB56EB2-B109-54F2-AF76-F4D36614A89B.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "beanie",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/accessories/hats/6F890731-8E31-52D0-BDA8-21DE0E137084.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "beanie",
+    "colors": [
+      "red",
+      "white"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/accessories/hats/8105AE14-A273-5F06-9B06-F1EE229A2A46.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "beanie",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/accessories/hats/EDBA0B90-3FFA-507A-82A7-44E942778327.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "beanie",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/accessories/hats/EE304AD0-2DBD-546D-9799-6BA8E1FA84F6.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "",
+    "colors": [
+      "black",
+      "yellow"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/accessories/hats/12A37D13-AED4-5C0F-AA8A-F156C7677C90.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "beanie",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/accessories/hats/131EB83E-3773-526C-AB25-410AA900A963.png": {
+    "category": "accessories",
+    "subcategory": "hats",
+    "item_type": "",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/dress/CE98F1EA-71EA-5D84-8743-9AA493C2DAD2.png": {
+    "category": "dress",
+    "subcategory": "dress",
+    "item_type": "",
+    "colors": [
+      "orange"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/dress/D54A4D89-23CD-503E-99A8-0BBBCF1E1579.png": {
+    "category": "dress",
+    "subcategory": "dress",
+    "item_type": "",
+    "colors": [
+      "white",
+      "black"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/dress/DA981A5C-C565-5BA9-BDE9-F17C119C95CC.png": {
+    "category": "dress",
+    "subcategory": "dress",
+    "item_type": "",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/dress/EDDF7887-63DC-58BA-8D82-B29E6250636F.png": {
+    "category": "dress",
+    "subcategory": "dress",
+    "item_type": "",
+    "colors": [
+      "yellow"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/jeans/9211843E-5A24-5ABF-B88F-B0D1BFC435B4.png": {
+    "category": "lower_body",
+    "subcategory": "jeans",
+    "item_type": "straight jeans",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/jeans/A41BEBD7-C69E-58EB-91A3-9B1FE68C31C3.png": {
+    "category": "lower_body",
+    "subcategory": "jeans",
+    "item_type": "wide-leg jeans",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/sneaker/184929A4-DEE4-5C62-9B2A-AAE8E3F977C6.png": {
+    "category": "shoes",
+    "subcategory": "sneaker",
+    "item_type": "",
+    "colors": [
+      "blue",
+      "white"
+    ],
+    "pattern": "solid",
+    "material": "canvas",
+    "formality": "casual",
+    "seasons": [
+      "spring",
+      "summer",
+      "autumn"
+    ]
+  },
+  "wardrobe/shoes/boots/24EA85CA-1877-55E8-9410-FA6368C03861.png": {
+    "category": "shoes",
+    "subcategory": "boots",
+    "item_type": "boots",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid",
+    "material": "leather",
+    "formality": "casual",
+    "seasons": [
+      "winter"
+    ]
+  },
+  "wardrobe/shoes/sandal/81050774-FBC4-5CFB-B2EE-B0B95F360691.png": {
+    "category": "shoes",
+    "subcategory": "sandal",
+    "item_type": "sandal",
+    "colors": [
+      "brown"
+    ],
+    "pattern": "solid",
+    "material": "suede",
+    "formality": "casual",
+    "seasons": [
+      "summer"
+    ]
+  },
+  "wardrobe/shoes/sneaker/B381762C-EA77-5434-B063-A8120862DA9A.png": {
+    "category": "shoes",
+    "subcategory": "sneaker",
+    "item_type": "",
+    "colors": [
+      "yellow"
+    ],
+    "pattern": "solid",
+    "material": "cotton",
+    "formality": "casual",
+    "seasons": []
+  },
+  "wardrobe/shoes/sandal/89F80976-ADDA-5FD1-92F8-76CE07DE8C99.png": {
+    "category": "shoes",
+    "subcategory": "sandal",
+    "item_type": "",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/vest/10B8F9D7-6936-564C-A475-354629AF849E.png": {
+    "category": "upper_body",
+    "subcategory": "vest",
+    "item_type": "",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid",
+    "material": "cotton",
+    "formality": "casual",
+    "seasons": [
+      "summer"
+    ]
+  },
+  "wardrobe/shoes/leather_shoes/2F733C0B-9760-55B7-93F0-04DB6C93B952.png": {
+    "category": "shoes",
+    "subcategory": "leather_shoes",
+    "item_type": "",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid",
+    "material": "leather",
+    "formality": "smart casual",
+    "seasons": [
+      "spring",
+      "summer",
+      "autumn"
+    ]
+  },
+  "wardrobe/shoes/running_shoes/3AAD4118-7854-5DDE-9811-30DBFBB691F7.png": {
+    "category": "shoes",
+    "subcategory": "running_shoes",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid",
+    "material": "cotton",
+    "formality": "athletic",
+    "seasons": []
+  },
+  "wardrobe/upper_body/fleece/black-fleece-cardigan-purple-stripes.png": {
+    "category": "upper_body",
+    "subcategory": "fleece",
+    "item_type": "",
+    "colors": [
+      "black",
+      "purple"
+    ],
+    "pattern": "patterned",
+    "material": "fleece",
+    "formality": "casual",
+    "seasons": [
+      "winter"
+    ]
+  },
+  "wardrobe/upper_body/fleece/7814F2ED-FA33-5880-9DF7-3D706A45B77D.png": {
+    "category": "upper_body",
+    "subcategory": "fleece",
+    "item_type": "",
+    "colors": [
+      "yellow"
+    ],
+    "pattern": "solid",
+    "material": "fleece",
+    "formality": "casual",
+    "seasons": [
+      "winter"
+    ]
+  },
+  "wardrobe/upper_body/hoodie/white-hoodie.png": {
+    "category": "upper_body",
+    "subcategory": "hoodie",
+    "item_type": "UV Protect",
+    "colors": [
+      "white"
     ],
     "pattern": "solid",
     "material": "cotton",

@@ -9,7 +9,8 @@
     ],
     "ask": [
       "Bash(*import_wardrobe.py*)",
-      "Bash(*tagger.py*)",
+      "Bash(*/tagger.py*)",
+      "Bash(* tagger.py*)",
       "Bash(*evaluate.py*--refresh*)",
       "Bash(*npm run eval*--refresh*)"
     ]

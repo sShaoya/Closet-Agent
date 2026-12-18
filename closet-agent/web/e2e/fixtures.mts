@@ -7,7 +7,8 @@ const ymd = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 // Every category has items. Upper and Lower body have several subcategory tiles; Accessories has one subfolder
-// (still tiles, not flat). Flat categories (dress, shoes) have no subfolder, like the real wardrobe.
+// (still tiles, not flat). Flat categories have no subfolder: dress, like the real wardrobe, and shoes (flat only here;
+// the real shoes/ has subfolders), so two categories are flat.
 // `folder` (optional) is where the photo is stored when it differs from the tag: the blazer sits in tops/.
 export const ITEMS: { category: string; subcategory: string; itemType: string; color: string; folder?: string }[] = [
   { category: "upper_body", subcategory: "coat", itemType: "wool coat", color: "#4b5563" },

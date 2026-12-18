@@ -1,3 +1,5 @@
+import json
+
 import db
 import psycopg
 import pytest
@@ -31,6 +33,23 @@ def test_insert_and_list_items(conn):
     assert saved == [
         {"id": item_id, "image_path": "wardrobe/shoes/a.png", "category": "shoes", "subcategory": "shoes", "tags": TAGS}
     ]
+
+
+def test_update_item_tags_replaces_tags_only(conn):
+    item_id = db.insert_item(conn, "wardrobe/shoes/a.png", "shoes", "shoes", TAGS)
+    other_id = db.insert_item(conn, "wardrobe/shoes/b.png", "shoes", "shoes", TAGS)
+    db.update_item_tags(conn, item_id, {**TAGS, "category": "accessories", "subcategory": "bags", "item_type": "tote"})
+    conn.close()
+    with db.connect() as reader:  # a new connection: sees the change only if update_item_tags committed it
+        rows = {r["id"]: r for r in reader.execute("SELECT * FROM items").fetchall()}
+    row = rows[item_id]
+    assert row["image_path"] == "wardrobe/shoes/a.png"
+    assert (row["folder_category"], row["folder_subcategory"]) == ("shoes", "shoes")  # the folder never changes
+    assert (row["category"], row["subcategory"]) == ("accessories", "bags")
+    assert json.loads(row["tags"])["item_type"] == "tote"
+    other = rows[other_id]  # only the given item changes
+    assert (other["category"], other["subcategory"]) == ("shoes", "shoes")
+    assert json.loads(other["tags"])["item_type"] == "white sneakers"
 
 
 def test_connect_never_prepares_statements(conn):

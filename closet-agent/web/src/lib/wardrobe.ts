@@ -24,7 +24,7 @@ export const COLOR_FAMILIES = [
 ];
 
 /** Categories -> subcategories from the imported items' folders, in CATEGORY_ORDER (unknown categories last),
- * subcategories sorted. A flat folder (no subfolders, e.g. shoes) has itself as its only subcategory. */
+ * subcategories sorted. A flat folder (no subfolders, e.g. dress) has itself as its only subcategory. */
 export function taxonomyFrom(folders: { category: string; subcategory: string }[]): Taxonomy {
   const subsByCat = new Map<string, Set<string>>();
   for (const f of folders) subsByCat.set(f.category, (subsByCat.get(f.category) ?? new Set()).add(f.subcategory));
@@ -39,7 +39,7 @@ export async function taxonomy(): Promise<Taxonomy> {
   return taxonomyFrom(await listFolders());
 }
 
-/** "category/subcategory" names Claude may answer with ("shoes" alone when a category has no subfolders). */
+/** "category/subcategory" names Claude may answer with ("dress" alone when a category has no subfolders). */
 export function wardrobeTypes(tax: Taxonomy): string[] {
   return tax.flatMap((t) => t.subcategories.map((s) => (s === t.category ? t.category : `${t.category}/${s}`)));
 }

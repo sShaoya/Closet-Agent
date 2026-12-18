@@ -44,6 +44,16 @@ def insert_item(conn: psycopg.Connection, image_path: str, folder_category: str,
     return row["id"]
 
 
+def update_item_tags(conn: psycopg.Connection, item_id: int, tags: dict) -> None:
+    """Replace one item's tags (and the predicted category/subcategory). Its id, photo and folder stay, so the
+    outfits it belongs to keep it."""
+    conn.execute(
+        "UPDATE items SET category = %s, subcategory = %s, tags = %s WHERE id = %s",
+        (tags["category"], tags["subcategory"], json.dumps(tags), item_id),
+    )
+    conn.commit()
+
+
 def list_items(conn: psycopg.Connection) -> list[dict]:
     """All wardrobe items with their tags, as plain dicts."""
     rows = conn.execute("SELECT id, image_path, category, subcategory, tags FROM items ORDER BY id").fetchall()

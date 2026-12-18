@@ -1,5 +1,9 @@
 // Prompts for the outfit photo flow (lib/llm/outfit.ts).
 
+// The user's subcategory rules, the same text the wardrobe tagger (pipeline/tagger.py) uses, so a worn piece gets the
+// subcategory its wardrobe item has and matching looks in the right place.
+import { rules as SUBCATEGORY_RULES } from "@/lib/subcategoryRules.json";
+
 /** Step 1: is this an outfit photo, and which pieces are worn? `types` = the wardrobe's "category/subcategory" names. */
 export function analyzeOutfitPrompt(types: string[]): string {
   return `This photo was sent to a wardrobe app to log an outfit of the day (OOTD).
@@ -16,7 +20,9 @@ If it is: message_if_not = "", and list every clothing item and accessory the pe
 visible. For each: type = the closest of the user's wardrobe types (${types.join(", ")}); item_type = a few words \
 (e.g. "wide-leg denim bermuda shorts"); colors = 1-2 main colour families, most dominant first; description = one \
 sentence with distinguishing details (cut, length, collar, closures, logos, texture) to recognise the exact item. \
-Skip jewellery, glasses, and anything that fits none of the types.`;
+Skip jewellery, glasses, and anything that fits none of the types.
+
+Each type is "category/subcategory". ${SUBCATEGORY_RULES}`;
 }
 
 /** Step 2, per worn piece: which of the candidate wardrobe photos (sent after this text) is it? */

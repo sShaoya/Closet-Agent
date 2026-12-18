@@ -8,6 +8,7 @@ Usage:
     python import_wardrobe.py --limit 5     # try a few first
     python import_wardrobe.py               # import everything (skips items already in the DB)
     python import_wardrobe.py --report      # only print the accuracy report
+    python import_wardrobe.py --retag       # tag every stored item again, e.g. after a prompt change
 """
 
 import argparse
@@ -73,6 +74,30 @@ def import_all(root: Path, limit: int | None, model: str):
     conn.close()
 
 
+def retag_all(model: str):
+    """Tag every stored item again with the current prompt (e.g. after the rules change). Each item keeps its id,
+    photo and folder, so its outfits keep it; only its tags change. Each item is saved on its own, so a run that stops
+    loses nothing; running it again re-tags all items. Photos are not uploaded again: they haven't changed."""
+    conn = db.connect()
+    items = db.list_items(conn)
+    done, tokens_in, tokens_out = 0, 0, 0
+    for item in items:
+        path = item["image_path"]
+        try:
+            tags, usage = tag_image(str(DATA_DIR / path), model=model)
+        except TAG_ERRORS as e:  # keep the old tags and go on
+            print(f"❌ {path}: {e}")
+            continue
+        db.update_item_tags(conn, item["id"], tags)
+        tokens_in += usage.input_tokens
+        tokens_out += usage.output_tokens
+        done += 1
+    p_in, p_out = PRICES.get(model, (0, 0))
+    cost = tokens_in / 1e6 * p_in + tokens_out / 1e6 * p_out
+    print(f"\nRe-tagged {done} of {len(items)} items · {tokens_in:,} in / {tokens_out:,} out tokens · ≈ ${cost:.4f}")
+    conn.close()
+
+
 def report():
     conn = db.connect()
     rows = conn.execute("SELECT image_path, folder_category, folder_subcategory, category, subcategory FROM items").fetchall()
@@ -92,14 +117,24 @@ def report():
     conn.close()
 
 
-if __name__ == "__main__":
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--wardrobe", default=WARDROBE_DIR, type=Path)
+    ap.add_argument("--wardrobe", type=Path)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--report", action="store_true")
-    args = ap.parse_args()
+    ap.add_argument("--retag", action="store_true", help="tag every stored item again (1 Claude call each)")
+    args = ap.parse_args(argv)
+    if args.retag and (args.limit is not None or args.wardrobe is not None):
+        ap.error("--retag re-tags every stored item; it can't be combined with --limit or --wardrobe")
+    args.wardrobe = args.wardrobe or WARDROBE_DIR
+    return args
 
-    if not args.report:
+
+if __name__ == "__main__":
+    args = parse_args()
+    if args.retag:
+        retag_all(args.model)
+    elif not args.report:
         import_all(args.wardrobe, args.limit, args.model)
     report()
