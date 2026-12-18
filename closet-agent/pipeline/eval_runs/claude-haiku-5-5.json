@@ -2,13 +2,13 @@
   "wardrobe/accessories/bags/48488CC1-A65B-5517-A76E-3D932AF16634.png": {
     "category": "accessories",
     "subcategory": "bags",
-    "item_type": "crescent shoulder bag",
+    "item_type": "crossbody sling bag with zip",
     "colors": [
       "white"
     ],
     "pattern": "solid",
     "warmth": 0,
-    "description": "Large crescent-shaped cream nylon crossbody bag with a long adjustable shoulder strap with a slider buckle, and a zip closure along the top curved edge."
+    "description": "Large half-moon shaped cream nylon sling bag with a long adjustable single shoulder strap with a slider buckle and a zipper along the top edge."
   },
   "wardrobe/accessories/bags/49A19A7D-23E0-5FB9-BDA4-D3C57EECAA79.png": {
     "category": "accessories",
@@ -20,29 +20,29 @@
     ],
     "pattern": "patterned",
     "warmth": 0,
-    "description": "Red canvas tote with a large black serif letter \"A\" printed across the front, long black shoulder straps, and an open top with no visible closure."
+    "description": "Red canvas tote with a large black serif letter \"A\" printed across the front, black shoulder straps, and an open top with a flat rectangular shape."
   },
   "wardrobe/accessories/bags/5728868C-2625-5B72-BEE7-97CB61109B10.png": {
     "category": "accessories",
     "subcategory": "bags",
-    "item_type": "cotton tote bag",
+    "item_type": "canvas tote bag",
     "colors": [
       "blue"
     ],
     "pattern": "patterned",
     "warmth": 0,
-    "description": "Bright blue canvas tote with long flat shoulder handles and a large light-blue 3D-style \"BC!NR\" logo printed across the front."
+    "description": "Bright cobalt blue cotton tote with long flat double handles and a large light-blue 'BC!NR' 3D-style block logo printed across the front."
   },
   "wardrobe/accessories/bags/5DA9B477-7FCA-53E1-8C5C-F87692004116.png": {
     "category": "accessories",
     "subcategory": "bags",
-    "item_type": "backpack with top carry handles",
+    "item_type": "backpack with top handles",
     "colors": [
       "green"
     ],
-    "pattern": "solid",
+    "pattern": "patterned",
     "warmth": 0,
-    "description": "Olive green rectangular backpack with double top carry handles, a front zip pocket, and a round red-and-white Fj\u00e4llr\u00e4ven K\u00e5nken fox logo patch on the front."
+    "description": "Olive green rectangular backpack with two top carry handles, a front zip pocket, and a round white-rimmed red fox logo patch with \"FJ\u00c4LLR\u00c4VEN K\u00c5NKEN\" lettering on the front, plus a small zip pull at the top."
   },
   "wardrobe/accessories/bags/69A52F27-B8C8-58DD-876E-1D2EFE2FF782.png": {
     "category": "accessories",
@@ -53,7 +53,7 @@
     ],
     "pattern": "solid",
     "warmth": 0,
-    "description": "Black coated-finish half-moon sling bag with a long adjustable crossbody strap, a top zip closure with a zip pull tab, and a front exterior zip pocket."
+    "description": "Black coated, smooth-finish half-moon sling bag with a long adjustable crossbody strap, a main zip along the top edge, and a front zip pocket with a zip pull."
   },
   "wardrobe/accessories/bags/77C50D45-ED5A-589C-A331-C1C6AB0576CF.png": {
     "category": "accessories",
@@ -65,62 +65,63 @@
     ],
     "pattern": "patterned",
     "warmth": 0,
-    "description": "Natural cream cotton canvas tote with long flat self-fabric handles and a large red and blue \"Redcat Records\" screen print with a sleeping red cat illustration on the front."
+    "description": "Natural cream cotton canvas tote with long flat handles and a large screen-printed \"RED CAT RECORDS\" logo featuring a red cat lying on a blue hill in red, blue and white."
   },
   "wardrobe/accessories/bags/9F6AC9F5-C8EB-5656-AA69-46D4AFF8BFFC.png": {
     "category": "accessories",
     "subcategory": "bags",
-    "item_type": "slouchy faux-leather crossbody bag with drawstring gathered front",
+    "item_type": "slouchy drawstring shoulder bag",
     "colors": [
       "brown"
     ],
     "pattern": "solid",
     "warmth": 0,
-    "description": "Dark brown faux-leather messenger-style bag with a ruched gathered front closed by a drawstring with cord ends, a wide adjustable webbed shoulder strap, and a zip pocket on the side."
+    "description": "Dark brown faux-leather crossbody bag with a gathered front and drawstring cord closure with bead-like tips, a wide adjustable woven shoulder strap, and a zip pocket on the side."
   },
   "wardrobe/accessories/bags/B80D4B15-C401-5801-9B19-4D2C7F664628.png": {
     "category": "accessories",
     "subcategory": "bags",
     "item_type": "crossbody flap bag with long strap",
     "colors": [
-      "orange"
+      "red"
     ],
     "pattern": "solid",
     "warmth": 0,
-    "description": "Bright orange-red nylon crossbody bag with a flat fold-over flap, a long adjustable shoulder strap with a slider buckle, and orange metal clip hooks at the strap ends and a small orange rectangular label on the front lower left."
+    "description": "Bright orange-red small flap bag with a long adjustable shoulder/crossbody strap, a slim adjustable slider, orange clip hooks at the strap ends, and a small orange rectangular tag on the lower left front."
   },
   "wardrobe/accessories/bags/C4A25724-C986-5A79-BC9C-6A3F2FD56DA3.png": {
     "category": "accessories",
     "subcategory": "bags",
-    "item_type": "top-handle tote backpack",
+    "item_type": "top handle backpack tote",
     "colors": [
       "red"
     ],
     "pattern": "solid",
     "warmth": 0,
-    "description": "Red convertible tote-backpack with a top carry handle, padded shoulder straps, contrast binding around the top and bottom edges, and a small yellow Fjallraven Kanken-style logo patch on the lower front."
+    "description": "Red convertible tote-backpack with a carry handle on top, padded shoulder straps, and a small yellow woven Fjallraven logo patch on the lower front, with a contrasting darker red trim band along the top and bottom edges."
   },
   "wardrobe/accessories/bags/C4F4F619-FFA1-59ED-9532-74B4A7184ABF.png": {
     "category": "accessories",
     "subcategory": "bags",
-    "item_type": "puffy nylon crossbody messenger bag",
+    "item_type": "quilted nylon crossbody messenger bag",
     "colors": [
       "green"
     ],
     "pattern": "solid",
     "warmth": 0,
-    "description": "Olive green padded nylon shoulder bag with a wide adjustable crossbody strap, two front flap pockets with vertical zip pulls, and a zip-top closure."
+    "description": "Olive green padded nylon shoulder bag with a wide adjustable crossbody strap, two front flap pockets with zip pulls, and a zippered top closure with silver hardware."
   },
   "wardrobe/accessories/bags/D5C08610-714A-5657-839F-1C426F713E2C.png": {
     "category": "accessories",
     "subcategory": "bags",
     "item_type": "leather bucket bag",
     "colors": [
+      "red",
       "brown"
     ],
     "pattern": "solid",
     "warmth": 0,
-    "description": "Burgundy-brown smooth leather bucket bag with a round drawstring closure, tan leather drawstring cords, and tan leather trim at the top edge and handle loop."
+    "description": "Burgundy smooth leather drawstring bucket bag with a tan leather drawstring and tan leather top handle tie, with a rounded bucket silhouette."
   },
   "wardrobe/accessories/bags/F88D160F-C03F-5D64-8A19-501C8BD26465.png": {
     "category": "accessories",
@@ -132,7 +133,7 @@
     ],
     "pattern": "patterned",
     "warmth": 0,
-    "description": "Large open-top tote with black and cream vertical stripes, bright green long shoulder straps, and small multicolor accents where the straps attach to the bag body."
+    "description": "Large open-top tote with black and cream vertical stripes, bright green long shoulder handles with small colourful stripe-detailed tabs where the handles attach."
   },
   "wardrobe/accessories/belts/2D401A7D-2D73-574C-B7FA-00953F81B243.png": {
     "category": "accessories",
@@ -143,7 +144,7 @@
     ],
     "pattern": "solid",
     "warmth": 0,
-    "description": "Slim brown leather belt with a rectangular gold-tone roller buckle and a plain tapered tip, with a few small punched holes along the strap."
+    "description": "Smooth brown leather belt, about 3 cm wide, with a rectangular gold-tone roller buckle and a plain keeper loop at the tip."
   },
   "wardrobe/accessories/belts/5CCD31E4-3371-5513-8633-66E9FC4CE1D6.png": {
     "category": "accessories",
@@ -154,29 +155,30 @@
     ],
     "pattern": "solid",
     "warmth": 0,
-    "description": "Cream/off-white braided woven leather belt with tan edge stitching and a square brushed-brass buckle with a center prong, with a keeper loop at the buckle end."
+    "description": "Cream/off-white braided woven leather belt with tan edge stitching and a rectangular brushed gold-tone buckle with a center prong, with a keeper loop at the tip."
   },
   "wardrobe/accessories/belts/763D9620-3768-589E-910B-DF0F496BD64B.png": {
     "category": "accessories",
     "subcategory": "belts",
-    "item_type": "leather belt with rectangular buckle",
+    "item_type": "leather belt with metal roller buckle",
     "colors": [
-      "black"
+      "black",
+      "metallic"
     ],
     "pattern": "solid",
     "warmth": 0,
-    "description": "Smooth black leather belt with a polished silver-tone rectangular pin buckle and a keeper loop at the tail end, with several small adjustment holes."
+    "description": "Smooth black leather belt with a rectangular brushed silver-tone roller buckle and a loop keeper at the tail, with a few evenly spaced adjustment holes."
   },
   "wardrobe/accessories/belts/BC046A84-5C51-5211-A09B-1AE51E079EC3.png": {
     "category": "accessories",
     "subcategory": "belts",
-    "item_type": "woven leather belt",
+    "item_type": "braided leather belt with brass buckle",
     "colors": [
       "brown"
     ],
-    "pattern": "patterned",
+    "pattern": "solid",
     "warmth": 0,
-    "description": "Dark brown braided leather belt with a brushed antique brass rectangular prong buckle and a matching brown keeper loop."
+    "description": "Dark brown woven leather belt with a braided pattern, a narrow profile, and a rectangular antique brass prong buckle with a keeper loop at the tail."
   },
   "wardrobe/accessories/hats/12A37D13-AED4-5C0F-AA8A-F156C7677C90.png": {
     "category": "accessories",
@@ -187,18 +189,18 @@
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Olive green ribbed knit beanie with a deep folded cuff and a small navy woven Vans logo label sewn on the front of the cuff."
+    "description": "Olive green ribbed-knit beanie with a deep folded cuff and a small navy Vans logo patch sewn on the front of the cuff."
   },
   "wardrobe/accessories/hats/131EB83E-3773-526C-AB25-410AA900A963.png": {
     "category": "accessories",
     "subcategory": "hats",
-    "item_type": "ribbed knit beanie with cuff",
+    "item_type": "ribbed knit beanie with cuffed brim",
     "colors": [
       "green"
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Dark green fisherman-style beanie in a fine rib knit with a deep folded cuff, featuring a small tonal embroidered \"XX\" logo on the front of the cuff."
+    "description": "Dark green fine-ribbed knit beanie with a deep folded cuff, and small tonal embroidered \"XX\" marks on the lower front of the cuff."
   },
   "wardrobe/accessories/hats/1C7B50FC-01B0-5DF0-A92E-57C9EDD9BB34.png": {
     "category": "accessories",
@@ -209,99 +211,99 @@
     ],
     "pattern": "solid",
     "warmth": 1,
-    "description": "Cream woven straw bucket-style sun hat with a rounded crown, wide upturned brim, and a thin tan braided cord band tied in a loose bow at the side."
+    "description": "Cream-colored woven straw hat with a rounded crown, a wide upturned brim, and a thin tan braided cord tied in a bow at the side of the band."
   },
   "wardrobe/accessories/hats/447323AD-5E11-586A-96FA-54D3B7D76C1B.png": {
     "category": "accessories",
     "subcategory": "hats",
-    "item_type": "ribbed knit beanie",
+    "item_type": "knitted beanie hat",
     "colors": [
       "purple"
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Close-fitting lilac ribbed knit beanie with a fine vertical rib texture and a soft, slightly fuzzy finish, with no logo or fold-up cuff."
+    "description": "Lilac knitted beanie with fine vertical ribbing and a soft, fuzzy finish, with no folded cuff or logo visible."
   },
   "wardrobe/accessories/hats/4FB56EB2-B109-54F2-AF76-F4D36614A89B.png": {
     "category": "accessories",
     "subcategory": "hats",
-    "item_type": "ribbed knit beanie with cuffed brim",
+    "item_type": "ribbed knit beanie with turned-up cuff",
     "colors": [
-      "white",
-      "brown"
+      "brown",
+      "white"
     ],
     "pattern": "patterned",
     "warmth": 4,
-    "description": "Cream-beige chunky ribbed knit beanie with a deep turned-up cuff, with a single wide off-white horizontal stripe running around the body above the cuff and small flecks in the yarn."
+    "description": "Cream-beige chunky ribbed knit beanie with a deep folded-up cuff and a thin off-white horizontal stripe band across the body, with small flecks in the yarn."
   },
   "wardrobe/accessories/hats/52CAA1AB-8DC9-5B92-9981-D8BFD028BFA2.png": {
     "category": "accessories",
     "subcategory": "hats",
-    "item_type": "fleece beanie",
+    "item_type": "fleece beanie hat",
     "colors": [
       "green",
       "brown"
     ],
     "pattern": "patterned",
     "warmth": 4,
-    "description": "Close-fitting skullcap-style beanie in synthetic fleece with bright green and brown stripes with thin black pinstripes, and visible flat seam lines running from crown to brim."
+    "description": "Close-fitting skull-cap beanie in striped synthetic fleece with bright green, brown/tan and black stripes, with a visible flat seam running down the centre of the crown."
   },
   "wardrobe/accessories/hats/6F890731-8E31-52D0-BDA8-21DE0E137084.png": {
     "category": "accessories",
     "subcategory": "hats",
-    "item_type": "knitted beanie with cuff",
+    "item_type": "knitted cuffed beanie",
     "colors": [
       "red",
       "green"
     ],
     "pattern": "patterned",
     "warmth": 4,
-    "description": "Rust-brown ribbed knit beanie with a folded cuff featuring a white, green and charcoal zigzag stripe band and a white embroidered \"JWA\" logo on the front of the cuff."
+    "description": "Rust-brown ribbed knit beanie with a folded cuff featuring a cream, olive and green Fair Isle-style stripe band and a small cream embroidered \"JWA\" logo on the cuff front."
   },
   "wardrobe/accessories/hats/75826D3E-6475-57A0-8C02-0DA9CB966508.png": {
     "category": "accessories",
     "subcategory": "hats",
-    "item_type": "fleece beanie hat",
+    "item_type": "fleece beanie cap",
     "colors": [
       "grey"
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Grey synthetic fleece skullcap-style beanie with a folded-in brim seam around the bottom and a small dark embroidered oval logo reading \"GRAMICCI Original Outdoor Products\" on the front."
+    "description": "Grey brushed synthetic fleece skull cap with a folded-up band edge and visible stitched seam, with a small oval dark embroidered \"GRAMICCI\" logo on the front of the cuff."
   },
   "wardrobe/accessories/hats/8105AE14-A273-5F06-9B06-F1EE229A2A46.png": {
     "category": "accessories",
     "subcategory": "hats",
-    "item_type": "ribbed knit beanie with cuff",
+    "item_type": "knitted ribbed beanie with cuff",
     "colors": [
       "grey"
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Heather grey ribbed-knit beanie with a deep folded cuff at the brim and a small white woven patch with red \"Nice\" script lettering and stars on the front."
+    "description": "Heather grey ribbed-knit beanie with a deep folded cuff and a small white woven patch with red \"Nice\" script lettering and stars on the front cuff."
   },
   "wardrobe/accessories/hats/EDBA0B90-3FFA-507A-82A7-44E942778327.png": {
     "category": "accessories",
     "subcategory": "hats",
-    "item_type": "ribbed knit beanie with cuff",
+    "item_type": "ribbed knit cuffed beanie",
     "colors": [
       "black"
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Charcoal-black fisherman-style beanie in a fine vertical rib knit with a folded-up cuff at the base and a fuzzy, slightly brushed wool-blend texture."
+    "description": "Dark charcoal-black ribbed knit beanie with a deep folded cuff at the bottom and a fine, slightly fuzzy wool-like yarn texture."
   },
   "wardrobe/accessories/hats/EE304AD0-2DBD-546D-9799-6BA8E1FA84F6.png": {
     "category": "accessories",
     "subcategory": "hats",
-    "item_type": "knit beanie",
+    "item_type": "knitted beanie",
     "colors": [
       "black",
       "brown"
     ],
     "pattern": "patterned",
     "warmth": 4,
-    "description": "Black knit beanie with a tan/beige grid check pattern and an embroidered \"Auclair\" logo with a small crescent-moon mark near the lower right edge."
+    "description": "Black knit beanie with a tan/beige grid check pattern and a small embroidered \"Auclair\" logo with a crescent moon mark near the lower right edge."
   },
   "wardrobe/accessories/scarves/14C21498-E4A8-5797-A17B-FB0531C6D2B6.png": {
     "category": "accessories",
@@ -312,7 +314,7 @@
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Long green ribbed-knit scarf with a small square label near one end and a green patch pocket on the front."
+    "description": "Long green ribbed-knit scarf with a small rectangular label tag near one end and a green patch pocket with a logo on the front."
   },
   "wardrobe/accessories/scarves/74B0522F-218A-5B94-A9AE-C9D7AD5331CD.png": {
     "category": "accessories",
@@ -324,18 +326,18 @@
     ],
     "pattern": "patterned",
     "warmth": 4,
-    "description": "A long woven tartan scarf in blue, red, black and green plaid with fringed tassel ends on both sides."
+    "description": "Long woven tartan scarf in blue, red and green plaid with long hanging fringe at both ends, likely a soft wool or wool-blend fabric."
   },
   "wardrobe/accessories/scarves/75EB6252-BAEB-5C25-B3C9-C693DFF0B0B9.png": {
     "category": "accessories",
     "subcategory": "scarves",
-    "item_type": "cooling neck tie / neck gaiter tie",
+    "item_type": "cooling neck tie / neck gaiter with Vancouver Whitecaps FC logo",
     "colors": [
       "blue"
     ],
     "pattern": "patterned",
     "warmth": 1,
-    "description": "Light blue stretch fabric neck tie with a navy band featuring the Vancouver Whitecaps FC crest and a small Vertical Stretch logo on one end, designed as a cooling neck wrap worn tied around the neck."
+    "description": "Light blue stretch fabric neck wrap with a dark navy band at the top bearing the Vancouver Whitecaps FC diamond crest, and small \"Vertical Extremities\" branding on the left end."
   },
   "wardrobe/accessories/socks/1B22BF50-DDC6-5A5B-BE51-F33EB230DB3F.png": {
     "category": "accessories",
@@ -347,19 +349,19 @@
     ],
     "pattern": "patterned",
     "warmth": 2,
-    "description": "Knit crew socks with vertical lilac and teal-green stripes, contrasting bright green heel and toe, and a small white Almond Socks logo on the ankle."
+    "description": "Knit crew socks with wide vertical stripes in lilac and sage-teal, with bright green heel and toe cuffs and a small white \"Almond Socks\" logo on the instep."
   },
   "wardrobe/accessories/socks/7A3BFF19-E37F-5BC8-BDA0-0376230C2E34.png": {
     "category": "accessories",
     "subcategory": "socks",
-    "item_type": "crew-length ankle socks with heart pattern",
+    "item_type": "ankle socks with heart pattern",
     "colors": [
       "white",
       "red"
     ],
     "pattern": "patterned",
     "warmth": 2,
-    "description": "Cream/off-white socks with a small red heart knit pattern scattered across the leg and foot, with a slightly ruffled cuff at the top."
+    "description": "Cream/ivory crew-length socks with a scattered pattern of small red knitted hearts and a slightly ruffled cuff at the top."
   },
   "wardrobe/accessories/socks/DD9223F6-612F-5AA5-B624-AE66A332DEC7.png": {
     "category": "accessories",
@@ -371,29 +373,29 @@
     ],
     "pattern": "patterned",
     "warmth": 2,
-    "description": "Short crew-length socks with a cream ribbed cuff, a blue body covered in white zigzag chevron jacquard, and cream heel and toe panels."
+    "description": "Short ankle socks with a blue and off-white chevron zigzag jacquard pattern on the leg and foot, plus cream ribbed cuff and cream heel and toe panels."
   },
   "wardrobe/accessories/socks/EEEA5C02-A5D7-57AC-A202-8D7254231384.png": {
     "category": "accessories",
     "subcategory": "socks",
-    "item_type": "mid-calf crew socks",
+    "item_type": "crew socks",
     "colors": [
       "brown"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Plain camel-beige crew socks with a ribbed cuff at the top, a fitted heel and a smooth knit body with no logo or pattern."
+    "description": "Plain camel-beige mid-calf socks with a ribbed cuff at the top and a smooth knit foot, no logo or pattern."
   },
   "wardrobe/dress/15DA7D93-E4E5-50EE-94AC-2DEC2FAAAD8B.png": {
     "category": "dress",
     "subcategory": "dress",
-    "item_type": "mini slip dress",
+    "item_type": "slip dress with thin straps",
     "colors": [
       "white"
     ],
     "pattern": "solid",
     "warmth": 1,
-    "description": "Off-white short slip dress with thin adjustable spaghetti straps, a square-cut neckline, a fitted bodice with a horizontal seam under the bust, and a straight, slightly flared mini skirt."
+    "description": "Short off-white mini slip dress with thin adjustable spaghetti straps, a square-cut scooped neckline, a seam across the bust, and a straight, fitted body that ends mid-thigh."
   },
   "wardrobe/dress/1B393606-BA11-5211-913E-EA4A48373AF5.png": {
     "category": "dress",
@@ -404,18 +406,18 @@
     ],
     "pattern": "solid",
     "warmth": 1,
-    "description": "Long midi slip dress in a pale sage-grey fabric with thin adjustable spaghetti straps, a square-cut neckline with a narrow bodice panel, and a bias-cut flared skirt falling to mid-calf."
+    "description": "Pale grey-green midi slip dress with thin adjustable spaghetti straps, a square-cut neckline with a narrow built-in bodice panel, and a smooth, bias-cut fitted silhouette flaring slightly toward the hem."
   },
   "wardrobe/dress/69C0B701-49C9-5D4A-BF5F-0D669346832B.png": {
     "category": "dress",
     "subcategory": "dress",
-    "item_type": "short-sleeve satin draped mini dress",
+    "item_type": "short-sleeve satin mini dress with draped side",
     "colors": [
       "black"
     ],
     "pattern": "solid",
     "warmth": 1,
-    "description": "Black satin-finish dress with a high stand-up mock collar, short cap sleeves, a gathered draped panel across the waist and hip, and a short slit at the lower front hem."
+    "description": "Black satin-finish dress with a funnel/mock neck, short cap sleeves, gathered draped detail along one side of the waist, and a slim fitted silhouette ending above the knee."
   },
   "wardrobe/dress/8DD31F03-7717-54C3-8633-FCE320A010AD.png": {
     "category": "dress",
@@ -425,8 +427,8 @@
       "black"
     ],
     "pattern": "solid",
-    "warmth": 2,
-    "description": "Sleeveless black midi dress with a high round neckline, a fitted bodice with seamed princess-style panels, and a full pleated A-line skirt that falls below the knee."
+    "warmth": 1,
+    "description": "Sleeveless black dress with a high round neckline, a fitted bodice with seamed princess lines, and a full pleated A-line skirt that falls to mid-calf."
   },
   "wardrobe/dress/CE98F1EA-71EA-5D84-8743-9AA493C2DAD2.png": {
     "category": "dress",
@@ -437,7 +439,7 @@
     ],
     "pattern": "solid",
     "warmth": 1,
-    "description": "Sleeveless mini shift dress in a textured mustard-orange boucl\u00e9-like fabric, with a high rounded boat neckline, a back zip, and a straight A-line fit with short princess seams at the waist."
+    "description": "Mustard-orange textured boucl\u00e9-style sleeveless mini dress with a boat neckline, a back zip, and a straight A-line silhouette with princess seams at the bodice."
   },
   "wardrobe/dress/D54A4D89-23CD-503E-99A8-0BBBCF1E1579.png": {
     "category": "dress",
@@ -449,7 +451,7 @@
     ],
     "pattern": "patterned",
     "warmth": 1,
-    "description": "Sleeveless spaghetti-strap midi dress in white with black abstract leopard-style blotch print, featuring a fitted bodice with a front row of buttons and a tiered ruffled hem flaring out at the bottom."
+    "description": "Sleeveless spaghetti-strap midi dress with a white base and black painterly leopard-style spots, a front row of buttons down the bodice, and a tiered ruffle at the hem."
   },
   "wardrobe/dress/DA981A5C-C565-5BA9-BDE9-F17C119C95CC.png": {
     "category": "dress",
@@ -460,29 +462,29 @@
     ],
     "pattern": "solid",
     "warmth": 1,
-    "description": "Sleeveless white dress with a round neckline, a small keyhole-style zip at the back of the neck, fitted bodice and a full A-line skirt that falls to mid-calf length."
+    "description": "Sleeveless off-white dress with a round crew neckline, a fitted bodice with seamed waist, and a full A-line flared skirt falling to mid-calf, with a small keyhole-style zip at the back neck."
   },
   "wardrobe/dress/EDDF7887-63DC-58BA-8D82-B29E6250636F.png": {
     "category": "dress",
     "subcategory": "dress",
-    "item_type": "halter mini dress",
+    "item_type": "mini shift dress with halter neckline",
     "colors": [
       "yellow"
     ],
     "pattern": "solid",
     "warmth": 1,
-    "description": "Sleeveless lime-yellow mini dress with thin straps rising to a high halter neckline, a concealed back zip down the centre seam, and a slim A-line fit with small waist seam darts."
+    "description": "Sleeveless lime-yellow mini dress with thin straps rising to a high halter-style neckline, a fitted bodice with princess seam details at the sides, a straight A-line silhouette, and a back zip running down the center."
   },
   "wardrobe/lower_body/jeans/9211843E-5A24-5ABF-B88F-B0D1BFC435B4.png": {
     "category": "lower_body",
     "subcategory": "jeans",
-    "item_type": "cropped straight-leg jeans",
+    "item_type": "relaxed tapered high-rise jeans",
     "colors": [
       "white"
     ],
     "pattern": "solid",
     "warmth": 3,
-    "description": "Off-white denim trousers with a high waist, a button and zip fly, five-pocket styling with metal rivets, and a relaxed tapered leg ending at the ankle."
+    "description": "Off-white cropped-length jeans with a high waist, a button and zip fly, five-pocket styling, and a relaxed tapered leg ending at the ankle."
   },
   "wardrobe/lower_body/jeans/A41BEBD7-C69E-58EB-91A3-9B1FE68C31C3.png": {
     "category": "lower_body",
@@ -493,7 +495,7 @@
     ],
     "pattern": "solid",
     "warmth": 3,
-    "description": "Light-wash blue denim wide-leg jeans with a high-rise waist, button-fly with a metal button, five pockets, and a very wide flared leg with a frayed hem."
+    "description": "Light-wash blue denim wide-leg jeans with a high waist, button-fly with a metal button, five-pocket styling, and a very wide flared leg that runs full length to the ankle."
   },
   "wardrobe/lower_body/pants/14B21AE4-9FE5-511F-8E1B-9BD165AEB165.png": {
     "category": "lower_body",
@@ -504,18 +506,18 @@
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Camel-colored high-waisted wide-leg trousers with a front crease, pleated front waistband, and a full-length straight leg that ends at the ankle."
+    "description": "Camel-colored high-waisted wide-leg trousers with a front crease, pleated front waistband, and long straight legs ending at the ankle."
   },
   "wardrobe/lower_body/pants/34D8ED1E-6BB5-5AC4-938F-6E1EDBC44C64.png": {
     "category": "lower_body",
     "subcategory": "pants",
-    "item_type": "tailored straight-leg trousers",
+    "item_type": "tailored straight-leg trousers with front crease",
     "colors": [
       "grey"
     ],
     "pattern": "solid",
-    "warmth": 2,
-    "description": "Light grey mid-weight wool-blend suit trousers with a flat front, centre crease, belt loops, and slanted side pockets, ending full length with a straight leg."
+    "warmth": 3,
+    "description": "Medium grey woven trousers with a flat front, centre front crease, belt-loop waistband with a hook closure, side slant pockets, and a straight leg that runs full length to the ankle."
   },
   "wardrobe/lower_body/pants/477BAFC5-366F-5767-9341-3B4475FB0ADC.png": {
     "category": "lower_body",
@@ -526,18 +528,18 @@
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Light blue wide-leg trousers with an elastic waistband and a self-tie drawstring with tassel ends at the front, and a straight, full-length leg with no visible pockets or fly."
+    "description": "Light blue wide-leg pants with an elastic waistband and a self-tie drawstring at the front, with a relaxed, flowing leg that runs full length to the floor."
   },
   "wardrobe/lower_body/pants/626BE62C-1AD6-5ECD-9E52-5F1F818A38FD.png": {
     "category": "lower_body",
     "subcategory": "pants",
-    "item_type": "wide-leg pleated chino trousers",
+    "item_type": "wide-leg pleated trousers",
     "colors": [
       "brown"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Dark taupe-brown high-rise trousers with front pleats, a button-and-zip fly, belt loops, and a loose wide straight leg that runs full length."
+    "description": "Dark brown high-waisted wide-leg trousers with front pleats, a button and zip fly, and belt loops, in a cotton twill-like fabric."
   },
   "wardrobe/lower_body/pants/A12A3A8E-07BC-53C3-A0D9-5E3F4707B4F3.png": {
     "category": "lower_body",
@@ -547,52 +549,52 @@
       "white"
     ],
     "pattern": "solid",
-    "warmth": 3,
-    "description": "Cream/off-white wide-leg corduroy trousers with a wide ribbed texture, elasticated waistband with a button-tab closure at the front, slanted front hand pockets, and a straight full-length leg with a slight cuff at the hem."
+    "warmth": 2,
+    "description": "Cream/off-white wide-wale corduroy pants with an elastic waistband with a button tab at the front, side slant pockets, and a straight wide leg ending at the ankle."
   },
   "wardrobe/lower_body/pants/F30CB19C-0919-54F4-B9CF-16706E3BC613.png": {
     "category": "lower_body",
     "subcategory": "pants",
-    "item_type": "pleated wide-leg trousers",
+    "item_type": "wide-leg pleated chino trousers",
     "colors": [
-      "brown"
+      "white"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Cream/off-white cotton twill trousers with a high waist, two front pleats, a button-and-zip fly, and a loose full-length wide leg."
+    "description": "Cream/off-white high-rise wide-leg trousers with front pleats, a button-and-zip fly, and belt loops, in a woven cotton twill-like fabric."
   },
   "wardrobe/lower_body/shorts/362D14F7-1CD4-5ED8-8345-1F068D851746.png": {
     "category": "lower_body",
     "subcategory": "shorts",
-    "item_type": "light wash denim shorts",
+    "item_type": "relaxed denim shorts",
     "colors": [
       "blue"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Mid-length, light blue wash denim shorts with a five-pocket layout, copper rivets, a metal button and zip fly, and a 'DENIM FORUM' label at the waistband."
+    "description": "Light-wash blue denim shorts with a button-and-zip fly, five-pocket styling with copper rivets, and a mid-thigh inseam ending well above the knee."
   },
   "wardrobe/lower_body/shorts/835FB883-63DE-5323-BFDF-800105FCB053.png": {
     "category": "lower_body",
     "subcategory": "shorts",
-    "item_type": "tailored pleated wool-blend bermuda shorts",
+    "item_type": "tailored pleated bermuda shorts",
     "colors": [
       "grey"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Mid-grey high-waisted tailored shorts with belt loops, a front zip and hook closure, double pleats at the waist, and a wide leg ending well above the knee."
+    "description": "Mid-grey melange wool-blend shorts with a high waist, front pleats, belt loops, a front zip and hook closure, and a long knee-length inseam."
   },
   "wardrobe/lower_body/shorts/DAF68946-60CB-5023-9DA6-657C232FA90C.png": {
     "category": "lower_body",
     "subcategory": "shorts",
-    "item_type": "cargo hiking shorts with belt",
+    "item_type": "belted cargo shorts with side zip pockets",
     "colors": [
       "brown"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Light beige lightweight woven nylon shorts with an elastic waistband, a webbing belt with a metal buckle at the front, and zippered cargo pockets on the hips and sides."
+    "description": "Light beige lightweight woven nylon shorts with an elastic waistband, a fixed webbing belt with a metal buckle at the front, and zippered cargo pockets on the hips and thighs, ending above the knee."
   },
   "wardrobe/lower_body/shorts/FE29D74E-E822-58A8-8387-B5583C11946F.png": {
     "category": "lower_body",
@@ -603,7 +605,7 @@
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Light wash, loose baggy-cut denim shorts with a button and zip fly, five-pocket styling, and a knee-length hem that ends well above the knee."
+    "description": "Light-wash blue denim shorts with a relaxed, loose wide leg, a button and zip fly, five-pocket styling, and a slightly faded, stonewashed look."
   },
   "wardrobe/lower_body/shorts/FE95D8D8-F1BC-54BF-B0C1-DAA61230BD8F.png": {
     "category": "lower_body",
@@ -614,108 +616,109 @@
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Mid-wash blue denim shorts with a high-rise waist, five-pocket styling with copper rivets, a button-fly front, and a loose wide leg that falls to about the knee."
+    "description": "Mid-wash blue denim bermuda-style shorts with a high rise, five-pocket styling, copper rivets, a button-fly front, and a wide leg that ends around the knee."
   },
   "wardrobe/lower_body/skirts/D402D910-CA16-5DDF-A2AA-AC1A1AB1CC78.png": {
     "category": "lower_body",
     "subcategory": "skirts",
-    "item_type": "pleated mini skirt",
+    "item_type": "pleated gingham mini skirt",
     "colors": [
       "black",
       "white"
     ],
     "pattern": "patterned",
     "warmth": 2,
-    "description": "A black and white gingham check A-line mini skirt with a flat waistband, front box pleats with pocket-like flaps at the hips, and a short hem above the knee."
+    "description": "A-line mini skirt in black and white gingham check with a flat waistband and box-pleated front panels with pleat detailing at the hips."
   },
   "wardrobe/shoes/boots/24EA85CA-1877-55E8-9410-FA6368C03861.png": {
     "category": "shoes",
     "subcategory": "boots",
-    "item_type": "polished leather chelsea boots",
+    "item_type": "chelsea boots",
     "colors": [
       "black"
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Glossy black leather pull-on Chelsea boots with elastic side gussets, navy woven pull tabs labelled \"Tasmania Australia\" at the heel and front, and a chunky black rubber sole."
+    "description": "Glossy black leather Chelsea boots with elastic side panels, dark blue pull tabs at the back and heel labelled \"Tasmania Australia\", and a chunky black rubber sole."
   },
-  "wardrobe/shoes/leather_shoes/2F733C0B-9760-55B7-93F0-04DB6C93B952.png": {
+  "wardrobe/shoes/dress_shoes/2F733C0B-9760-55B7-93F0-04DB6C93B952.png": {
     "category": "shoes",
-    "subcategory": "leather_shoes",
-    "item_type": "3-eye lace-up leather derby shoes",
+    "subcategory": "dress_shoes",
+    "item_type": "lace-up leather derby shoes with chunky sole",
     "colors": [
       "white"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Off-white smooth leather low-cut lace-up shoes with three eyelet pairs, white round laces, and a thick black sole with yellow stitching around the edge."
+    "description": "Off-white smooth leather three-eyelet lace-up shoes with white laces, a black chunky sole with yellow stitching, and a low ankle that stops below the ankle bone."
   },
   "wardrobe/shoes/running_shoes/3AAD4118-7854-5DDE-9811-30DBFBB691F7.png": {
     "category": "shoes",
     "subcategory": "running_shoes",
-    "item_type": "low-top running shoes",
+    "item_type": "low-cut running shoes with lace-up closure",
     "colors": [
       "black"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "All-black knit-mesh athletic running shoes with thick cushioned midsoles, black laces, and a small logo on the side panel near the heel."
+    "description": "All-black mesh running shoes with a thick cushioned sole, a lace-up front with a hexagonal overlay at the eyelets, and a small logo on the side of the heel counter."
   },
   "wardrobe/shoes/sandal/81050774-FBC4-5CFB-B2EE-B0B95F360691.png": {
     "category": "shoes",
     "subcategory": "sandal",
-    "item_type": "suede backless clogs",
+    "item_type": "suede backless clogs with cork footbed",
     "colors": [
       "brown"
     ],
     "pattern": "solid",
-    "warmth": 1,
-    "description": "Taupe/sand suede backless clogs with a cork-look footbed branded CAMPER, a closed toe, open heel, and a chunky light-colored sole."
+    "warmth": 2,
+    "description": "Taupe/sand suede backless clogs with a cork-look footbed printed with the CAMPER logo, a rounded closed toe, and a thick chunky light sole."
   },
   "wardrobe/shoes/sandal/89F80976-ADDA-5FD1-92F8-76CE07DE8C99.png": {
     "category": "shoes",
     "subcategory": "sandal",
-    "item_type": "chunky strap sandals",
+    "item_type": "molded sport sandals with thick sole",
     "colors": [
       "green"
     ],
     "pattern": "solid",
     "warmth": 1,
-    "description": "Olive green molded foam sandals with thick rounded bubble-style straps, a moulded footbed with embossed pattern and a small CAMPER logo on the insole, and an open back."
+    "description": "Olive green rubbery molded sandals with two thick tubular straps across the foot, an open back with a pull-up heel strap, a textured footbed with embossed Camper logo, and a chunky platform-like sole."
   },
   "wardrobe/shoes/sneaker/184929A4-DEE4-5C62-9B2A-AAE8E3F977C6.png": {
     "category": "shoes",
     "subcategory": "sneaker",
-    "item_type": "low-top canvas sneakers (Chuck Taylor style)",
+    "item_type": "low-top canvas chuck taylor style sneakers",
     "colors": [
       "blue",
       "white"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Faded blue canvas low-top sneakers with white toe caps, white rubber midsole, black toe trim, white laces, and a star-logo label on the tongue."
+    "description": "Faded blue canvas low-top lace-up sneakers with white rubber toe caps, black foxing outline, white stitched sidewalls, and a star-logo label on the tongue-less inner lining."
   },
   "wardrobe/shoes/sneaker/B381762C-EA77-5434-B063-A8120862DA9A.png": {
     "category": "shoes",
     "subcategory": "sneaker",
-    "item_type": "suede retro trainers with mesh panels",
+    "item_type": "retro suede low-top sneakers",
     "colors": [
-      "yellow"
+      "yellow",
+      "white"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Bright yellow low-top sneakers with suede upper, yellow mesh side panels, flat yellow laces, a white heel tab with \"ALL STAR\" branding, and a gum-colored rubber sole."
+    "description": "Yellow suede and nylon low-profile sneakers with yellow flat laces, a white heel collar lining, an \"ALL STAR\" embroidered label on the tongue area, and a tan gum rubber sole."
   },
   "wardrobe/upper_body/blazer/22150648-D7E6-5DE7-8B16-65B7A031DD50.png": {
     "category": "upper_body",
     "subcategory": "blazer",
-    "item_type": "leather single-breasted blazer",
+    "item_type": "leather single-breasted two-button blazer",
     "colors": [
       "black"
     ],
     "pattern": "solid",
     "warmth": 3,
-    "description": "Black leather two-button blazer with notched lapels, a welted chest pocket, two front flap pockets, and a tailored, slightly relaxed fit that ends at the hip."
+    "description": "Black smooth leather jacket with notch lapels, a two-button front, a welted chest pocket, and two flap hip pockets, cut in a tailored blazer silhouette."
   },
   "wardrobe/upper_body/blazer/578FE673-910E-5A27-B7FA-AD9031AE49C4.png": {
     "category": "upper_body",
@@ -726,18 +729,18 @@
     ],
     "pattern": "solid",
     "warmth": 3,
-    "description": "Charcoal grey wool-blend blazer with notched lapels, a single button at the front, flap pockets at the hips, a black satin lining, and a small metallic badge on the left sleeve cuff."
+    "description": "Charcoal grey woven wool-blend blazer with notched lapels, a single dark button at the front, flap pockets at the hip, and a small metallic badge on the left sleeve cuff."
   },
   "wardrobe/upper_body/blazer/9ED31D69-028D-5F47-A315-11DA64245191.png": {
     "category": "upper_body",
     "subcategory": "blazer",
-    "item_type": "corduroy single-breasted blazer",
+    "item_type": "single-breasted corduroy blazer",
     "colors": [
       "blue"
     ],
     "pattern": "solid",
     "warmth": 3,
-    "description": "Bright blue wide-wale corduroy tailored jacket with notched lapels, two-button front, a chest welt pocket, and two patch pockets at the hips."
+    "description": "Blue wide-wale corduroy two-button blazer with notched lapels, a chest welt pocket, and two patch pockets at the hip, with a small logo tag at the collar."
   },
   "wardrobe/upper_body/blazer/CA9ED328-2E98-5420-949C-24F75AFD5662.png": {
     "category": "upper_body",
@@ -749,7 +752,7 @@
     ],
     "pattern": "patterned",
     "warmth": 3,
-    "description": "Relaxed-fit double-breasted blazer in a brown and grey houndstooth wool-blend with notched lapels, four dark buttons in a two-by-two stance, and flap pockets at the hips."
+    "description": "Double-breasted woven houndstooth jacket in brown and grey with notched lapels, four dark buttons in a two-by-two arrangement, and flap pockets at the hip."
   },
   "wardrobe/upper_body/coat/26886316-449A-5D83-81DC-0BCDD322B859.png": {
     "category": "upper_body",
@@ -760,7 +763,7 @@
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Full-length camel-brown double-breasted coat with wide notched lapels, six navy buttons in two columns, flap-style patch pockets at the hips, and simple turned-back cuffs on the sleeves."
+    "description": "Long brown double-breasted coat with wide notched lapels, six dark buttons in two columns, wide cuffed sleeves, and flap-top patch pockets at the hip, extending well past the knee to a midi-to-maxi length."
   },
   "wardrobe/upper_body/coat/49B8536C-CB7D-5ABC-A30B-FDE9E955B886.png": {
     "category": "upper_body",
@@ -770,8 +773,8 @@
       "green"
     ],
     "pattern": "solid",
-    "warmth": 4,
-    "description": "Olive green knee-length coat with a collared shirt-style neckline, concealed front button closure, two flap-style patch pockets at the hips, and a loose, boxy relaxed fit with long sleeves."
+    "warmth": 3,
+    "description": "Olive green knee-length coat with a point collar, concealed-looking front placket with hidden buttons, and two flap pockets sitting at the hip, with a relaxed, slightly oversized fit."
   },
   "wardrobe/upper_body/coat/732C0C64-7CBF-5E07-88AD-A7D754407646.png": {
     "category": "upper_body",
@@ -782,19 +785,19 @@
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Long double-breasted black leather trench coat with a wide collar, epaulettes on the shoulders, a storm flap over the left chest, and belted buckle cuffs on the sleeves."
+    "description": "Long double-breasted black leather trench coat with a notched collar, shoulder epaulettes, a half-belted back, buckle straps at the cuffs, and a front storm flap, extending down to the knee."
   },
   "wardrobe/upper_body/coat/7B1B609A-850A-548E-BF5F-60B736923776.png": {
     "category": "upper_body",
     "subcategory": "coat",
-    "item_type": "oversized single-breasted plaid wool coat",
+    "item_type": "oversized check wool-blend single-breasted coat",
     "colors": [
       "grey",
       "black"
     ],
     "pattern": "patterned",
     "warmth": 4,
-    "description": "Knee-length grey and black glen check coat with notched lapels, two dark buttons on the front, dark inner lining visible at the collar, and a small logo patch on the left sleeve cuff."
+    "description": "Long grey Prince of Wales check coat with notched lapels, two front buttons, and a small logo patch on the left cuff, extending well past the hip to the knee."
   },
   "wardrobe/upper_body/coat/BD8AFE10-F9C0-4F9A-9C8F-5BFFC6402889.png": {
     "category": "upper_body",
@@ -805,18 +808,18 @@
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Knee-length or longer brown wool-blend coat with wide notched lapels, a self-tie belt at the waist, and a front closure hidden under the wrap."
+    "description": "Long brown woven wool-blend coat with wide notched lapels, a self-tie waist belt, and a front closure, extending well past the hip to the knee."
   },
   "wardrobe/upper_body/coat/EA9E455C-1F8E-58B8-A000-B09A47DA287C.png": {
     "category": "upper_body",
     "subcategory": "coat",
-    "item_type": "long belted wool-blend double-breasted coat",
+    "item_type": "long double-breasted belted wool coat",
     "colors": [
       "black"
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Knee-length black coat with notched lapels, double-breasted front with two visible buttons, and a self-tie waist belt with long sash ends."
+    "description": "Black double-breasted long coat with wide notched lapels, two dark buttons at the chest, and a self-tie belt at the waist; it extends well past the hip to the knee or below."
   },
   "wardrobe/upper_body/coat/FE2958E8-1760-5095-A327-37CF527D2BA9.png": {
     "category": "upper_body",
@@ -827,51 +830,51 @@
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Long grey wool-blend coat with a flat collar, raglan sleeves, a single-breasted button front, and a self-tie waist belt, reaching well below the hip."
+    "description": "Mid-length grey woven wool coat with a flat collar, raglan sleeves, a four-button front, a self-tie belt at the waist, and cuff tabs with buttons at the sleeves."
   },
   "wardrobe/upper_body/down/53C12349-F746-500A-B7E4-CCC8B371AADB.png": {
     "category": "upper_body",
     "subcategory": "down",
-    "item_type": "cropped hooded puffer jacket",
+    "item_type": "cropped puffer jacket with hood",
     "colors": [
       "green"
     ],
     "pattern": "solid",
     "warmth": 5,
-    "description": "Dark green cropped puffer jacket with horizontal quilted baffles, a detachable-looking hood, a full front zip with snap placket, a dark tab on the zip, and black ribbed cuffs."
+    "description": "Dark green quilted puffer jacket with a detachable-looking hood, a front zip with snap placket, a dark zip pull tab on the chest, and black ribbed cuffs; it ends at the hip, above the pockets."
   },
   "wardrobe/upper_body/down/A32B7975-EF43-53AA-AE2D-61D54C97EBEF.png": {
     "category": "upper_body",
     "subcategory": "down",
-    "item_type": "puffer jacket, cropped",
+    "item_type": "puffer jacket with high stand collar",
     "colors": [
       "blue"
     ],
     "pattern": "solid",
     "warmth": 5,
-    "description": "Teal-blue puffer jacket with a high funnel collar, full-length front zip, horizontal baffle quilting, and a cropped hip-length body with elastic-free hem."
+    "description": "Teal-blue puffer jacket with a tall funnel stand collar, a full-length front zip with a matching pull, and horizontal baffle quilting across the body and sleeves, ending at the waist."
   },
   "wardrobe/upper_body/down/F5819597-708D-5B32-9D28-EA476140E249.png": {
     "category": "upper_body",
     "subcategory": "down",
-    "item_type": "hooded puffer jacket",
+    "item_type": "puffer jacket with hood",
     "colors": [
       "blue"
     ],
     "pattern": "solid",
     "warmth": 5,
-    "description": "Light blue short puffer jacket with horizontal baffle quilting, a high funnel-style hood with drawcord toggles, a full-length front zip hidden under snap buttons, and dark ribbed cuffs with thumb loops."
+    "description": "Light blue quilted puffer jacket with a high funnel-neck hood with drawcord toggles, full front zip under a snap placket, a black zip pull tab with small white text, and black ribbed cuffs with thumb holes."
   },
   "wardrobe/upper_body/fleece/564EDA27-A8A2-57B4-9072-A6BC6F0F5B2C.png": {
     "category": "upper_body",
     "subcategory": "fleece",
-    "item_type": "fleece zip-up jacket",
+    "item_type": "full-zip fleece jacket",
     "colors": [
       "red"
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Burgundy synthetic fleece full-zip jacket with a high stand-up collar, raglan sleeves, and two side welt pockets with zipper-less slit openings."
+    "description": "Burgundy synthetic fleece with a high stand-up collar, full-length front zipper, raglan sleeves, and two side welt pockets at the hip."
   },
   "wardrobe/upper_body/fleece/7814F2ED-FA33-5880-9DF7-3D706A45B77D.png": {
     "category": "upper_body",
@@ -882,7 +885,7 @@
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Camel-colored knee-length sherpa fleece coat with a high stand-up collar, a front row of snap buttons, two patch-style pockets at the hips, and contrast piping along the edges."
+    "description": "Camel teddy-sherpa fleece coat with a stand-up collar, a snap-button front placket, slanted pockets at the hip, and contrast tan piping along the edges, falling to mid-thigh/knee length."
   },
   "wardrobe/upper_body/fleece/DCD3EBCE-226A-59AF-94BF-D41638BFBE38.png": {
     "category": "upper_body",
@@ -893,85 +896,74 @@
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Plush purple synthetic fleece (sherpa-style) full-zip jacket with a high stand-up collar, front zip, and hip-length cut."
+    "description": "Purple high-pile synthetic fleece (sherpa-like texture) full-zip jacket with a stand-up collar and side pockets, ending at the hip."
   },
   "wardrobe/upper_body/fleece/black-fleece-cardigan-purple-stripes.png": {
     "category": "upper_body",
     "subcategory": "fleece",
-    "item_type": "v-neck striped fleece cardigan",
+    "item_type": "V-neck button-front cardigan with raglan sleeves",
     "colors": [
       "black",
       "purple"
     ],
     "pattern": "patterned",
     "warmth": 3,
-    "description": "Black cardigan with a V-neck collarless-style neckline, four black front buttons, raglan sleeves, purple vertical pinstripes, a small embroidered butterfly logo on the left chest, and side slash pockets."
-  },
-  "wardrobe/upper_body/hoodie/27641283-9D10-562B-B48B-288C90823453.png": {
-    "category": "upper_body",
-    "subcategory": "hoodie",
-    "item_type": "lightweight zip-up hooded sun jacket",
-    "colors": [
-      "blue"
-    ],
-    "pattern": "solid",
-    "warmth": 2,
-    "description": "Pale light-blue full-zip hooded top with a smooth stretch fabric, a high fitted hood, long sleeves with thumbhole cuffs, and two side zip pockets at the hips."
-  },
-  "wardrobe/upper_body/hoodie/white-hoodie.png": {
-    "category": "upper_body",
-    "subcategory": "hoodie",
-    "item_type": "lightweight zip-up hooded top with thumbholes",
-    "colors": [
-      "white"
-    ],
-    "pattern": "solid",
-    "warmth": 2,
-    "description": "White full-zip hooded jacket in a thin, smooth stretch knit with a fitted body, long sleeves with thumbhole cuffs, and two side pockets at the hips."
+    "description": "Black fleece-like cardigan with vertical purple pinstripes, a collarless V-neck, four dark buttons down the front, raglan sleeves, side pockets, and a small embroidered butterfly logo on the left chest."
   },
   "wardrobe/upper_body/jacket/0413ABEA-1D87-5E6D-B276-A24EEB0585FA.png": {
     "category": "upper_body",
     "subcategory": "jacket",
-    "item_type": "lightweight stand-collar track jacket",
+    "item_type": "lightweight stretch track jacket",
     "colors": [
       "blue"
     ],
     "pattern": "solid",
-    "warmth": 2,
-    "description": "Blue full-zip stand-up collar jacket with thin piping along the sleeve seams, two angled welt pockets at the hips, and elasticated cuffs and hem."
+    "warmth": 3,
+    "description": "Blue full-zip stand-up collar track jacket with contrast piping along the sleeves, elasticated cuffs and hem, and two slanted side pockets that sit at the hip."
   },
   "wardrobe/upper_body/jacket/09712E60-0793-5E0F-8B3C-7580B6751BA9.png": {
     "category": "upper_body",
     "subcategory": "jacket",
-    "item_type": "chore jacket (Detroit-style work jacket)",
+    "item_type": "workwear zip-front chore jacket with collar",
     "colors": [
       "brown"
     ],
     "pattern": "solid",
     "warmth": 3,
-    "description": "Brown washed cotton canvas work jacket with a notched collar, full-length front zip, a chest pocket with a zippered welt, angled hand pockets, and a small orange-and-white Carhartt logo patch on the left chest."
+    "description": "Brown washed cotton canvas jacket with a point collar, full-length front metal zipper, a chest pocket with zipper flap, a Carhartt-style logo patch on the left chest, and hip welt pockets ending at the hem."
+  },
+  "wardrobe/upper_body/jacket/27641283-9D10-562B-B48B-288C90823453.png": {
+    "category": "upper_body",
+    "subcategory": "jacket",
+    "item_type": "lightweight hooded zip-up sun jacket with thumbholes",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid",
+    "warmth": 1,
+    "description": "Pale periwinkle stretch hooded jacket with a full-length front zip, thumbhole cuffs on the long sleeves, and two side zip pockets at the hip, ending at the pocket line."
   },
   "wardrobe/upper_body/jacket/AF5473E1-3F00-5834-A8FF-1B9A80F49AFC.png": {
     "category": "upper_body",
     "subcategory": "jacket",
-    "item_type": "denim chore jacket",
+    "item_type": "denim trucker-style jacket with flap pockets",
     "colors": [
       "blue"
     ],
     "pattern": "solid",
     "warmth": 3,
-    "description": "Mid-wash blue denim jacket with a point collar, front button closure, two large flap-pocket chest pockets with button tabs, a cropped hip-length hem, and button cuffs on the long sleeves."
+    "description": "Mid-blue denim jacket with a point collar, button-front closure, two large flap-pocket patch pockets at the chest-to-hip area, and a cropped hem that ends at the pockets, with button cuffs on the sleeves."
   },
   "wardrobe/upper_body/jacket/BFA59E2A-4773-5AB1-A895-5686F94EA06E.png": {
     "category": "upper_body",
     "subcategory": "jacket",
-    "item_type": "chore work jacket with open collar",
+    "item_type": "cotton twill open-collar shirt jacket with patch pockets",
     "colors": [
       "brown"
     ],
     "pattern": "solid",
     "warmth": 3,
-    "description": "Brown cotton-twill shirt-style jacket with a notched open lapel collar, four front buttons, and two large patch pockets on the chest and two on the hips, with a relaxed boxy fit that ends at the hip."
+    "description": "Brown woven cotton jacket with a notched open lapel collar, four dark buttons down the front, and two large patch pockets on the chest and two on the lower front, ending at the hip pocket line."
   },
   "wardrobe/upper_body/jacket/D30336C4-383C-51FB-8D4C-1D2C489DEDFA.png": {
     "category": "upper_body",
@@ -982,44 +974,55 @@
       "blue"
     ],
     "pattern": "solid",
-    "warmth": 3,
-    "description": "Green water-resistant nylon zip-up jacket with a stand-up collar lined in navy fleece, a chest flap pocket, two slanted hand pockets, and elastic ribbed cuffs and hem."
+    "warmth": 4,
+    "description": "Dark green woven nylon jacket with a high stand collar lined in navy fleece, full front zip, a chest welt pocket, two slanted side zip pockets, and rib-knit cuffs and hem with a drawstring-free elasticized bottom band."
+  },
+  "wardrobe/upper_body/jacket/white-hoodie.png": {
+    "category": "upper_body",
+    "subcategory": "jacket",
+    "item_type": "hooded zip-up athletic track jacket",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid",
+    "warmth": 2,
+    "description": "Lightweight white full-zip hooded top with a smooth stretch knit fabric, thumbhole cuffs, and two side pockets at the hip, ending at the pocket line."
   },
   "wardrobe/upper_body/jersey/1377BBBB-B481-5E63-A6E1-C110697E641B.png": {
     "category": "upper_body",
     "subcategory": "jersey",
-    "item_type": "football team jersey with collar",
+    "item_type": "football team shirt with collar",
     "colors": [
       "blue",
-      "black"
+      "green"
     ],
     "pattern": "patterned",
     "warmth": 2,
-    "description": "Teal-blue short-sleeved sports shirt with white vertical pinstripes, a navy polo-style collar with cream trim, navy and cream sleeve cuffs, a club crest on the chest, and a sponsor print across the front."
+    "description": "Teal-blue short-sleeved football shirt with vertical pinstripes, navy polo-style collar with yellow trim, navy and yellow sleeve cuffs, a chest crest and sponsor logos."
   },
   "wardrobe/upper_body/jersey/4FB0EF33-4D5A-58DF-B70E-3DF2B0D82FC2.png": {
     "category": "upper_body",
     "subcategory": "jersey",
-    "item_type": "football home jersey",
+    "item_type": "football club home shirt",
     "colors": [
       "red",
       "white"
     ],
     "pattern": "patterned",
-    "warmth": 1,
-    "description": "Red short-sleeved football shirt with white and yellow-trimmed polo-style collar, a Nike swoosh in yellow on the chest, a Liverpool FC crest, a Standard Chartered sponsor logo, and a tonal yellow-outlined line pattern across the body."
+    "warmth": 2,
+    "description": "Red short-sleeved football shirt with a white-trimmed collar, yellow Nike swoosh, embroidered club crest and Standard Chartered sponsor logo, with a thin tonal line pattern across the body."
   },
   "wardrobe/upper_body/jersey/7A1B7A0D-5241-527B-B0B4-9073195109B8.png": {
     "category": "upper_body",
     "subcategory": "jersey",
-    "item_type": "football team jersey",
+    "item_type": "football team shirt",
     "colors": [
       "green",
       "white"
     ],
     "pattern": "patterned",
-    "warmth": 1,
-    "description": "Dark green adidas Red Star FC replica football jersey with white three-stripe shoulder panels, white V-neck collar, a large white VICE logo across the chest, and a Red Star FC crest on the left chest."
+    "warmth": 2,
+    "description": "Dark green adidas Red Star FC replica football shirt with white V-neck collar, white three-stripe shoulder panels, a large white VICE logo across the chest, and a Red Star FC crest on the left chest."
   },
   "wardrobe/upper_body/jersey/E236F722-56FD-5C9B-844B-20E6ED5AB78A.png": {
     "category": "upper_body",
@@ -1031,7 +1034,7 @@
     ],
     "pattern": "patterned",
     "warmth": 2,
-    "description": "Dark green long-sleeve football-style jersey with a cream/beige rolled collar, cream raglan sleeve panels and cuffs, a Gomito logo at the left chest, a circular crest on the right chest, and a large beige dotted graphic across the front."
+    "description": "Dark green long-sleeve football-style jersey with a cream rolled collar, cream raglan sleeve panels and cuffs, a small circular crest and a dotted lettering graphic on the chest, plus a Gomito logo at the chest and hem."
   },
   "wardrobe/upper_body/shirts/15AAB624-59E3-5193-B1D6-665FA19FF157.png": {
     "category": "upper_body",
@@ -1043,7 +1046,7 @@
     ],
     "pattern": "patterned",
     "warmth": 2,
-    "description": "Long-sleeved woven shirt with thin grey vertical pinstripes on white, a regular pointed collar, a full front button placket with white buttons, and a relaxed boxy fit with a curved hem and single-button cuffs."
+    "description": "Long-sleeved woven shirt with thin grey vertical pinstripes on white, a classic pointed collar, a full front button placket, and rounded hem with double-button cuffs."
   },
   "wardrobe/upper_body/shirts/4CCDFEF7-4A60-5135-B7E7-C39B331C3F70.png": {
     "category": "upper_body",
@@ -1054,31 +1057,31 @@
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Pale yellow relaxed-fit short-sleeve shirt with an open notched camp collar, a button-front placket with five white buttons, and a single chest patch pocket on the right side."
+    "description": "Pale yellow short-sleeved shirt with a relaxed fit, open notched camp collar, a row of white button placket down the front, and a single chest patch pocket on the right side."
   },
   "wardrobe/upper_body/shirts/718118DB-4A0C-50BD-8674-4F77EEE5DE36.png": {
     "category": "upper_body",
     "subcategory": "shirts",
-    "item_type": "oversized striped button-down shirt",
+    "item_type": "relaxed-fit button-up shirt",
     "colors": [
       "blue",
       "white"
     ],
     "pattern": "patterned",
     "warmth": 2,
-    "description": "Light blue woven shirt with fine white vertical pinstripes, a classic pointed collar, a full front button placket with white buttons, long cuffed sleeves, and a curved hem that is slightly longer at the back."
+    "description": "Light blue woven shirt with thin white vertical pinstripes, a classic pointed collar, a full button-front placket with white buttons, long cuffed sleeves, and a curved, slightly longer hem; the UNIQLO logo sits at the inner collar."
   },
   "wardrobe/upper_body/shirts/A2AF8685-D37B-5612-A5F9-2B8B7995209A.png": {
     "category": "upper_body",
     "subcategory": "shirts",
-    "item_type": "short-sleeve Hawaiian camp shirt",
+    "item_type": "short-sleeve Hawaiian resort shirt",
     "colors": [
-      "brown",
-      "multicolor"
+      "red",
+      "blue"
     ],
     "pattern": "patterned",
     "warmth": 2,
-    "description": "Rust-red short-sleeve woven camp shirt with an open collar and button front, printed with a repeating \"Hawaiian\" and \"Space Fun\" graphic pattern of planets, rockets, and astronauts."
+    "description": "Rust-red woven short-sleeve camp shirt with a open collar and button front, printed all over with navy space-themed graphics, astronaut figures, planets, stars and \"HAWAIIAN\" and \"SPACE FUNK\" lettering."
   },
   "wardrobe/upper_body/shirts/BC415BAF-E5C4-5816-967B-79040B78DBCC.png": {
     "category": "upper_body",
@@ -1089,18 +1092,18 @@
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Light blue fitted short-sleeve shirt in a knit-textured fabric with a pointed collar and a full front button placket of seven small buttons, with a small brand label at the inner collar."
+    "description": "Light blue short-sleeved cropped shirt with a pointed spread collar, full front button placket with seven buttons, and a small brand tag at the inner collar; knit-like fabric with a fine texture."
   },
   "wardrobe/upper_body/shirts/D017DEF8-4F76-53A8-9528-6A9799F3755B.png": {
     "category": "upper_body",
     "subcategory": "shirts",
-    "item_type": "band collar short-sleeve shirt",
+    "item_type": "short-sleeve band collar shirt",
     "colors": [
       "green"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Pale mint-green short-sleeved shirt with a stand-up band collar (no lapel), full front button placket, a single chest patch pocket on the right, and a relaxed, boxy fit with a rounded hem."
+    "description": "Mint-green short-sleeve shirt with a stand-up band collar (no lapel), a full row of front buttons, a single chest patch pocket on the right, and a relaxed, slightly oversized fit with a rounded hem."
   },
   "wardrobe/upper_body/shirts/DB5D2CF0-70EB-5984-942B-98E856BFACF3.png": {
     "category": "upper_body",
@@ -1111,40 +1114,40 @@
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Relaxed-fit blue chambray-style woven shirt with a classic collar, a deep V-shaped placket, five gold-toned buttons down the front, and gathered long cuffs with a single button."
+    "description": "Relaxed-fit blue woven shirt with a classic collar, a V-shaped open placket, five gold-tone buttons down the front, gathered cuffs, and a curved hem that is longer at the back."
   },
   "wardrobe/upper_body/sweater/0D5FE908-D8C1-50D3-9B35-29BAA0F8B8AE.png": {
     "category": "upper_body",
     "subcategory": "sweater",
-    "item_type": "crew neck knit pullover sweater",
+    "item_type": "crew neck knit sweater",
     "colors": [
       "grey"
     ],
     "pattern": "solid",
-    "warmth": 3,
-    "description": "Light grey knitted crew neck pullover with long sleeves and ribbed cuffs and hem, with a soft fuzzy knit texture."
+    "warmth": 4,
+    "description": "Light grey knitted crew-neck pullover with long sleeves and ribbed cuffs and hem, with a soft fuzzy knit texture."
   },
   "wardrobe/upper_body/sweater/628B1F00-DB74-5CB0-8548-6B0A09D30FAC.png": {
     "category": "upper_body",
     "subcategory": "sweater",
-    "item_type": "cropped knit cardigan",
+    "item_type": "V-neck button-front cardigan",
     "colors": [
       "brown"
     ],
     "pattern": "solid",
-    "warmth": 4,
-    "description": "Camel-colored fine-knit V-neck cardigan with five small matching buttons down the front, ribbed hem and cuffs, and a woven brand label at the inner neckline."
+    "warmth": 3,
+    "description": "Camel-beige knitted cropped cardigan with a deep V-neck, five small matching buttons down the front, and ribbed hem and cuffs, with a small woven brand label at the inner neckline."
   },
   "wardrobe/upper_body/sweater/7A790E4D-6964-5D43-8D8B-77EC45D87035.png": {
     "category": "upper_body",
     "subcategory": "sweater",
-    "item_type": "crew neck knit cardigan",
+    "item_type": "crew-neck knit cardigan",
     "colors": [
       "white"
     ],
     "pattern": "solid",
     "warmth": 3,
-    "description": "Off-white fine-knit cardigan with a round crew neck, a full button placket down the front with small pearl-like buttons, and ribbed cuffs and hem."
+    "description": "Off-white cream fine-knit cardigan with a round crew neckline, full-length buttoned front with eight small pearl-like buttons, and fitted knit ribbing at the cuffs and hem."
   },
   "wardrobe/upper_body/sweater/874B1EED-E1C6-530F-90EE-293AF96967BE.png": {
     "category": "upper_body",
@@ -1155,18 +1158,18 @@
     ],
     "pattern": "solid",
     "warmth": 3,
-    "description": "Fine-knit black cardigan with a round crew neck, a full button-down front with seven small dark buttons, and ribbed hem and cuffs."
+    "description": "Black fine-knit cardigan with a round crew neck, a full front button placket with six dark buttons, and ribbed hem and cuffs."
   },
   "wardrobe/upper_body/sweater/9D343A11-F498-5204-AE63-4F11C30AFEE7.png": {
     "category": "upper_body",
     "subcategory": "sweater",
-    "item_type": "crew neck knit cardigan",
+    "item_type": "crew-neck knit cardigan",
     "colors": [
       "green"
     ],
     "pattern": "solid",
     "warmth": 3,
-    "description": "Fine-knit green cardigan with a round crew neck, a ribbed neckline, cuffs and hem, and a full row of small matching buttons down the front."
+    "description": "Fine-gauge green knit cardigan with a round crew neck, rib-knit collar, cuffs and hem, and a full row of small matching buttons down the front."
   },
   "wardrobe/upper_body/sweater/A7B231B7-E9A2-5E22-844B-E365974E6223.png": {
     "category": "upper_body",
@@ -1177,40 +1180,41 @@
     ],
     "pattern": "solid",
     "warmth": 4,
-    "description": "Light grey heathered knit cardigan with a round crew neck, six front buttons, ribbed knit hem and cuffs, and a textured rib pattern on the body and sleeves."
+    "description": "Light grey heathered knit cardigan with a crew neck, six front buttons, ribbed knit collar, cuffs and hem, and a textured rib-knit body."
   },
   "wardrobe/upper_body/sweater/B293D157-B97F-595B-AAA7-52BDA653A466.png": {
     "category": "upper_body",
     "subcategory": "sweater",
-    "item_type": "fitted mock turtleneck knit top",
+    "item_type": "mock turtleneck knit top",
     "colors": [
       "black"
     ],
     "pattern": "solid",
     "warmth": 3,
-    "description": "Black fine-knit fitted top with a short funnel/mock neck, long sleeves, and a close, slim silhouette with no visible buttons or logos."
+    "description": "Fitted long-sleeved black knit top with a short funnel/mock neck collar and a fine-knit ribbed texture, worn as a main top."
   },
   "wardrobe/upper_body/sweater/C694EAD3-DA8F-5D65-9320-F223F368A7D5.png": {
     "category": "upper_body",
     "subcategory": "sweater",
-    "item_type": "crew-neck knit pullover sweater",
+    "item_type": "crew neck knit sweater",
     "colors": [
       "white"
     ],
     "pattern": "solid",
-    "warmth": 3,
-    "description": "Off-white fuzzy-textured crew-neck pullover with long sleeves, ribbed cuffs and hem, and a relaxed fit."
+    "warmth": 4,
+    "description": "Off-white fuzzy knit pullover with a round crew neck, long sleeves, and ribbed cuffs and hem."
   },
   "wardrobe/upper_body/sweater/CBEB815F-6C13-5108-ABB7-3C19E1714143.png": {
     "category": "upper_body",
     "subcategory": "sweater",
-    "item_type": "mock neck knit top",
+    "item_type": "mock neck long-sleeve knit top",
     "colors": [
-      "white"
+      "white",
+      "brown"
     ],
     "pattern": "solid",
     "warmth": 3,
-    "description": "Long-sleeved fine-knit mock turtleneck in a pale cream-beige tone with a short, folded stand collar and a fitted silhouette."
+    "description": "Fine-knit, fitted long-sleeve top in a pale cream-beige tone with a short funnel/mock neck and ribbed-looking knit texture."
   },
   "wardrobe/upper_body/sweater/D03B65CB-8E25-558A-AC01-E7CEF92F5D55.png": {
     "category": "upper_body",
@@ -1220,19 +1224,19 @@
       "blue"
     ],
     "pattern": "solid",
-    "warmth": 3,
-    "description": "Navy wide-rib knit button-front top with a collared polo-style neckline, short knitted sleeves with ribbed cuffs, and six navy buttons down the front."
+    "warmth": 2,
+    "description": "Navy knitted short-sleeve top with a fold-over collar, a full front button placket with six buttons, and deep vertical rib texture throughout, with ribbed cuffs at the sleeves and hem."
   },
   "wardrobe/upper_body/t-shirt/1DB9D7DF-3339-5A49-9142-771AF4B4DF79.png": {
     "category": "upper_body",
     "subcategory": "t-shirt",
-    "item_type": "fitted ribbed crew neck short-sleeve t-shirt",
+    "item_type": "ribbed crew-neck short-sleeve t-shirt",
     "colors": [
       "white"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "White ribbed knit short-sleeve t-shirt with a round crew neck, no collar, no buttons, and a slim fitted body."
+    "description": "White fitted ribbed cotton t-shirt with a round crew neckline, a clean finish with no collar, buttons or logo, and short sleeves."
   },
   "wardrobe/upper_body/t-shirt/5DF74999-D4ED-58CE-8054-A8A1BC8DD1FF.png": {
     "category": "upper_body",
@@ -1243,7 +1247,7 @@
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Plain white knit t-shirt with a deep V-neck, short sleeves, no collar, and a small woven brand label at the inner neckline."
+    "description": "White short-sleeve cotton jersey t-shirt with a deep V-neck, no collar, no pockets, and a small woven label at the left inside neckline."
   },
   "wardrobe/upper_body/t-shirt/97B37B4B-9046-50B5-8396-57A35FFD1741.png": {
     "category": "upper_body",
@@ -1254,18 +1258,18 @@
     ],
     "pattern": "patterned",
     "warmth": 2,
-    "description": "Brown short-sleeved crew-neck t-shirt with a relaxed, boxy fit and a small tan/yellow graphic print on the centre chest."
+    "description": "Short-sleeved brown cotton tee with a crew neck and a small tan graphic print on the chest, relaxed boxy fit."
   },
   "wardrobe/upper_body/t-shirt/C1427D51-1794-5996-AE5C-78052E50B3A0.png": {
     "category": "upper_body",
     "subcategory": "t-shirt",
-    "item_type": "v-neck short-sleeve t-shirt",
+    "item_type": "V-neck short-sleeve t-shirt",
     "colors": [
       "blue"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Navy blue slub-textured cotton t-shirt with a deep V-neck, short sleeves, and a small white brand label at the inside collar."
+    "description": "Navy blue short-sleeve t-shirt in a slightly textured slub cotton jersey, with a deep V-neck, no collar or buttons, and a small white brand tag at the inner neckline."
   },
   "wardrobe/upper_body/t-shirt/F2EFD3A9-7C2E-5BBB-8B21-0638FE951D3C.png": {
     "category": "upper_body",
@@ -1276,7 +1280,7 @@
     ],
     "pattern": "patterned",
     "warmth": 2,
-    "description": "Lavender-purple crew-neck short-sleeve t-shirt with a black line-drawn cartoon figure graphic printed across the back, with no collar or front graphic."
+    "description": "Lavender-purple crew-neck short-sleeve tee in smooth cotton jersey with a black line-drawn cartoon figure graphic printed on the back."
   },
   "wardrobe/upper_body/tops/69E1ABC8-128B-5FC0-8AFC-05F28990FE19.png": {
     "category": "upper_body",
@@ -1287,7 +1291,7 @@
     ],
     "pattern": "solid",
     "warmth": 1,
-    "description": "Black cropped halter top with a high neck strap that ties behind the neck, a scooped U-shaped neckline, and a fitted cropped body with no sleeves."
+    "description": "Black fitted cropped halter top with a high neck strap tying at the back, a scoop neckline, and a smooth stretch-knit fabric with no visible buttons or collar."
   },
   "wardrobe/upper_body/tops/6D854FF5-048B-5D6C-AE96-9597EB34F9D3.png": {
     "category": "upper_body",
@@ -1297,20 +1301,20 @@
       "black"
     ],
     "pattern": "solid",
-    "warmth": 2,
-    "description": "Black sleeveless top with a wide boat neckline and a subtle crinkled jacquard texture, with a small brand label at the neck."
+    "warmth": 1,
+    "description": "Black sleeveless top with a wide boat neckline and a subtle all-over crinkled, textured knit surface, with a small brand label at the upper left of the neck."
   },
   "wardrobe/upper_body/tops/72E45D29-711C-5CA3-9021-17D3BC097652.png": {
     "category": "upper_body",
     "subcategory": "tops",
-    "item_type": "printed cami top with lace trim",
+    "item_type": "lace-trim cami top with thin straps",
     "colors": [
       "white",
       "blue"
     ],
     "pattern": "patterned",
     "warmth": 1,
-    "description": "Sleeveless white cami with thin adjustable straps, a square neckline trimmed with lace edging, a small light blue bow at the centre neck, and an all-over small blue and green floral print."
+    "description": "White fitted cami with thin adjustable spaghetti straps, a square neckline trimmed with light lace, a small pale blue bow at the centre neckline, and a tiny blue-green ditsy floral print all over."
   },
   "wardrobe/upper_body/vest/10B8F9D7-6936-564C-A475-354629AF849E.png": {
     "category": "upper_body",
@@ -1321,17 +1325,17 @@
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Off-white sleeveless cropped waistcoat with a deep V-neck, a single concealed front closure, a fitted waist with princess seam lines, and a flared peplum-style hem, with an Aritzia Crevette label at the inside neckline."
+    "description": "Sleeveless off-white waistcoat with a deep V-neck, a concealed front hook closure, princess seam lines at the sides, and a peplum-style flared hem; it has an Aritzia label at the inner neckline."
   },
   "wardrobe/upper_body/vest/14843C8D-42E1-59BA-A519-77D6B6D21F6B.png": {
     "category": "upper_body",
     "subcategory": "vest",
-    "item_type": "tailored waistcoat with buttons",
+    "item_type": "tailored waistcoat",
     "colors": [
       "grey"
     ],
     "pattern": "solid",
     "warmth": 2,
-    "description": "Light grey fitted waistcoat with a V-neck, four brown buttons down the front, a pointed hem, and a light blue lining, with a Babaton logo label at the neckline."
+    "description": "Light grey woven waistcoat with a deep V-neck, four brown buttons down the front, a pointed hem and a light blue lining, with a Babaton label at the neckline."
   }
 }

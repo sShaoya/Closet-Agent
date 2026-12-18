@@ -1,0 +1,7 @@
+SHOES - go through the steps in order and stop at the first answer that fits.
+
+Step 1: open toe or open back (no heel cup): slides, mules, backless clogs and loafers, sport sandals → sandal
+Step 2: low-cut athletic or running shoe → running_shoes
+Step 3: casual sneaker, canvas or leather, high-tops too → sneaker
+Step 4: the shaft rises above the ankle bone, hiking boots too → boots
+Step 5: any other closed shoe that stops below the ankle, including rugged lace-ups with chunky soles: derbies, loafers, Mary Janes, slip-on flats (all count as dress shoes) → dress_shoes
