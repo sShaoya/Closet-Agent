@@ -175,7 +175,7 @@
     "subcategory": "bags",
     "item_type": "",
     "colors": [
-      "brown"
+      "red"
     ],
     "pattern": "solid",
     "material": "leather",
@@ -192,7 +192,7 @@
     "subcategory": "bags",
     "item_type": "",
     "colors": [
-      "multicolor",
+      "black",
       "white"
     ],
     "pattern": "patterned",
@@ -1029,12 +1029,10 @@
     "subcategory": "socks",
     "item_type": "",
     "colors": [
-      "multicolor"
+      "purple",
+      "green"
     ],
-    "pattern": "patterned",
-    "material": "cotton",
-    "formality": "casual",
-    "seasons": []
+    "pattern": "patterned"
   },
   "wardrobe/accessories/socks/7A3BFF19-E37F-5BC8-BDA0-0376230C2E34.png": {
     "category": "accessories",
@@ -1054,7 +1052,8 @@
     "subcategory": "socks",
     "item_type": "",
     "colors": [
-      "multicolor"
+      "blue",
+      "white"
     ],
     "pattern": "patterned",
     "material": "cotton",
@@ -1265,7 +1264,8 @@
     "subcategory": "jersey",
     "item_type": "",
     "colors": [
-      "grey"
+      "green",
+      "white"
     ],
     "pattern": "solid",
     "material": "cotton",
@@ -1321,7 +1321,7 @@
     "subcategory": "t-shirt",
     "item_type": "",
     "colors": [
-      "green"
+      "brown"
     ],
     "pattern": "solid",
     "material": "cotton",
@@ -1382,7 +1382,7 @@
     "subcategory": "hats",
     "item_type": "beanie",
     "colors": [
-      "green"
+      "grey"
     ],
     "pattern": "solid"
   },
@@ -1590,7 +1590,7 @@
     "subcategory": "fleece",
     "item_type": "",
     "colors": [
-      "yellow"
+      "brown"
     ],
     "pattern": "solid",
     "material": "fleece",
@@ -1642,5 +1642,784 @@
       "summer",
       "autumn"
     ]
+  },
+  "wardrobe/upper_body/tops/207C6D68-DF80-510A-8270-097D82EEAD2D.png": {
+    "category": "upper_body",
+    "subcategory": "tops",
+    "item_type": "",
+    "colors": [
+      "brown",
+      "black"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/upper_body/tops/AC176A2E-D6D4-5831-8C8D-2716925C559E.png": {
+    "category": "upper_body",
+    "subcategory": "tops",
+    "item_type": "",
+    "colors": [
+      "yellow"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/tops/B1825894-54A3-5C54-AD0D-8538E9D4B9B9.png": {
+    "category": "upper_body",
+    "subcategory": "tops",
+    "item_type": "",
+    "colors": [
+      "grey"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/tops/CC0B77A6-F7BA-565C-999C-72B05552EB04.png": {
+    "category": "upper_body",
+    "subcategory": "tops",
+    "item_type": "",
+    "colors": [
+      "brown"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/tops/D344C5EB-E36C-5535-B4A6-679D3FF4F513.png": {
+    "category": "upper_body",
+    "subcategory": "tops",
+    "item_type": "",
+    "colors": [
+      "grey"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/tops/E34160D5-0D78-5717-9923-9162E56BA5B6.png": {
+    "category": "upper_body",
+    "subcategory": "tops",
+    "item_type": "",
+    "colors": [
+      "blue",
+      "white"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/upper_body/t-shirt/6458062A-AB32-5F22-BA8E-47889FD53DD8.png": {
+    "category": "upper_body",
+    "subcategory": "t-shirt",
+    "item_type": "",
+    "colors": [
+      "white",
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/t-shirt/AFC877BD-9944-5692-818C-A8948A3968C4.png": {
+    "category": "upper_body",
+    "subcategory": "t-shirt",
+    "item_type": "",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/sweater/01B7AEFC-2510-57A2-8987-546F51A6FEE6.png": {
+    "category": "upper_body",
+    "subcategory": "sweater",
+    "item_type": "",
+    "colors": [
+      "grey"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/sweater/AB56810A-589F-5F6A-B9FB-964CB05059B1.png": {
+    "category": "upper_body",
+    "subcategory": "sweater",
+    "item_type": "",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/raincoat/88E2A481-1B39-5FF1-B6FF-13DFDD52EF6E.png": {
+    "category": "upper_body",
+    "subcategory": "raincoat",
+    "item_type": "",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/raincoat/FEDD0C78-BCD9-5EED-96D0-45AAEF159443.png": {
+    "category": "upper_body",
+    "subcategory": "raincoat",
+    "item_type": "",
+    "colors": [
+      "brown"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/jersey/D467A32A-8128-53C3-92D9-2C4848ED5856.png": {
+    "category": "upper_body",
+    "subcategory": "jersey",
+    "item_type": "",
+    "colors": [
+      "white",
+      "blue"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/upper_body/fleece/E5D09C81-03F9-5477-8C65-9151C7229AD5.png": {
+    "category": "upper_body",
+    "subcategory": "fleece",
+    "item_type": "",
+    "colors": [
+      "brown"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/coat/3136B8A6-005B-57EC-BD50-67609A08AC71.png": {
+    "category": "upper_body",
+    "subcategory": "coat",
+    "item_type": "",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/coat/4144A810-7FCD-55BC-BBC5-0E7E5764AF91.png": {
+    "category": "upper_body",
+    "subcategory": "coat",
+    "item_type": "",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/coat/49BC93E5-3E78-5F70-B05F-3CB8B4A037E9.png": {
+    "category": "upper_body",
+    "subcategory": "coat",
+    "item_type": "",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/coat/9A1AF35C-47D4-559E-A65F-F65CD46F24E1.png": {
+    "category": "upper_body",
+    "subcategory": "coat",
+    "item_type": "",
+    "colors": [
+      "brown"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/down/1991D92C-37EB-584F-B946-43EE3184FEBF.png": {
+    "category": "upper_body",
+    "subcategory": "down",
+    "item_type": "",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/accessories/scarves/AB409D1D-DE9B-5F89-8051-6EBC523CFF5B.png": {
+    "category": "accessories",
+    "subcategory": "scarves",
+    "item_type": "",
+    "colors": [
+      "red",
+      "blue"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/accessories/scarves/B139D731-8EC8-5C7F-B6B5-943318D4B597.png": {
+    "category": "accessories",
+    "subcategory": "scarves",
+    "item_type": "",
+    "colors": [
+      "grey"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/accessories/scarves/B13AA04C-A71A-5302-91E5-402A5D108530.png": {
+    "category": "accessories",
+    "subcategory": "scarves",
+    "item_type": "",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/accessories/scarves/B8170669-CE48-512B-A30C-9649A5D1F8C9.png": {
+    "category": "accessories",
+    "subcategory": "scarves",
+    "item_type": "",
+    "colors": [
+      "multicolor"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/accessories/scarves/BC29229C-CDA5-5591-84B4-AC06D12AD4BC.png": {
+    "category": "accessories",
+    "subcategory": "scarves",
+    "item_type": "",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/accessories/scarves/E544D8BB-A524-5F56-B6BC-1A28B9C276B4.png": {
+    "category": "accessories",
+    "subcategory": "scarves",
+    "item_type": "",
+    "colors": [
+      "pink"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/accessories/scarves/F1E358B6-598F-5CC1-9B4C-48BEAA1AD34D.png": {
+    "category": "accessories",
+    "subcategory": "scarves",
+    "item_type": "",
+    "colors": [
+      "purple"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/accessories/socks/5036D760-0B4A-50AC-8E0C-CB7CA40C10B9.png": {
+    "category": "accessories",
+    "subcategory": "socks",
+    "item_type": "",
+    "colors": [
+      "pink"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/accessories/socks/84F80896-086F-5DF0-9FDA-DB503CC11150.png": {
+    "category": "accessories",
+    "subcategory": "socks",
+    "item_type": "",
+    "colors": [
+      "white",
+      "black"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/accessories/socks/A702C720-C0BD-50F7-B38A-23F4A928EC1C.png": {
+    "category": "accessories",
+    "subcategory": "socks",
+    "item_type": "",
+    "colors": [
+      "green",
+      "blue"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/accessories/socks/AC6CD580-F085-540B-BC11-F95EAEE44EBD.png": {
+    "category": "accessories",
+    "subcategory": "socks",
+    "item_type": "",
+    "colors": [
+      "multicolor"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/accessories/socks/C32E3F94-3EC2-5C48-A445-1504BB06CCB0.png": {
+    "category": "accessories",
+    "subcategory": "socks",
+    "item_type": "",
+    "colors": [
+      "white",
+      "green"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/accessories/socks/D5AD9E02-E6F2-5EAF-BAFF-E9F372EAAD1D.png": {
+    "category": "accessories",
+    "subcategory": "socks",
+    "item_type": "",
+    "colors": [
+      "orange",
+      "yellow"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/accessories/socks/D7435AD8-E1DB-5173-BF40-6662A985338D.png": {
+    "category": "accessories",
+    "subcategory": "socks",
+    "item_type": "",
+    "colors": [
+      "brown",
+      "purple"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/accessories/socks/F2C127E1-657A-5CDE-91F1-4F404F04F219.png": {
+    "category": "accessories",
+    "subcategory": "socks",
+    "item_type": "",
+    "colors": [
+      "red",
+      "white"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/lower_body/jeans/E26487CD-2530-5E7A-815D-BA3806FA6092.png": {
+    "category": "lower_body",
+    "subcategory": "jeans",
+    "item_type": "",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/pants/62C40B9A-371C-5275-9FD7-DF77B48A93C6.png": {
+    "category": "lower_body",
+    "subcategory": "pants",
+    "item_type": "",
+    "colors": [
+      "grey"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/pants/649AF59A-943B-5983-A051-99F5B4F6F720.png": {
+    "category": "lower_body",
+    "subcategory": "pants",
+    "item_type": "",
+    "colors": [
+      "brown"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/pants/7FB35271-7719-5742-B5D8-70C1992131AA.png": {
+    "category": "lower_body",
+    "subcategory": "pants",
+    "item_type": "",
+    "colors": [
+      "grey"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/pants/850F6768-4E06-588E-903F-4BB64CD6136F.png": {
+    "category": "lower_body",
+    "subcategory": "pants",
+    "item_type": "",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/pants/9AEDE488-AF21-5DA8-8D6E-A26B1C948754.png": {
+    "category": "lower_body",
+    "subcategory": "pants",
+    "item_type": "",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/shorts/7E64CFA9-EBEA-505C-B34C-9E14CDB23A4C.png": {
+    "category": "lower_body",
+    "subcategory": "shorts",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/shorts/C8BA94E4-ACD0-5792-8D4C-1E3C496C4C77.png": {
+    "category": "lower_body",
+    "subcategory": "shorts",
+    "item_type": "",
+    "colors": [
+      "brown"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/shorts/F613A259-15BC-514D-9493-D20B51095D2B.png": {
+    "category": "lower_body",
+    "subcategory": "shorts",
+    "item_type": "",
+    "colors": [
+      "brown"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/skirts/1C57F0FF-AC49-558F-8D32-B285D734F63A.png": {
+    "category": "lower_body",
+    "subcategory": "skirts",
+    "item_type": "",
+    "colors": [
+      "brown"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/lower_body/skirts/814BE314-60D8-5CD6-ABE9-A1A9AC49744A.png": {
+    "category": "lower_body",
+    "subcategory": "skirts",
+    "item_type": "",
+    "colors": [
+      "grey"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/skirts/9A6FBC78-93B1-54F4-956C-30AB45D79615.png": {
+    "category": "lower_body",
+    "subcategory": "skirts",
+    "item_type": "",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/skirts/F6D9D14C-D807-5221-B42C-8B6D6C377E37.png": {
+    "category": "lower_body",
+    "subcategory": "skirts",
+    "item_type": "",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/boots/2CE0D510-D459-5EE8-A7BA-75744B2412DD.png": {
+    "category": "shoes",
+    "subcategory": "boots",
+    "item_type": "",
+    "colors": [
+      "brown"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/boots/42C2B461-CEC7-5796-B22F-A9BBFA065CEE.png": {
+    "category": "shoes",
+    "subcategory": "boots",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/boots/855CDA7C-8A6A-5EBE-8320-1BA16A2F00D1.png": {
+    "category": "shoes",
+    "subcategory": "boots",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/accessories/scarves/BF0B6D9A-8690-516E-AD47-08D387E3E4F4.png": {
+    "category": "accessories",
+    "subcategory": "scarves",
+    "item_type": "",
+    "colors": [
+      "red"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/accessories/ties/A8EFE0B1-521B-5006-9384-9BDADE8876F8.png": {
+    "category": "accessories",
+    "subcategory": "ties",
+    "item_type": "",
+    "colors": [
+      "blue",
+      "red"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/lower_body/pants/6B51B31B-18F1-5D1C-9386-3FFA3127792E.png": {
+    "category": "lower_body",
+    "subcategory": "pants",
+    "item_type": "",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/pants/A7B32D27-0393-5E46-B571-10FF9B6BCAA4.png": {
+    "category": "lower_body",
+    "subcategory": "pants",
+    "item_type": "",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/pants/ABCE31D7-8FBD-5D7A-8061-A8467BCFB125.png": {
+    "category": "lower_body",
+    "subcategory": "pants",
+    "item_type": "",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/dress_shoes/3FB80099-263A-5AE4-BB0C-BDBE02E94C1C.png": {
+    "category": "shoes",
+    "subcategory": "dress_shoes",
+    "item_type": "",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/dress_shoes/5899F8FC-1EAB-5CFE-8309-6CE0E6205BBD.png": {
+    "category": "shoes",
+    "subcategory": "dress_shoes",
+    "item_type": "",
+    "colors": [
+      "brown"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/dress_shoes/609B9DA8-5992-5EF9-ACC1-D0CB05116C3E.png": {
+    "category": "shoes",
+    "subcategory": "dress_shoes",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/dress_shoes/A1C3524A-66ED-530B-8CDE-7A47E02D48C8.png": {
+    "category": "shoes",
+    "subcategory": "dress_shoes",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/dress_shoes/BABCCC6C-F741-5440-9C26-F7A022883F98.png": {
+    "category": "shoes",
+    "subcategory": "dress_shoes",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/running_shoes/303CB7A4-137E-5768-A096-EC3CA4674069.png": {
+    "category": "shoes",
+    "subcategory": "running_shoes",
+    "item_type": "",
+    "colors": [
+      "red",
+      "white"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/shoes/running_shoes/790B113F-40AF-5209-B308-1536EC5F4800.png": {
+    "category": "shoes",
+    "subcategory": "running_shoes",
+    "item_type": "",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/sandal/9D91E081-5733-56B9-A0B9-B887501EA48A.png": {
+    "category": "shoes",
+    "subcategory": "sandal",
+    "item_type": "",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/sandal/BC1C3A77-D5BD-5B68-B486-3DA8A9A9C026.png": {
+    "category": "shoes",
+    "subcategory": "sandal",
+    "item_type": "",
+    "colors": [
+      "black",
+      "brown"
+    ],
+    "pattern": "patterned"
+  },
+  "wardrobe/shoes/sandal/E5F485D6-9315-53AE-A34B-C198C42C4857.png": {
+    "category": "shoes",
+    "subcategory": "sandal",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/vest/81139F3B-6DB9-5C8A-ADA2-5F3D2D242A88.png": {
+    "category": "upper_body",
+    "subcategory": "vest",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/sneaker/5000E5AD-0E5B-5D3B-BFFE-23F432B7E55F.png": {
+    "category": "shoes",
+    "subcategory": "sneaker",
+    "item_type": "",
+    "colors": [
+      "pink"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/sneaker/BB2B9AE1-A953-5ECB-B9D0-6293B7DD9D4C.png": {
+    "category": "shoes",
+    "subcategory": "sneaker",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/sneaker/A9F0D72C-BE74-501C-B519-BCE38630FA49.png": {
+    "category": "shoes",
+    "subcategory": "sneaker",
+    "item_type": "",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/sneaker/DBC10FD7-DF41-568F-B314-8196BDD82002.png": {
+    "category": "shoes",
+    "subcategory": "sneaker",
+    "item_type": "",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/shirts/FED06C9B-DC59-502D-AAB6-1CA6B74744DA.png": {
+    "category": "upper_body",
+    "subcategory": "shirts",
+    "item_type": "",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/sweater/3F9D6DAC-B457-55BA-83D7-D8934E36961C.png": {
+    "category": "upper_body",
+    "subcategory": "sweater",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/t-shirt/8040B759-2CF8-506C-8729-A3BCCE2B571E.png": {
+    "category": "upper_body",
+    "subcategory": "t-shirt",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/tops/79AB5B1C-01A7-59D6-8714-59456ED07B8F.png": {
+    "category": "upper_body",
+    "subcategory": "tops",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/tops/B7400029-FD3A-57A3-BFE9-9902756AD79E.png": {
+    "category": "upper_body",
+    "subcategory": "tops",
+    "item_type": "",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/upper_body/tops/C6962BB3-9DAA-50B3-BDA0-6381C090F0E2.png": {
+    "category": "upper_body",
+    "subcategory": "tops",
+    "item_type": "",
+    "colors": [
+      "grey"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/shorts/5A63E88A-5632-551A-9E31-BCBC1D84881F.png": {
+    "category": "lower_body",
+    "subcategory": "shorts",
+    "item_type": "",
+    "colors": [
+      "blue"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/shorts/73F9C722-8C20-5E3A-A76E-87A501580F51.png": {
+    "category": "lower_body",
+    "subcategory": "shorts",
+    "item_type": "",
+    "colors": [
+      "green"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/shorts/87837174-A425-53BD-AAFA-8CE283F28703.png": {
+    "category": "lower_body",
+    "subcategory": "shorts",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/shorts/A01CC523-959C-520C-B4F2-D73C6327D6F0.png": {
+    "category": "lower_body",
+    "subcategory": "shorts",
+    "item_type": "",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/shorts/B023E768-4C52-5200-B39E-07F4FC5AB494.png": {
+    "category": "lower_body",
+    "subcategory": "shorts",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/shorts/F04D8612-17B1-5D0C-97E8-742E552DE212.png": {
+    "category": "lower_body",
+    "subcategory": "shorts",
+    "item_type": "",
+    "colors": [
+      "white"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/shorts/F9951710-6460-5E5E-87B8-BF58247C0450.png": {
+    "category": "lower_body",
+    "subcategory": "shorts",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/lower_body/skirts/296709A7-DB7B-528A-9483-FDE304BDC404.png": {
+    "category": "lower_body",
+    "subcategory": "skirts",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
+  },
+  "wardrobe/shoes/boots/A9E6E611-4829-543B-BAAD-C0C681FA8DB4.png": {
+    "category": "shoes",
+    "subcategory": "boots",
+    "item_type": "",
+    "colors": [
+      "black"
+    ],
+    "pattern": "solid"
   }
 }
