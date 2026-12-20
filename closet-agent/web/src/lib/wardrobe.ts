@@ -2,7 +2,7 @@
 // display helpers.
 import type { CategoryGroup, Item, ItemSummary, Taxonomy } from "@/lib/types";
 
-/** "category/subcategory" names Claude may answer with ("dress" alone when a category has no subfolders). */
+/** "category/subcategory" names Claude may answer with ("dress" alone when a category has no subcategories). */
 export function wardrobeTypes(tax: Taxonomy): string[] {
   return tax.flatMap((t) => t.subcategories.map((s) => (s === t.category ? t.category : `${t.category}/${s}`)));
 }

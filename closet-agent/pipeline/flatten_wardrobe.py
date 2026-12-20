@@ -126,10 +126,12 @@ def remove(conn: psycopg.Connection, delete: Callable[[str], None], list_keys: L
     unnamed = [r["id"] for r in rows if not r["name"]]
     if unnamed:
         raise SystemExit(f"remove refused: item(s) {unnamed} have no name yet; run add again. Nothing changed.")
-    missing = sorted({cloud_storage.wardrobe_key(r["name"]) for r in rows} - set(list_keys(cloud_storage.WARDROBE_PREFIX)))
+    new_keys = {cloud_storage.wardrobe_key(r["name"]) for r in rows}
+    missing = sorted(new_keys - set(list_keys(cloud_storage.WARDROBE_PREFIX)))
     if missing:
         raise SystemExit(f"remove refused: missing in the cloud: {missing}. Nothing changed.")
-    old_keys = sorted(r["image_path"] for r in rows if r["image_path"])
+    # An old path can already be a new key (a photo that was never in a subfolder): that one stays.
+    old_keys = sorted({r["image_path"] for r in rows if r["image_path"]} - new_keys)
     report = {"items": len(rows), "to_delete": len(old_keys)}
     if dry_run:
         return report

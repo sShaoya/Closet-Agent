@@ -22,7 +22,7 @@ export type Item = {
   tags: Tags;
 };
 
-/** Categories -> subcategories, from the folder tree. A category without subfolders has itself as its only subcategory. */
+/** Categories -> subcategories, from taxonomy.json. A category with no subcategories has itself as its only subcategory. */
 export type Taxonomy = { category: string; subcategories: string[] }[];
 
 export type SubcategoryGroup = { subcategory: string; items: Item[] };

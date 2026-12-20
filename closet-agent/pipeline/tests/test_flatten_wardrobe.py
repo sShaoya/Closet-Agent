@@ -233,6 +233,18 @@ def test_remove_deletes_old_photos_and_folder_columns_keeping_items(old_db, mac)
     assert {r["id"]: (r["name"], r["tags"], r["checksum"]) for r in rows(old_db)} == before  # items unchanged
 
 
+def test_remove_never_deletes_a_photo_an_item_still_uses(old_db, mac):
+    # an old path that is already flat ("wardrobe/A.png") is also A.png's new key: deleting it loses the only photo
+    with psycopg.connect(old_db, autocommit=True) as c:
+        c.execute("UPDATE items SET image_path = 'wardrobe/A.png' WHERE image_path LIKE '%A.png'")
+    (mac / "wardrobe" / "upper_body" / "coat" / "A.png").rename(mac / "wardrobe" / "A.png")
+    cloud = FakeCloud(existing={"wardrobe/A.png", "wardrobe/lower_body/jeans/B.png"})
+    run_add(old_db, mac, cloud, dry_run=False)
+    run_remove(old_db, cloud, dry_run=False)
+    assert cloud.removed == ["wardrobe/lower_body/jeans/B.png"]
+    assert cloud.keys == {"wardrobe/A.png", "wardrobe/B.png"}
+
+
 def test_remove_refuses_when_a_new_photo_is_missing_in_the_cloud(old_db, mac):
     cloud = FakeCloud(existing=OLD_KEYS)
     run_add(old_db, mac, cloud, dry_run=False)

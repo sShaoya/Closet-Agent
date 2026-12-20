@@ -45,16 +45,8 @@ Do the steps in order. Keep a private note of the values you copy (marked **copy
    `SUPABASE_SERVICE_ROLE_KEY`. The file is git-ignored. Only the Python scripts read it; the local web app never does.
 2. **python.org Python on a Mac only:** if Python says `CERTIFICATE_VERIFY_FAILED`, run once
    `open "/Applications/Python 3.15/Install Certificates.command"` (that installer doesn't set up HTTPS certificates).
-3. Move your data (once; no Claude calls; your `closet.db` and photos are only read):
-
-   ```bash
-   cd closet-agent/pipeline
-   ../.venv/bin/python migrate_to_supabase.py
-   ```
-
-   It uploads every photo (wardrobe photos shrunk to WebP, about 16 MB in total), then copies all rows with their ids,
-   and prints `items 183 → 183`, `outfits 6 → 6`, `outfit_items 21 → 21`. If it stops halfway, run it again: it writes
-   rows only after every upload worked. It refuses to run once the cloud has data.
+3. Move your data: done once (2026-12, `migrate_to_supabase.py`, since removed). The cloud now holds the only live
+   copy; a new setup starts from an empty cloud and `import_wardrobe.py`.
 
 ## 3. Azure (the app)
 

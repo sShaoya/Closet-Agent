@@ -1,6 +1,7 @@
 // One-time: copy the old SQLite database (database/closet.db) into a local PGlite database (database/pglite/),
-// keeping every id. Local dev and the verify skill use that copy; the cloud has its own (pipeline/migrate_to_supabase.py).
-// Reads closet.db read-only and never changes it.
+// keeping every id. Local dev and the verify skill use that copy. closet.db is frozen (it predates checksums and
+// later imports), so the copy is older than the cloud. Items are known by file name: the old image_path
+// ("wardrobe/<folders>/<name>") becomes name; its folders are dropped. Reads closet.db read-only, never changes it.
 // Run from web/:  node scripts/sqlite-to-pglite.mts [--from <closet.db>] [--to <pglite dir>] [--replace]
 import fs from "node:fs";
 import path from "node:path";
@@ -29,8 +30,12 @@ const src = new DatabaseSync(from, { readOnly: true });
 const dst = new PGlite(to);
 await dst.exec(fs.readFileSync(path.join(CLOSET_AGENT, "pipeline", "schema.sql"), "utf8"));
 
+// Old column -> new column, and how its value changes (copied as it is when not listed).
+const RENAMED: Record<string, { to: string; value: (v: unknown) => unknown }> = {
+  image_path: { to: "name", value: (v) => path.posix.basename(String(v)) },
+};
 const TABLES = {
-  items: ["id", "image_path", "folder_category", "folder_subcategory", "category", "subcategory", "tags", "created_at"],
+  items: ["id", "image_path", "category", "subcategory", "tags", "created_at"],
   outfits: ["id", "photo_path", "worn_on", "tags", "collage_path", "created_at"],
   outfit_items: ["outfit_id", "item_id"],
 } as const;
@@ -40,10 +45,11 @@ await dst.transaction(async (tx) => {
   for (const [table, cols] of Object.entries(TABLES)) {
     const rows = src.prepare(`SELECT ${cols.join(", ")} FROM ${table}`).all() as Record<string, unknown>[];
     const placeholders = cols.map((_, i) => `$${i + 1}`).join(", ");
+    const targets = cols.map((c) => RENAMED[c]?.to ?? c);
     for (const r of rows) {
       await tx.query(
-        `INSERT INTO ${table} (${cols.join(", ")}) VALUES (${placeholders})`,
-        cols.map((c) => r[c]),
+        `INSERT INTO ${table} (${targets.join(", ")}) VALUES (${placeholders})`,
+        cols.map((c) => (RENAMED[c] ? RENAMED[c].value(r[c]) : r[c])),
       );
     }
     counts[table] = rows.length;
