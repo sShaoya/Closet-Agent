@@ -138,8 +138,10 @@ All in the Azure portal, <https://portal.azure.com>. First create a free account
 - **Replace, move or delete a photo**: the import compares each photo's checksum (a fingerprint of the file).
   - Replaced under the same name → uploaded again and re-tagged (one call); the item keeps its id and outfits. The
     app shows the new photo after a reload.
-  - Moved or renamed (same photo, new path) → a warning "looks like item N", and nothing is added. Fix it by hand
-    (update `items.image_path` in Supabase), or the old item stays as it was.
+  - Moved or renamed (same photo, new path) → a warning "looks like item N", and nothing is added. To keep the item
+    at the new path, in Supabase set its `image_path`, `folder_category`, `folder_subcategory` to the new place
+    **and `checksum` to empty**: the next import then uploads the photo under the new path (no Claude call). Without
+    the empty checksum the app looks for the photo at the new path, finds nothing, and outfit matching fails.
   - Deleted from the Mac → a warning only; the item stays in the app.
 - **Local dev** (`./dev.sh`) uses the local copy in `database/pglite/`, not the cloud. It doesn't see changes made in
   the cloud.

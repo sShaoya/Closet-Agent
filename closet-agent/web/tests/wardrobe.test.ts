@@ -114,6 +114,10 @@ describe("photoUrl / itemSummary", () => {
     expect(photoUrl(item)).toBe("/api/photos/138?w=480&v=7b02aaaaaaaaaaaa");
     expect(photoVersion(makeItem(7, "shoes", "shoes"))).toBeNull(); // no checksum yet: today's address
   });
+  it("leaves the version out of the summary: chat cards are saved on the phone and would keep a year-long copy", () => {
+    const item = { ...makeItem(138, "upper_body", "coat"), checksum: "7b02".padEnd(64, "a") };
+    expect(itemSummary(item).photoUrl).toBe("/api/photos/138?w=320"); // kept 1 day, as before
+  });
 
   it("builds the resized photo URL and the browser summary", () => {
     const item = makeItem(7, "shoes", "shoes", { item_type: "white sneakers" });

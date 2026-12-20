@@ -155,6 +155,9 @@ copies are never asked for again.
   hand (issue 21: duplicates are rare). All 225 photos have different checksums today.
 - A photo deleted on the Mac: warning only; the Mac folder is an inbox, the cloud owns the catalog (issue 21).
 - Old server copies: nothing to clean; the server's disk is wiped when it sleeps.
+- Chat review cards (changed after review, the user's call): they are saved on the phone, so their photo address has
+  no version and is kept 1 day, as before. A replaced photo shows there within a day; re-checking every time was
+  rejected as wasted downloads for a rare case.
 
 ### Builder's call
 
@@ -169,6 +172,7 @@ copies are never asked for again.
 | Upload works, tagging fails                           | New photo, old tags, old checksum | The next run sees "changed" again and retries     |
 | The web app is deployed before the column exists      | Items can't be read               | Run `schema.sql` on the cloud first (`DEPLOY.md`) |
 | A page opened before the import shows the old address | Old photo until the page reloads  | Accepted                                          |
+| A chat review card saved on the phone keeps its address | Old photo in that card | No version in its address: kept 1 day, as before (user's call after review) |
 | Two different items with the identical photo file     | The second is skipped as a rename | Warning names both; none today                    |
 
 ## 7 Code Impact

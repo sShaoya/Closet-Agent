@@ -88,9 +88,10 @@ export function photoVersion(item: Item): string | null {
   return item.checksum ? item.checksum.slice(0, 16) : null;
 }
 
-/** URL the browser uses for an item's photo, resized to `width` px (served by /api/photos). */
-export function photoUrl(item: Item, width = 480): string {
-  const v = photoVersion(item);
+/** URL the browser uses for an item's photo, resized to `width` px (served by /api/photos). With the version, the
+ * browser may keep it a year (pages built fresh by the server: Wardrobe, Stats); without it, 1 day. */
+export function photoUrl(item: Item, width = 480, isVersioned = true): string {
+  const v = isVersioned ? photoVersion(item) : null;
   return `/api/photos/${item.id}?w=${width}` + (v ? `&v=${v}` : "");
 }
 
@@ -100,6 +101,8 @@ export function itemSummary(item: Item): ItemSummary {
     itemType: item.tags.item_type,
     category: item.category,
     subcategory: item.subcategory,
-    photoUrl: photoUrl(item, 320),
+    // No version: summaries end up in chat cards saved on the phone, which would keep showing a replaced photo for a
+    // year. Without it the phone keeps the photo 1 day, then gets the current one (rare enough to accept).
+    photoUrl: photoUrl(item, 320, false),
   };
 }
