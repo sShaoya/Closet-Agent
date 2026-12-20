@@ -176,6 +176,18 @@ def test_mac_stops_before_changing_anything_when_two_photos_share_a_name(mac, la
     assert [p.read_text() for p in label_files] == texts_before
 
 
+def test_mac_stops_before_changing_anything_when_a_folder_holds_a_file_that_is_not_a_photo(mac, label_files):
+    # e.g. an old "x.heic.bak-20261216": it would stay behind and stop the move halfway, at removing its folder
+    (mac / "wardrobe" / "upper_body" / "coat" / "old.heic.bak").write_text("x")
+    texts_before = [p.read_text() for p in label_files]
+    with pytest.raises(SystemExit, match=r"old\.heic\.bak"):
+        flatten_wardrobe.mac(mac, label_files, dry_run=True)  # the dry run already says so
+    with pytest.raises(SystemExit, match=r"old\.heic\.bak"):
+        flatten_wardrobe.mac(mac, label_files, dry_run=False)
+    assert (mac / "wardrobe" / "upper_body" / "coat" / "A.png").exists()
+    assert [p.read_text() for p in label_files] == texts_before
+
+
 def run_remove(url, cloud, dry_run):
     with psycopg.connect(url) as c:
         c.row_factory = psycopg.rows.dict_row

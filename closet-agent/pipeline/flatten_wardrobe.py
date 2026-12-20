@@ -89,6 +89,13 @@ def mac(data_dir: Path, label_files: list[Path], dry_run: bool = True) -> dict:
     twice = sorted(n for n, k in Counter(p.name for p in photos).items() if k > 1)
     if twice:
         raise SystemExit(f"Two or more photos share a name: {', '.join(twice)}. Rename one first; nothing changed.")
+    others = sorted(
+        str(p.relative_to(wardrobe))
+        for p in wardrobe.rglob("*")
+        if p.is_file() and p.parent != wardrobe and p.suffix.lower() not in IMAGE_EXTS and p.name != ".DS_Store"
+    )
+    if others:  # they would stay behind in the subfolders and stop the move halfway
+        raise SystemExit(f"Not photos, in subfolders: {', '.join(others)}. Move them out first; nothing changed.")
     rekeyed = {f: _rekeyed(f) for f in label_files}  # all files checked before anything moves
     report = {"photos": len(photos), "to_move": sum(p.parent != wardrobe for p in photos)}
     if dry_run:
