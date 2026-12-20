@@ -61,5 +61,5 @@
 
 - [x] 4.1 `DEPLOY.md`: run `schema.sql` on the cloud before deploying; "Add clothes" explains replaced, moved and
       deleted photos and the warnings
-- [ ] 4.2 Manual checks from `test-plan.md` with the user: column on the cloud, first real import (224 uploads, 0
+- [x] 4.2 Manual checks from `test-plan.md` with the user: column on the cloud, first real import (224 uploads, 0
       Claude calls), second run does nothing, the 5 replaced photos show in the live app after the deploy
