@@ -6,7 +6,8 @@ import SubcategoryTiles from "@/components/wardrobe/SubcategoryTiles";
 import { listItems } from "@/lib/db/items";
 import { wearStats } from "@/lib/db/stats";
 import type { CategoryGroup } from "@/lib/types";
-import { groupItems, isFlatCategory, pickCovers, taxonomy } from "@/lib/wardrobe";
+import { groupItems, isFlatCategory, pickCovers } from "@/lib/wardrobe";
+import { taxonomy } from "@/lib/vocab";
 
 export default async function Wardrobe({ searchParams }: { searchParams: PageProps<"/wardrobe">["searchParams"] }) {
   const { category, subcategory } = await searchParams;
@@ -22,7 +23,7 @@ export default async function Wardrobe({ searchParams }: { searchParams: PagePro
   }
   const group = groups.find((g) => g.category === category) ?? groups[0];
   const sub = group.subcategories.find((s) => s.subcategory === subcategory);
-  const isFlat = isFlatCategory(group, tax); // e.g. dress: no subfolders, so no subcategory level
+  const isFlat = isFlatCategory(group, tax); // e.g. dress: the taxonomy file lists no subcategories, so no subcategory level
 
   return (
     <div className="pb-10">

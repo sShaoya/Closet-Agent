@@ -10,7 +10,7 @@ import { wearStats } from "@/lib/db/stats";
 import { chooseCandidates, pickOutfit } from "@/lib/llm/recommend";
 import { missingForOutfit } from "@/lib/outfitRules";
 import { saveRecommendationCollage } from "@/lib/storage";
-import { taxonomy } from "@/lib/wardrobe";
+import { taxonomy } from "@/lib/vocab";
 import { todayWeather } from "@/lib/weather";
 
 const NO_WEATHER = "I couldn't get today's weather, so I can't suggest an outfit. Please try again later.";

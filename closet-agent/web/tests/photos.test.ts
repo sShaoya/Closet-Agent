@@ -53,7 +53,9 @@ describe("resizedImage per photo version", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "closet-photos-"));
     const cache = path.join(dir, "cache");
     const png = (background: string) =>
-      sharp({ create: { width: 40, height: 40, channels: 3, background } }).png().toBuffer();
+      sharp({ create: { width: 40, height: 40, channels: 3, background } })
+        .png()
+        .toBuffer();
     let current = await png("red");
     const store = { get: async () => current, version: async () => 0 } as unknown as FileStore; // like Supabase
     const old = await resizedImage("wardrobe/upper_body/coat/c.png", "138-aaaa", 160, cache, store);

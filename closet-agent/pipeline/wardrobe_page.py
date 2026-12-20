@@ -43,7 +43,7 @@ if not items:
     st.info("No items yet. Run `python import_wardrobe.py` to tag your photos.")
     st.stop()
 
-# Group by category -> subcategory, in folder order (unknown ones at the end)
+# Group by category -> subcategory, in taxonomy order (unknown ones at the end)
 order = {(c, s): i for i, (c, s) in enumerate((c, s) for c, subs in TAXONOMY.items() for s in subs)}
 groups = defaultdict(lambda: defaultdict(list))
 for it in items:

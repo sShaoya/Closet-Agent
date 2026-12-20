@@ -7,7 +7,7 @@ import { analyzeOutfitPrompt, matchItemPrompt } from "@/lib/llm/prompts/outfit";
 import type { JsonSchema } from "@/lib/llm/validate";
 import { resizedPhoto } from "@/lib/photos";
 import type { Item } from "@/lib/types";
-import { COLOR_FAMILIES } from "@/lib/wardrobe";
+import { COLOR_FAMILIES } from "@/lib/vocab";
 
 export type WornPiece = { type: string; item_type: string; colors: string[]; description: string };
 export type Analysis = { is_outfit_photo: boolean; message_if_not: string; items: WornPiece[] };

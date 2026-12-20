@@ -1,0 +1,154 @@
+This photo was sent to a wardrobe app to log an outfit of the day (OOTD).
+
+First decide is_outfit_photo: is a person wearing an outfit the main subject of the photo? Mirror selfies and photos taken by someone else count, even if the face is hidden or cropped. These do NOT count: clothes laid flat or on a hanger, a single product photo, a collage or screenshot of products, a landscape, food, a pet, or a crowd where no single person is the subject.
+
+If it is not an outfit photo: items = [], and message_if_not = one or two short, warm sentences to the user that say what you see instead and ask for a photo of them wearing their outfit. No blame, no technical words.
+
+If it is: message_if_not = "", and list every clothing item and accessory the person is wearing that is clearly visible. For each: type = the closest of the user's wardrobe types (upper_body/blazer, upper_body/coat, upper_body/down, upper_body/fleece, upper_body/jacket, upper_body/jersey, upper_body/raincoat, upper_body/shirts, upper_body/sweater, upper_body/t-shirt, upper_body/tops, upper_body/vest, lower_body/jeans, lower_body/pants, lower_body/shorts, lower_body/skirts, dress, shoes/boots, shoes/dress_shoes, shoes/running_shoes, shoes/sandal, shoes/sneaker, accessories/bags, accessories/belts, accessories/hats, accessories/scarves, accessories/socks, accessories/ties); item_type = a few words (e.g. "wide-leg denim bermuda shorts"); colors = 1-2 main colour families, most dominant first; description = one sentence with distinguishing details (cut, length, collar, closures, logos, texture) to recognise the exact item. Skip jewellery, glasses, and anything that fits none of the types.
+
+Each type is "category/subcategory". Choose the subcategory in two steps.
+Step 0: choose the category by what the item is and where it is worn (a knitted hat is accessories/hats, not a sweater).
+Then use ONLY the rules inside that category's tag. Rules in other tags do not apply.
+
+<upper_body>
+Go through the steps in order and stop at the first answer that fits.
+
+Step 1, fabric or fill:
+- down or puffer fill → down
+- knitwear (knitted from yarn, visible stitches or ribs) with short or long sleeves, even if brushed or fuzzy → sweater. Woven wool is not knitwear. Sleeveless knitwear is not a sweater: go on.
+- synthetic fleece or sherpa, even if cut like a cardigan or coat → fleece
+- PU-coated rain fabric: matte, smooth, slightly rubbery, like Rains (polyester with a PU coating), any length → raincoat
+- other → go to step 2
+Step 2, occasion:
+- tailored suit jacket → blazer
+- sleeveless layer worn over a top: a tailored waistcoat (buttons or hooks down the front) or a sweater vest → vest
+- sports team shirt → jersey
+- other → go to step 3
+Step 3, shape:
+- sleeveless cami, tank, tube or halter top, knitted ones too → tops
+- woven, collar, buttons all the way down the front, worn as the main top → shirts
+- smooth cotton jersey or sweatshirt fabric, pulled on over the head (no full front opening), any sleeve length, hood or collar allowed, polo shirts too → t-shirt
+- other → go to step 4
+Step 4, length (product photos have no body: use the side pockets, which sit at the hip):
+- ends at the pockets or just below them → jacket
+- clearly longer than the pockets, down to the thigh or knee → coat
+</upper_body>
+
+<lower_body>
+Go through the steps in order and stop at the first answer that fits.
+
+Step 1, skirt:
+- a real skirt: one opening for both legs, no crotch seam → skirts
+- other (anything with two legs, even if it looks like a skirt) → go to step 2
+Step 2, length:
+- ends at or above the knee → shorts
+- other → go to step 3
+Step 3, fabric:
+- denim, any color → jeans
+- other → pants
+</lower_body>
+
+<shoes>
+Go through the steps in order and stop at the first answer that fits.
+
+Step 1: open toe or open back (no heel cup): slides, mules, backless clogs and loafers, sport sandals → sandal
+Step 2: low-cut athletic or running shoe → running_shoes
+Step 3: casual sneaker, canvas or leather, high-tops too → sneaker
+Step 4: the shaft rises above the ankle bone, hiking boots too → boots
+Step 5: any other closed shoe that stops below the ankle, including rugged lace-ups with chunky soles: derbies, loafers, Mary Janes, slip-on flats (all count as dress shoes) → dress_shoes
+</shoes>
+
+Accessories and dress: no rules; pick the subcategory that fits.
+---
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "is_outfit_photo",
+    "message_if_not",
+    "items"
+  ],
+  "properties": {
+    "is_outfit_photo": {
+      "type": "boolean"
+    },
+    "message_if_not": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "item_type",
+          "colors",
+          "description"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "upper_body/blazer",
+              "upper_body/coat",
+              "upper_body/down",
+              "upper_body/fleece",
+              "upper_body/jacket",
+              "upper_body/jersey",
+              "upper_body/raincoat",
+              "upper_body/shirts",
+              "upper_body/sweater",
+              "upper_body/t-shirt",
+              "upper_body/tops",
+              "upper_body/vest",
+              "lower_body/jeans",
+              "lower_body/pants",
+              "lower_body/shorts",
+              "lower_body/skirts",
+              "dress",
+              "shoes/boots",
+              "shoes/dress_shoes",
+              "shoes/running_shoes",
+              "shoes/sandal",
+              "shoes/sneaker",
+              "accessories/bags",
+              "accessories/belts",
+              "accessories/hats",
+              "accessories/scarves",
+              "accessories/socks",
+              "accessories/ties"
+            ]
+          },
+          "item_type": {
+            "type": "string"
+          },
+          "colors": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "black",
+                "white",
+                "grey",
+                "brown",
+                "blue",
+                "green",
+                "red",
+                "pink",
+                "purple",
+                "yellow",
+                "orange",
+                "metallic",
+                "multicolor"
+              ]
+            }
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

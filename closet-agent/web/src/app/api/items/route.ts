@@ -4,11 +4,13 @@ import { withAuth } from "@/lib/auth";
 import { connection } from "next/server";
 import { listItems } from "@/lib/db/items";
 import type { Catalog } from "@/lib/types";
-import { itemSummary, taxonomy } from "@/lib/wardrobe";
+import { itemSummary, usedTaxonomy } from "@/lib/wardrobe";
+import { taxonomy } from "@/lib/vocab";
 
 async function handleGET() {
   await connection(); // read the database on every request, never at build time
-  return Response.json({ categories: await taxonomy(), items: (await listItems()).map(itemSummary) } satisfies Catalog);
+  const items = await listItems();
+  return Response.json({ categories: usedTaxonomy(await taxonomy(), items), items: items.map(itemSummary) } satisfies Catalog);
 }
 
 export const GET = withAuth(handleGET);

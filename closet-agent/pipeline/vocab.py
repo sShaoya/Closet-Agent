@@ -1,10 +1,11 @@
 """Shared vocabulary: the allowed values for every tag.
 
-Used by tagger.py (what Claude may answer) and label_app.py (what you may answer),
-so model tags and your manual labels can be compared directly.
-Edit the lists here; both sides pick up the change.
+The taxonomy (categories, subcategories, colour families, patterns) comes from one file,
+web/src/lib/taxonomy.json, also read by the web app: edit it there and every script and the app pick up the change.
+Warmth levels and the colour rule are defined here (Python only).
 """
 
+import json
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "database"  # original photos (the pipeline's input)
@@ -14,43 +15,23 @@ CLOUD_ENV = DATA_DIR.parent / ".env.cloud"  # cloud keys (DATABASE_URL, Supabase
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
 
-def read_taxonomy(root: Path = WARDROBE_DIR) -> dict[str, list[str]]:
-    """Read categories and subcategories from the folder tree.
-
-    wardrobe/<category>/<subcategory>/*.png  -> category with subcategories
-    wardrobe/<category>/*.png                -> category with no subfolders (subcategory = category)
-    """
-    taxonomy = {}
-    for cat in sorted(p for p in root.iterdir() if p.is_dir()):
-        subs = sorted(p.name for p in cat.iterdir() if p.is_dir())
-        taxonomy[cat.name] = subs or [cat.name]
-    return taxonomy
+# In web/ because the deployed web app is built from web/ only (like subcategoryRules.json).
+TAXONOMY_PATH = Path(__file__).resolve().parent.parent / "web" / "src" / "lib" / "taxonomy.json"
+_FILE = json.loads(TAXONOMY_PATH.read_text())
 
 
 def folder_of(cat: str, sub: str, root: Path = WARDROBE_DIR) -> Path:
     return root / cat if sub == cat else root / cat / sub
 
 
-TAXONOMY = read_taxonomy()
+# Categories and subcategories sorted, as when they were read from the folders: the tagger's prompt lists them in this
+# order, and changing it would change the prompt. (The file's order is the app's tab order.)
+TAXONOMY = {c: sorted(subs) for c, subs in sorted(_FILE["categories"].items())}
 CATEGORIES = list(TAXONOMY)
 SUBCATEGORIES = sorted({s for subs in TAXONOMY.values() for s in subs})
 
 # Broad colour families: shade differences (navy vs light blue) all count as the same family.
-COLOR_FAMILIES = {
-    "black": "black, charcoal-black",
-    "white": "white, off-white, cream, ivory",
-    "grey": "light grey to charcoal",
-    "brown": "brown, beige, camel, tan, khaki",
-    "blue": "navy, blue, light blue, denim",
-    "green": "green, olive, mint",
-    "red": "red, burgundy, wine",
-    "pink": "pink, rose, blush",
-    "purple": "purple, lilac, lavender",
-    "yellow": "yellow, mustard",
-    "orange": "orange, rust",
-    "metallic": "silver, gold",
-    "multicolor": "several colours, none dominant",
-}
+COLOR_FAMILIES = _FILE["colors"]
 COLOR_RULE = (
     "Main colour family first, then a second one only if it clearly covers a large part of the item. "
     "Use multicolor only if no colour dominates."
@@ -59,11 +40,8 @@ COLORS = list(COLOR_FAMILIES)
 COLORS_TEXT = "; ".join(f"{c} = {d}" for c, d in COLOR_FAMILIES.items())
 
 # Only solid vs patterned: fine pattern names are too hard to label consistently.
-PATTERNS = ["solid", "patterned"]
-PATTERN_TEXT = (
-    "solid = one colour or plain fabric (texture like ribbing or cable knit, and a small logo, "
-    "still count as solid); patterned = stripes, checks, prints, graphics or a large logo"
-)
+PATTERNS = list(_FILE["patterns"])
+PATTERN_TEXT = "; ".join(f"{p} = {meaning}" for p, meaning in _FILE["patterns"].items())
 
 # Warmth = the weather the item is comfortable in on its own (not layered). Tagged by the model.
 WARMTH = {

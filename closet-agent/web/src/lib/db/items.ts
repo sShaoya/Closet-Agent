@@ -24,10 +24,3 @@ export async function getItem(id: number): Promise<Item | undefined> {
   const [row] = await query<Row>("SELECT id, image_path, checksum, category, subcategory, tags FROM items WHERE id = $1", [id]);
   return row && toItem(row);
 }
-
-/** The photo folders items were imported from (category, subcategory), each once. */
-export function listFolders(): Promise<{ category: string; subcategory: string }[]> {
-  return query(
-    "SELECT DISTINCT folder_category AS category, folder_subcategory AS subcategory FROM items ORDER BY category, subcategory",
-  );
-}

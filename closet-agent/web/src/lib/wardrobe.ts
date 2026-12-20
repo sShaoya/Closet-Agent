@@ -1,47 +1,19 @@
-// The wardrobe's shape: categories and subcategories (the photo folders items were imported from), grouping and
+// The wardrobe's shape (the taxonomy itself is in lib/vocab.ts): grouping and
 // display helpers.
-import { listFolders } from "@/lib/db/items";
 import type { CategoryGroup, Item, ItemSummary, Taxonomy } from "@/lib/types";
-
-// Display order of categories; folders not listed here come after, alphabetically.
-export const CATEGORY_ORDER = ["upper_body", "lower_body", "dress", "shoes", "accessories"];
-
-// Colour families used in tags: same list as pipeline/vocab.py.
-export const COLOR_FAMILIES = [
-  "black",
-  "white",
-  "grey",
-  "brown",
-  "blue",
-  "green",
-  "red",
-  "pink",
-  "purple",
-  "yellow",
-  "orange",
-  "metallic",
-  "multicolor",
-];
-
-/** Categories -> subcategories from the imported items' folders, in CATEGORY_ORDER (unknown categories last),
- * subcategories sorted. A flat folder (no subfolders, e.g. dress) has itself as its only subcategory. */
-export function taxonomyFrom(folders: { category: string; subcategory: string }[]): Taxonomy {
-  const subsByCat = new Map<string, Set<string>>();
-  for (const f of folders) subsByCat.set(f.category, (subsByCat.get(f.category) ?? new Set()).add(f.subcategory));
-  const rank = (c: string) => (CATEGORY_ORDER.includes(c) ? CATEGORY_ORDER.indexOf(c) : CATEGORY_ORDER.length);
-  return [...subsByCat]
-    .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
-    .map(([category, subs]) => ({ category, subcategories: [...subs].sort() }));
-}
-
-/** The wardrobe's categories, from the database (the cloud has no photo folders). */
-export async function taxonomy(): Promise<Taxonomy> {
-  return taxonomyFrom(await listFolders());
-}
 
 /** "category/subcategory" names Claude may answer with ("dress" alone when a category has no subfolders). */
 export function wardrobeTypes(tax: Taxonomy): string[] {
   return tax.flatMap((t) => t.subcategories.map((s) => (s === t.category ? t.category : `${t.category}/${s}`)));
+}
+
+/** The taxonomy without the categories and subcategories that have no items yet, so the chat's item picker shows no
+ * empty tabs or pills (it did before the taxonomy file, when the list came from the imported items). */
+export function usedTaxonomy(tax: Taxonomy, items: Item[]): Taxonomy {
+  const used = new Set(items.map((i) => `${i.category}/${i.subcategory}`));
+  return tax
+    .map((t) => ({ category: t.category, subcategories: t.subcategories.filter((s) => used.has(`${t.category}/${s}`)) }))
+    .filter((t) => t.subcategories.length > 0);
 }
 
 /** Group items by category -> subcategory, in `tax` order (unknown ones last). */
@@ -63,13 +35,17 @@ export function groupItems(items: Item[], tax: Taxonomy): CategoryGroup[] {
       .sort(([a], [b]) => rank(category, a) - rank(category, b))
       .map(([subcategory, xs]) => ({ subcategory, items: xs })),
   }));
-  const catRank = (g: CategoryGroup) => Math.min(...g.subcategories.map((s) => rank(g.category, s.subcategory)));
-  return groups.sort((a, b) => catRank(a) - catRank(b));
+  // A category's place comes from the taxonomy itself, even if none of its items' subcategories is listed there.
+  const catIndex = (c: string) => {
+    const i = tax.findIndex((t) => t.category === c);
+    return i < 0 ? tax.length : i;
+  };
+  return groups.sort((a, b) => catIndex(a.category) - catIndex(b.category) || a.category.localeCompare(b.category));
 }
 
 /**
- * A category is flat (items shown directly, no tiles) when its folder has no subfolders, e.g. shoes.
- * Decided by the folders, not by how items are tagged: accessories with only bags still shows a Bags tile.
+ * A category is flat (items shown directly, no tiles) when the taxonomy file lists only itself, e.g. dress.
+ * Decided by the file, not by how items are tagged: accessories with only bags still shows a Bags tile.
  * A category with no folder (tagged outside the taxonomy) falls back to its items' subcategories.
  */
 export function isFlatCategory(group: CategoryGroup, tax: Taxonomy): boolean {
