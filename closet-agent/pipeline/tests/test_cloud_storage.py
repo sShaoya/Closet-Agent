@@ -1,6 +1,7 @@
 """Shrinking wardrobe photos and uploading them to Supabase Storage, with a fake HTTP transport (no real cloud)."""
 
 import io
+import json
 
 import cloud_storage
 import pytest
@@ -63,3 +64,50 @@ def test_upload_raises_when_the_cloud_refuses(monkeypatch):
 def test_upload_says_which_setting_is_missing():
     with pytest.raises(SystemExit, match="SUPABASE_URL"):
         cloud_storage.upload("outfits/a.jpg", b"x", "image/jpeg", post=FakePost())
+
+
+class FakeSend:
+    """Stands in for any HTTP call: records (method, url, body) and answers with `status` and `body`."""
+
+    def __init__(self, status=200, body=b"{}"):
+        self.status, self.body, self.calls = status, body, []
+
+    def __call__(self, method, url, data, headers):
+        self.calls.append({"method": method, "url": url, "data": data, "headers": headers})
+        return self.status, self.body
+
+
+def _cloud(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://proj.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "svc")
+
+
+def test_wardrobe_key_is_the_flat_prefix_plus_the_name():
+    assert cloud_storage.wardrobe_key("9A1A.png") == "wardrobe/9A1A.png"
+
+
+def test_remove_deletes_the_object(monkeypatch):
+    _cloud(monkeypatch)
+    send = FakeSend()
+    cloud_storage.remove("wardrobe/upper_body/coat/a b.png", send=send)
+    (call,) = send.calls
+    assert call["method"] == "DELETE"
+    assert call["url"] == "https://proj.supabase.co/storage/v1/object/closet/wardrobe/upper_body/coat/a%20b.png"
+    assert call["headers"]["Authorization"] == "Bearer svc"
+
+
+def test_remove_raises_when_the_cloud_refuses(monkeypatch):
+    _cloud(monkeypatch)
+    with pytest.raises(cloud_storage.UploadError, match="500"):
+        cloud_storage.remove("wardrobe/a.png", send=FakeSend(500))
+
+
+def test_list_keys_returns_files_under_a_prefix_not_folders(monkeypatch):
+    _cloud(monkeypatch)
+    body = b'[{"name": "a.png", "id": "1"}, {"name": "upper_body", "id": null}]'
+    send = FakeSend(body=body)
+    assert cloud_storage.list_keys("wardrobe", send=send) == ["wardrobe/a.png"]
+    (call,) = send.calls
+    assert call["method"] == "POST"
+    assert call["url"] == "https://proj.supabase.co/storage/v1/object/list/closet"
+    assert json.loads(call["data"]) == {"prefix": "wardrobe", "limit": 1000, "offset": 0}

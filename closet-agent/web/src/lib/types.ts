@@ -15,14 +15,14 @@ export type Tags = {
 
 export type Item = {
   id: number;
-  imagePath: string; // relative to DATA_DIR, e.g. "wardrobe/shoes/x.png"
+  name: string; // the photo's file name, e.g. "9A1AF35C….png"; its stored photo is wardrobeKey(item)
   checksum: string | null; // SHA-256 of the photo last uploaded by the import; null before its first upload with one
   category: string;
   subcategory: string;
   tags: Tags;
 };
 
-/** Categories -> subcategories, from the folder tree. A category without subfolders has itself as its only subcategory. */
+/** Categories -> subcategories, from taxonomy.json. A category with no subcategories has itself as its only subcategory. */
 export type Taxonomy = { category: string; subcategories: string[] }[];
 
 export type SubcategoryGroup = { subcategory: string; items: Item[] };

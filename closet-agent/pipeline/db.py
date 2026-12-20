@@ -30,31 +30,11 @@ def connect() -> psycopg.Connection:
     return conn
 
 
-def item_exists(conn: psycopg.Connection, image_path: str) -> bool:
-    row = conn.execute("SELECT 1 FROM items WHERE image_path = %s", (image_path,)).fetchone()
-    return row is not None
-
-
-def insert_item(
-    conn: psycopg.Connection,
-    image_path: str,
-    folder_category: str,
-    folder_subcategory: str,
-    tags: dict,
-    checksum: str | None = None,
-) -> int:
+def insert_item(conn: psycopg.Connection, name: str, tags: dict, checksum: str | None = None) -> int:
+    """Store a new item, known by its photo's file name, with Claude's tags."""
     row = conn.execute(
-        "INSERT INTO items (image_path, folder_category, folder_subcategory, category, subcategory, tags, checksum) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id",
-        (
-            image_path,
-            folder_category,
-            folder_subcategory,
-            tags["category"],
-            tags["subcategory"],
-            json.dumps(tags),
-            checksum,
-        ),
+        "INSERT INTO items (name, category, subcategory, tags, checksum) VALUES (%s, %s, %s, %s, %s) RETURNING id",
+        (name, tags["category"], tags["subcategory"], json.dumps(tags), checksum),
     ).fetchone()
     conn.commit()
     return row["id"]
@@ -65,14 +45,14 @@ def checksum_of(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def item_by_path(conn: psycopg.Connection, image_path: str) -> dict | None:
-    """{"id", "checksum"} of the item stored for this photo path; None if there is none."""
-    return conn.execute("SELECT id, checksum FROM items WHERE image_path = %s", (image_path,)).fetchone()
+def item_by_name(conn: psycopg.Connection, name: str) -> dict | None:
+    """{"id", "checksum"} of the item whose photo has this file name; None if there is none."""
+    return conn.execute("SELECT id, checksum FROM items WHERE name = %s", (name,)).fetchone()
 
 
 def item_by_checksum(conn: psycopg.Connection, checksum: str) -> dict | None:
-    """{"id", "image_path"} of an item last uploaded from a photo with this checksum; None if there is none."""
-    return conn.execute("SELECT id, image_path FROM items WHERE checksum = %s ORDER BY id LIMIT 1", (checksum,)).fetchone()
+    """{"id", "name"} of an item last uploaded from a photo with this checksum; None if there is none."""
+    return conn.execute("SELECT id, name FROM items WHERE checksum = %s ORDER BY id LIMIT 1", (checksum,)).fetchone()
 
 
 def set_checksum(conn: psycopg.Connection, item_id: int, checksum: str) -> None:
@@ -91,7 +71,7 @@ def update_photo(conn: psycopg.Connection, item_id: int, checksum: str, tags: di
 
 
 def update_item_tags(conn: psycopg.Connection, item_id: int, tags: dict) -> None:
-    """Replace one item's tags (and the predicted category/subcategory). Its id, photo and folder stay, so the
+    """Replace one item's tags (and the predicted category/subcategory). Its id and photo stay, so the
     outfits it belongs to keep it."""
     conn.execute(
         "UPDATE items SET category = %s, subcategory = %s, tags = %s WHERE id = %s",
@@ -102,11 +82,11 @@ def update_item_tags(conn: psycopg.Connection, item_id: int, tags: dict) -> None
 
 def list_items(conn: psycopg.Connection) -> list[dict]:
     """All wardrobe items with their tags, as plain dicts."""
-    rows = conn.execute("SELECT id, image_path, category, subcategory, tags FROM items ORDER BY id").fetchall()
+    rows = conn.execute("SELECT id, name, category, subcategory, tags FROM items ORDER BY id").fetchall()
     return [
         {
             "id": r["id"],
-            "image_path": r["image_path"],
+            "name": r["name"],
             "category": r["category"],
             "subcategory": r["subcategory"],
             "tags": json.loads(r["tags"]),

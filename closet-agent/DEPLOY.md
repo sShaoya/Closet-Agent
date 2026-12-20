@@ -45,16 +45,8 @@ Do the steps in order. Keep a private note of the values you copy (marked **copy
    `SUPABASE_SERVICE_ROLE_KEY`. The file is git-ignored. Only the Python scripts read it; the local web app never does.
 2. **python.org Python on a Mac only:** if Python says `CERTIFICATE_VERIFY_FAILED`, run once
    `open "/Applications/Python 3.15/Install Certificates.command"` (that installer doesn't set up HTTPS certificates).
-3. Move your data (once; no Claude calls; your `closet.db` and photos are only read):
-
-   ```bash
-   cd closet-agent/pipeline
-   ../.venv/bin/python migrate_to_supabase.py
-   ```
-
-   It uploads every photo (wardrobe photos shrunk to WebP, about 16 MB in total), then copies all rows with their ids,
-   and prints `items 183 → 183`, `outfits 6 → 6`, `outfit_items 21 → 21`. If it stops halfway, run it again: it writes
-   rows only after every upload worked. It refuses to run once the cloud has data.
+3. Move your data: done once (2026-12, `migrate_to_supabase.py`, since removed). The cloud now holds the only live
+   copy; a new setup starts from an empty cloud and `import_wardrobe.py`.
 
 ## 3. Azure (the app)
 
@@ -132,16 +124,17 @@ All in the Azure portal, <https://portal.azure.com>. First create a free account
   once in `closet-agent/pipeline/`: `../.venv/bin/python -c "import db; db.connect()"`. It runs `schema.sql` on the
   cloud database. Every line is safe to run again, and it changes no data. Then check Supabase → Table Editor →
   the changed table has the new column. Without it, the app fails after the deploy.
-- **Add clothes**: put the photos in `database/wardrobe/<category>/<subcategory>/` on the Mac, then
+- **Add clothes**: put the photos directly in `database/wardrobe/` on the Mac (one flat folder, no subfolders), then
   `../.venv/bin/python import_wardrobe.py` in `closet-agent/pipeline/` (Claude tags each new photo: one call each).
-  Each photo is uploaded first, then tagged, then saved; a photo whose upload failed is tried again next time.
+  Each photo is uploaded first, then tagged, then saved; a photo whose upload failed is tried again next time. Your
+  own label (category, colours, …) goes in `label_app.py`, whenever you like; the import's report counts photos that
+  have no label yet. Browse your photos by your labels in `wardrobe_page.py`.
 - **Replace, move or delete a photo**: the import compares each photo's checksum (a fingerprint of the file).
   - Replaced under the same name → uploaded again and re-tagged (one call); the item keeps its id and outfits. The
     app shows the new photo after a reload.
-  - Moved or renamed (same photo, new path) → a warning "looks like item N", and nothing is added. To keep the item
-    at the new path, in Supabase set its `image_path`, `folder_category`, `folder_subcategory` to the new place
-    **and `checksum` to empty**: the next import then uploads the photo under the new path (no Claude call). Without
-    the empty checksum the app looks for the photo at the new path, finds nothing, and outfit matching fails.
+  - Renamed (same photo, new file name) → a warning "looks like item N", and nothing is added. Rename it back, or
+    to keep the new name: in Supabase set the item's `name` to it **and `checksum` to empty**, and rename its key in
+    `manual_labels.json`; the next import uploads the photo under the new name (no Claude call).
   - Deleted from the Mac → a warning only; the item stays in the app.
 - **Local dev** (`./dev.sh`) uses the local copy in `database/pglite/`, not the cloud. It doesn't see changes made in
   the cloud.

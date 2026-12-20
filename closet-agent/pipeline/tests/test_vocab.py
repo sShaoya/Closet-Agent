@@ -1,7 +1,7 @@
 import json
 
 import vocab
-from vocab import COLORS, PATTERNS, WARMTH, folder_of
+from vocab import COLORS, PATTERNS, WARMTH
 
 
 def _file():
@@ -28,9 +28,10 @@ def test_vocab_comes_from_the_file():
     assert not hasattr(vocab, "read_taxonomy")  # the folders no longer define anything
 
 
-def test_folder_of(tmp_path):
-    assert folder_of("shoes", "shoes", tmp_path) == tmp_path / "shoes"
-    assert folder_of("upper_body", "coat", tmp_path) == tmp_path / "upper_body" / "coat"
+def test_no_folder_helpers_and_labels_by_name():
+    # The wardrobe is flat: no folder means anything, so there is nothing to compute a folder from.
+    assert not hasattr(vocab, "folder_of")
+    assert vocab.LABELS_PATH.name == "manual_labels.json"
 
 
 def test_vocabulary_values_are_unchanged_by_the_move():

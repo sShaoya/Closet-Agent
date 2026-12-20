@@ -18,13 +18,11 @@ await db.exec(fs.readFileSync(path.join(CLOSET_AGENT, "pipeline", "schema.sql"),
 
 const idByType = new Map<string, number>();
 for (const [i, it] of ITEMS.entries()) {
-  const folderSub = it.folder ?? it.subcategory;
-  const folder = folderSub === it.category ? it.category : `${it.category}/${folderSub}`;
-  const imagePath = `wardrobe/${folder}/item-${i + 1}.png`;
-  fs.mkdirSync(path.join(DATA_DIR, "wardrobe", folder), { recursive: true });
+  const name = `item-${i + 1}.png`; // the flat wardrobe folder: a photo is known by its file name
+  fs.mkdirSync(path.join(DATA_DIR, "wardrobe"), { recursive: true });
   await sharp({ create: { width: 200, height: 200, channels: 3, background: it.color } })
     .png()
-    .toFile(path.join(DATA_DIR, imagePath));
+    .toFile(path.join(DATA_DIR, "wardrobe", name));
   const tags = {
     category: it.category,
     subcategory: it.subcategory,
@@ -35,8 +33,8 @@ for (const [i, it] of ITEMS.entries()) {
     description: "",
   };
   const { rows } = await db.query<{ id: number }>(
-    "INSERT INTO items (image_path, folder_category, folder_subcategory, category, subcategory, tags) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
-    [imagePath, it.category, folderSub, it.category, it.subcategory, JSON.stringify(tags)],
+    "INSERT INTO items (name, category, subcategory, tags) VALUES ($1, $2, $3, $4) RETURNING id",
+    [name, it.category, it.subcategory, JSON.stringify(tags)],
   );
   idByType.set(it.itemType, rows[0].id);
 }

@@ -3,6 +3,7 @@
 import sharp, { type OverlayOptions } from "sharp";
 import { fileStore } from "@/lib/storage";
 import type { Item } from "@/lib/types";
+import { wardrobeKey } from "@/lib/wardrobe";
 
 // Collage order (filled column by column): clothes in the first column, then accessories above shoes,
 // so the bag sits at body height and shoes at the bottom.
@@ -86,8 +87,8 @@ async function itemLayers(items: Item[], g: Grid): Promise<OverlayOptions[]> {
     const inCol = Math.min(g.rows, items.length - col * g.rows);
     const colTop = g.top + Math.floor(((g.rows - inCol) * g.cell) / 2);
     const inset = Math.round(g.cell * 0.06); // breathing room around each item
-    const original = await fileStore().get(item.imagePath);
-    if (!original) throw new Error(`photo missing: ${item.imagePath}`);
+    const original = await fileStore().get(wardrobeKey(item));
+    if (!original) throw new Error(`photo missing: ${wardrobeKey(item)}`);
     const pic = await sharp(original)
       .rotate()
       .flatten({ background: "#ffffff" })

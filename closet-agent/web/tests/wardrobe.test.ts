@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { groupItems, isFlatCategory, itemSummary, photoUrl, photoVersion, pickCovers, usedTaxonomy, wardrobeTypes } from "@/lib/wardrobe";
+import {
+  groupItems,
+  isFlatCategory,
+  itemSummary,
+  photoUrl,
+  photoVersion,
+  pickCovers,
+  usedTaxonomy,
+  wardrobeKey,
+  wardrobeTypes,
+} from "@/lib/wardrobe";
 import { makeItem } from "./helpers/tempData";
 
 describe("groupItems follows the taxonomy", () => {
@@ -26,6 +36,12 @@ describe("groupItems follows the taxonomy", () => {
     const tax = [{ category: "upper_body", subcategories: ["coat", "vest"] }];
     const [upper] = groupItems([makeItem(1, "upper_body", "coat")], tax);
     expect(upper.subcategories.map((s) => s.subcategory)).toEqual(["coat"]);
+  });
+});
+
+describe("wardrobeKey", () => {
+  it("puts an item's photo at the flat prefix plus its file name: no folders", () => {
+    expect(wardrobeKey({ ...makeItem(138, "upper_body", "coat"), name: "9A1A.png" })).toBe("wardrobe/9A1A.png");
   });
 });
 

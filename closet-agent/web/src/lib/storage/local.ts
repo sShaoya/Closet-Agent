@@ -1,5 +1,5 @@
 // File store on the local disk, under DATA_DIR (dev, tests, e2e, verify). Keys are paths relative to DATA_DIR,
-// e.g. "wardrobe/shoes/x.png", "outfits/2026-12-01-abc.jpg".
+// e.g. "wardrobe/x.png", "outfits/2026-12-01-abc.jpg".
 import fs from "node:fs";
 import path from "node:path";
 import type { FileStore } from "@/lib/storage/types";

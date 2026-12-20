@@ -6,6 +6,7 @@ HTTP with the standard library (urllib): no extra dependency for one POST.
 """
 
 import io
+import json
 import os
 import urllib.error
 import urllib.request
@@ -71,3 +72,52 @@ def upload(key: str, data: bytes, content_type: str, post: Post = _http_post) ->
     status, body = post(url, data, headers)
     if not 200 <= status < 300:
         raise UploadError(f"upload {key}: {status} {body[:200]!r}")
+
+
+# (method, url, body or None, headers) -> (status, response body)
+Send = Callable[[str, str, bytes | None, dict[str, str]], tuple[int, bytes]]
+WARDROBE_PREFIX = "wardrobe"
+
+
+def wardrobe_key(name: str) -> str:
+    """Where an item's photo sits in the cloud: one flat prefix plus the file name (no folders)."""
+    return f"{WARDROBE_PREFIX}/{name}"
+
+
+def _http(method: str, url: str, data: bytes | None, headers: dict[str, str]) -> tuple[int, bytes]:
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as res:
+            return res.status, res.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+
+
+def _base_and_auth() -> tuple[str, dict[str, str]]:
+    load_dotenv(CLOUD_ENV)
+    service_key = _setting("SUPABASE_SERVICE_ROLE_KEY")
+    return _setting("SUPABASE_URL").rstrip("/"), {"Authorization": f"Bearer {service_key}", "apikey": service_key}
+
+
+def remove(key: str, send: Send = _http) -> None:
+    """Delete one file. Raises UploadError if the cloud refuses (a missing file is not an error)."""
+    base, auth = _base_and_auth()
+    status, body = send("DELETE", f"{base}/storage/v1/object/{BUCKET}/{quote(key)}", None, auth)
+    if not (200 <= status < 300 or status in (400, 404) and b"not found" in body.lower()):
+        raise UploadError(f"remove {key}: {status} {body[:200]!r}")
+
+
+def list_keys(prefix: str, send: Send = _http) -> list[str]:
+    """Keys of the files directly under `prefix` (folders left out), e.g. ["wardrobe/a.png"]. 1000 per request."""
+    base, auth = _base_and_auth()
+    keys, offset = [], 0
+    while True:
+        body = json.dumps({"prefix": prefix, "limit": 1000, "offset": offset}).encode()
+        status, res = send("POST", f"{base}/storage/v1/object/list/{BUCKET}", body, {**auth, "Content-Type": "application/json"})
+        if not 200 <= status < 300:
+            raise UploadError(f"list {prefix}: {status} {res[:200]!r}")
+        entries = json.loads(res)
+        keys += [f"{prefix}/{e['name']}" for e in entries if e.get("id") is not None]  # folders have no id
+        if len(entries) < 1000:
+            return sorted(keys)
+        offset += 1000

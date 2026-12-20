@@ -24,27 +24,29 @@ TAGS = {
 
 
 def test_insert_and_list_items(conn):
-    item_id = db.insert_item(conn, "wardrobe/shoes/a.png", "shoes", "shoes", TAGS)
-    assert db.item_exists(conn, "wardrobe/shoes/a.png")
-    assert not db.item_exists(conn, "wardrobe/shoes/b.png")
+    item_id = db.insert_item(conn, "a.png", TAGS)
     conn.close()  # PGlite serves one connection at a time
     with db.connect() as reader:  # a new connection: sees the item only if insert_item committed it
         saved = db.list_items(reader)
-    assert saved == [
-        {"id": item_id, "image_path": "wardrobe/shoes/a.png", "category": "shoes", "subcategory": "shoes", "tags": TAGS}
-    ]
+    assert saved == [{"id": item_id, "name": "a.png", "category": "shoes", "subcategory": "shoes", "tags": TAGS}]
+
+
+def test_item_row_has_no_folder_columns(conn):
+    cols = conn.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'items'").fetchall()
+    names = {r["column_name"] for r in cols}
+    assert "name" in names
+    assert not names & {"image_path", "folder_category", "folder_subcategory"}  # nothing about folders
 
 
 def test_update_item_tags_replaces_tags_only(conn):
-    item_id = db.insert_item(conn, "wardrobe/shoes/a.png", "shoes", "shoes", TAGS)
-    other_id = db.insert_item(conn, "wardrobe/shoes/b.png", "shoes", "shoes", TAGS)
+    item_id = db.insert_item(conn, "a.png", TAGS)
+    other_id = db.insert_item(conn, "b.png", TAGS)
     db.update_item_tags(conn, item_id, {**TAGS, "category": "accessories", "subcategory": "bags", "item_type": "tote"})
     conn.close()
     with db.connect() as reader:  # a new connection: sees the change only if update_item_tags committed it
         rows = {r["id"]: r for r in reader.execute("SELECT * FROM items").fetchall()}
     row = rows[item_id]
-    assert row["image_path"] == "wardrobe/shoes/a.png"
-    assert (row["folder_category"], row["folder_subcategory"]) == ("shoes", "shoes")  # the folder never changes
+    assert row["name"] == "a.png"
     assert (row["category"], row["subcategory"]) == ("accessories", "bags")
     assert json.loads(row["tags"])["item_type"] == "tote"
     other = rows[other_id]  # only the given item changes
@@ -58,10 +60,10 @@ def test_connect_never_prepares_statements(conn):
     assert conn.prepare_threshold is None
 
 
-def test_image_path_is_unique(conn):
-    db.insert_item(conn, "wardrobe/shoes/a.png", "shoes", "shoes", TAGS)
+def test_name_is_unique(conn):
+    db.insert_item(conn, "a.png", TAGS)
     with pytest.raises(psycopg.errors.UniqueViolation):
-        db.insert_item(conn, "wardrobe/shoes/a.png", "shoes", "shoes", TAGS)
+        db.insert_item(conn, "a.png", TAGS)
 
 
 def test_connect_without_database_url_says_where_to_put_it(monkeypatch, tmp_path):
@@ -100,13 +102,13 @@ def test_checksum_of_is_sha256_of_the_bytes(tmp_path):
 
 def test_checksum_helpers_read_back(pg_url):
     with db.connect() as c:
-        item_id = db.insert_item(c, "wardrobe/shoes/a.png", "shoes", "shoes", TAGS, checksum="abc")
-        other = db.insert_item(c, "wardrobe/shoes/b.png", "shoes", "shoes", TAGS)
+        item_id = db.insert_item(c, "a.png", TAGS, checksum="abc")
+        other = db.insert_item(c, "b.png", TAGS)
     with db.connect() as c:  # a new connection: what was committed
-        assert db.item_by_path(c, "wardrobe/shoes/a.png") == {"id": item_id, "checksum": "abc"}
-        assert db.item_by_path(c, "wardrobe/shoes/b.png") == {"id": other, "checksum": None}
-        assert db.item_by_path(c, "wardrobe/shoes/none.png") is None
-        assert db.item_by_checksum(c, "abc") == {"id": item_id, "image_path": "wardrobe/shoes/a.png"}
+        assert db.item_by_name(c, "a.png") == {"id": item_id, "checksum": "abc"}
+        assert db.item_by_name(c, "b.png") == {"id": other, "checksum": None}
+        assert db.item_by_name(c, "none.png") is None
+        assert db.item_by_checksum(c, "abc") == {"id": item_id, "name": "a.png"}
         assert db.item_by_checksum(c, "zzz") is None
         db.set_checksum(c, other, "bbb")
         db.update_photo(c, item_id, "def", {**TAGS, "subcategory": "boots", "item_type": "boots"})

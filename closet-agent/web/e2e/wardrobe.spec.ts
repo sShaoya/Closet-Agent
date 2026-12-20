@@ -42,15 +42,17 @@ test("Category without subcategories: Dress lists its items at once", async ({ p
   await expect(backLink(page)).toHaveCount(0);
 });
 
-test("One-item subcategory: tile reads '1 item'; a category with one subfolder still shows tiles", async ({ page }) => {
-  // Accessories has only bags: it must still show a Bags tile (it has a subfolder), not be treated as flat.
+test("One-item subcategory: tile reads '1 item'; a category with items in one subcategory still shows tiles", async ({
+  page,
+}) => {
+  // Accessories has only bags: it must still show a Bags tile (the taxonomy file gives it subcategories), not be flat.
   await page.goto("/wardrobe?category=accessories");
   await expect(tile(page, "Bags")).toBeVisible();
   await expect(tile(page, "Bags")).toHaveAccessibleName(/1 item$/);
   await expect(tile(page, "Bags")).not.toContainText("1 items");
 });
 
-test("Tag differs from folder: a blazer stored in tops/ is listed under Blazer", async ({ page }) => {
+test("Grouped by tag: the blazer is listed under Blazer, not Tops", async ({ page }) => {
   await page.goto("/wardrobe?category=upper_body");
   await expect(tile(page, "Blazer")).toBeVisible();
   await expect(tile(page, "Tops")).toHaveCount(0);

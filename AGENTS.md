@@ -11,7 +11,7 @@ wardrobe → the user confirms → it saves the outfit with a collage. Wardrobe,
 ```
 closet-agent/web/        # Next.js app (UI, API routes, all Claude calls at runtime) — see its AGENTS.md
 closet-agent/pipeline/   # Python scripts: import + tag photos, hand labels, evals
-closet-agent/database/   # wardrobe photos (import input), closet.db (old, frozen), pglite/ (local copy), outfits/ (git-ignored)
+closet-agent/database/   # wardrobe/ (flat: photos, import input), closet.db (old, frozen), pglite/ (local copy), outfits/ (git-ignored)
                          # The cloud (Supabase) is the only live copy of the data: closet-agent/DEPLOY.md
 closet-agent/.tools/     # local Node (not on the system PATH); closet-agent/.venv = Python
 openspec/                # specs (openspec/specs/) and changes; config.yaml = how to write them
@@ -125,13 +125,13 @@ user is asked before `import_wardrobe.py`, `tagger.py` or `evaluate.py --refresh
 Before calling a change done, run what applies (commands from `closet-agent/web/`, after
 `export PATH=$PWD/../.tools/node/bin:$PATH`):
 
-| You changed                                                                       | Run                                                                        |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| anything in `web/`                                                                | `npm run lint && npm run typecheck && npm test` — all three must pass      |
-| `pipeline/`                                                                       | `npm run test:py`                                                          |
-| pages, components or `e2e/` (UI)                                                  | `npm run test:e2e` — also runs by itself on `git commit` (pre-commit hook) |
-| anything a user can see                                                           | the `verify-closet-agent` skill (see `web/AGENTS.md`, Testing)             |
-| a prompt, the tag vocabulary (wardrobe folders), or tagging / item-matching logic | `npm run eval`, with accuracy before and after                             |
+| You changed                                                                      | Run                                                                        |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| anything in `web/`                                                               | `npm run lint && npm run typecheck && npm test` — all three must pass      |
+| `pipeline/`                                                                      | `npm run test:py`                                                          |
+| pages, components or `e2e/` (UI)                                                 | `npm run test:e2e` — also runs by itself on `git commit` (pre-commit hook) |
+| anything a user can see                                                          | the `verify-closet-agent` skill (see `web/AGENTS.md`, Testing)             |
+| a prompt, the tag vocabulary (`taxonomy.json`), or tagging / item-matching logic | `npm run eval`, with accuracy before and after                             |
 
 - Every new function in `web/src/lib/` gets a unit test. Bug fixes include a test that fails before the fix:
   reproduce the bug first (run the test and see it fail for the bug's reason), then fix it.
@@ -147,9 +147,9 @@ Before calling a change done, run what applies (commands from `closet-agent/web/
   cached predictions (free). Refreshing predictions re-tags every labeled photo (about 107 Claude calls).
 - Do not edit the hand-labeled data to improve scores. If the user decides a label was wrong, say so in the commit
   and report how the score moved because of it.
-- After moving photos between wardrobe folders, run `pipeline/sync_labels.py` (labels and eval cache follow the
-  photo) and update the item's path in Supabase (`items.image_path`) and its Storage key too, or the next import adds a
-  duplicate.
+- The wardrobe folder is flat: a photo is known by its file name everywhere, and the user's labels live only in
+  `pipeline/manual_labels.json`. No folder may carry meaning (no category folders, no folder columns, no paths with
+  folders in keys).
 
 ## Python (pipeline/)
 

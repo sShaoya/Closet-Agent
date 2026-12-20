@@ -5,7 +5,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { describe, expect, it, vi } from "vitest";
 import { insertItem, makeDataDir, tagsFor, testQuery } from "./helpers/tempData";
 
-const dir = makeDataDir(["shoes", "upper_body/coat"]);
+const dir = makeDataDir();
 process.env.CLOSET_DATA_DIR = dir; // read when lib/paths loads, so import after this line
 const { getItem, listItems } = await import("@/lib/db/items");
 const { findOutfitByDraft, getOutfit, insertOutfit, isUniqueViolation, listOutfitsBetween } = await import("@/lib/db/outfits");
@@ -262,19 +262,12 @@ describe("finalizeOotd", () => {
 });
 
 describe("wardrobe grouping", () => {
-  it("groups an item by its tagged subcategory, not by the folder its photo is in", async () => {
+  it("groups an item by its tagged subcategory (the only category the database knows)", async () => {
     const { groupItems } = await import("@/lib/wardrobe");
     const { taxonomy } = await import("@/lib/vocab");
     const [{ id: vest }] = await testQuery<{ id: number }>(
-      "INSERT INTO items (image_path, folder_category, folder_subcategory, category, subcategory, tags) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
-      [
-        "wardrobe/upper_body/tops/vest.png",
-        "upper_body",
-        "tops",
-        "upper_body",
-        "blazer",
-        JSON.stringify(tagsFor("upper_body", "blazer")),
-      ],
+      "INSERT INTO items (name, category, subcategory, tags) VALUES ($1, $2, $3, $4) RETURNING id",
+      ["vest.png", "upper_body", "blazer", JSON.stringify(tagsFor("upper_body", "blazer"))],
     );
 
     const upper = groupItems(await listItems(), await taxonomy()).find((g) => g.category === "upper_body");

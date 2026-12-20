@@ -1,7 +1,8 @@
 """Manual labeling page: tag wardrobe photos by hand to build an evaluation set.
 
 Run:  .venv/bin/streamlit run label_app.py
-Labels are saved to manual_labels.json (keyed by image path relative to this folder).
+Photos come from the flat wardrobe folder; labels are saved to manual_labels.json, keyed by file name (the only
+place your labels live). The sidebar groups photos by your labels, photos with no label first.
 """
 
 import json
@@ -9,7 +10,7 @@ import os
 from pathlib import Path
 
 import streamlit as st
-from vocab import COLOR_FAMILIES, COLOR_RULE, COLORS, DATA_DIR, IMAGE_EXTS, PATTERN_TEXT, PATTERNS, TAXONOMY, folder_of
+from vocab import COLOR_FAMILIES, COLOR_RULE, COLORS, IMAGE_EXTS, PATTERN_TEXT, PATTERNS, TAXONOMY, WARDROBE_DIR
 
 HERE = Path(__file__).resolve().parent
 LABELS_PATH = Path(os.environ.get("LABELS_PATH", HERE / "manual_labels.json"))  # override for testing
@@ -29,21 +30,30 @@ def save_labels(labels: dict) -> None:
     tmp.replace(LABELS_PATH)  # atomic: never leaves a half-written file
 
 
-@st.cache_data
-def images_by_sub() -> dict[tuple[str, str], list[str]]:
-    out = {}
+UNLABELED = ("", "no label yet")
+
+
+def photo_groups(labels: dict) -> dict[tuple[str, str], list[str]]:
+    """The photos of the flat wardrobe folder (file names), grouped by YOUR label: photos with no label first, then
+    each category / subcategory in taxonomy order. Labels live only in the labels file; no folder means anything."""
+    photos = sorted(p.name for p in WARDROBE_DIR.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS)
+    out: dict[tuple[str, str], list[str]] = {UNLABELED: [n for n in photos if n not in labels]}
     for cat, subs in TAXONOMY.items():
-        for sub in subs:
-            folder = folder_of(cat, sub)
-            photos = folder.iterdir() if folder.is_dir() else []  # listed in taxonomy.json, but no folder yet
-            out[(cat, sub)] = sorted(str(p.relative_to(DATA_DIR)) for p in photos if p.suffix.lower() in IMAGE_EXTS)
-    return out
+        for s in subs:
+            out[(cat, s)] = []
+    for n in photos:
+        if n in labels:
+            out.setdefault((labels[n]["category"], labels[n]["subcategory"]), []).append(n)
+    return {g: ns for g, ns in out.items() if ns}
 
 
 st.set_page_config(page_title="Wardrobe labeling", layout="wide")
-groups = images_by_sub()
+groups = photo_groups(load_labels())
+if not groups:
+    st.write(f"No photos in {WARDROBE_DIR}.")
+    st.stop()
 keys = list(groups)
-name = lambda g: f"{g[0]}/{g[1]}"
+name = lambda g: g[1] if g == UNLABELED else f"{g[0]}/{g[1]}"
 by_name = {name(g): g for g in keys}
 
 
@@ -96,7 +106,7 @@ def next_needed_sub(g):
     start = keys.index(g)
     for d in range(1, len(keys) + 1):
         g2 = keys[(start + d) % len(keys)]
-        if n_labeled(g2, labels) < needed(g2):
+        if g2 != UNLABELED and n_labeled(g2, labels) < needed(g2):
             j = next(j for j, p in enumerate(groups[g2]) if p not in labels)
             return move_to(g2, j, f"Moved to {name(g2)} ({n_labeled(g2, labels)}/{needed(g2)} labeled).")
     st.session_state["flash"] = ("success", f"Every subcategory has at least {TARGET_PER_SUB} labels 🎉")
@@ -114,8 +124,8 @@ def save_current(g, i: int, path: str):
     k = lambda f: f"{f}::{path}"
     ss = st.session_state
     main_color, second_color = ss[k("main_color")], ss[k("second_color")]
-    if main_color is None:
-        ss["flash"] = ("error", "Not saved: pick a main color.")
+    if main_color is None or ss[k("catsub")] is None:
+        ss["flash"] = ("error", "Not saved: pick a category / subcategory and a main color.")
         return
     cat, sub = ss[k("catsub")]
     labels = load_labels()  # re-read so a second open tab can't overwrite newer labels
@@ -141,7 +151,7 @@ def delete_current(path: str):
 
 # ---------- initial position (restored from the URL, so a refresh keeps your place) ----------
 qp = st.query_params
-if "group" not in st.session_state:
+if st.session_state.get("group") not in groups:  # first visit, or its group emptied (e.g. all labeled)
     g0 = by_name.get(qp.get("g"), keys[0])
     st.session_state["group"] = g0
     i0 = qp.get("i", "")
@@ -157,7 +167,7 @@ with st.sidebar:
     done_subs = sum(n_labeled(g, labels) >= needed(g) for g in keys)
     st.header("Progress")
     st.progress(done_subs / len(keys), text=f"{done_subs}/{len(keys)} subcategories done · {len(labels)} photos labeled")
-    st.selectbox("Subcategory folder", keys, format_func=name, key="group", on_change=on_group_change)
+    st.selectbox("Your label", keys, format_func=name, key="group", on_change=on_group_change)
     st.dataframe(
         {
             "": ["✅" if n_labeled(g, labels) >= needed(g) else "⬜" for g in keys],
@@ -192,7 +202,7 @@ if "flash" in st.session_state:
     getattr(st, kind)(msg)
 
 img_col, form_col = st.columns([1, 1])
-img_col.image(str(DATA_DIR / path), width="stretch")
+img_col.image(str(WARDROBE_DIR / path), width="stretch")
 
 with form_col:
     k = lambda f: f"{f}::{path}"  # per-photo widget keys, so each photo keeps its own values
@@ -202,9 +212,9 @@ with form_col:
         pairs = [(c, s) for c, subs in TAXONOMY.items() for s in subs]
         cur = (existing.get("category", group[0]), existing.get("subcategory", group[1]))
         st.selectbox(
-            "Category / subcategory (pre-filled from the folder)",
+            "Category / subcategory",
             pairs,
-            index=pairs.index(cur) if cur in pairs else pairs.index(group),
+            index=pairs.index(cur) if cur in pairs else None,
             format_func=lambda p: f"{p[0]} / {p[1]}",
             key=k("catsub"),
         )

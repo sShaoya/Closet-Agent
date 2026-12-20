@@ -9,23 +9,20 @@ process.env.CLOSET_DATA_DIR = dir; // read when lib/paths loads, so import after
 delete process.env.DATABASE_URL;
 const { closeDb, query, transaction } = await import("@/lib/db/connection");
 
-const insertItem = (imagePath: string) =>
-  query<{ id: number }>(
-    "INSERT INTO items (image_path, folder_category, folder_subcategory, category, subcategory, tags) VALUES ($1, 's', 's', 's', 's', '{}') RETURNING id",
-    [imagePath],
-  );
+const insertItem = (name: string) =>
+  query<{ id: number }>("INSERT INTO items (name, category, subcategory, tags) VALUES ($1, 's', 's', '{}') RETURNING id", [name]);
 
 afterAll(closeDb);
 
 describe("query", () => {
   it("creates the schema on first use and returns inserted ids as numbers", async () => {
-    const [row] = await insertItem("wardrobe/a.png");
+    const [row] = await insertItem("a.png");
     expect(typeof row.id).toBe("number");
     expect(fs.existsSync(path.join(dir, "pglite"))).toBe(true);
   });
 
   it("returns COUNT as a number when cast to int", async () => {
-    await insertItem("wardrobe/b.png");
+    await insertItem("b.png");
     expect(await query("SELECT COUNT(*)::int AS n FROM items")).toEqual([{ n: 2 }]);
   });
 });

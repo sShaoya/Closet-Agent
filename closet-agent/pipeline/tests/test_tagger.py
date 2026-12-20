@@ -51,7 +51,7 @@ def test_read_rules_missing_file_names_it(tmp_path):
 
 def test_shared_rules_cover_every_group():
     # Step 0 picks the category; each category's steps sit in its own tag. Inside a tag, the answers (the names after
-    # "→") must be exactly that category's folders: a folder renamed on disk but not in the rules (or the reverse)
+    # "→") must be exactly that category's subcategories in taxonomy.json: one renamed there but not in the rules (or the reverse)
     # would tell Claude to pick a name it can't use.
     rules = read_rules()
     assert "Step 0: choose the category" in rules
@@ -68,7 +68,7 @@ def test_prompt_ends_with_the_shared_rules():
 
 
 def test_every_category_has_rules_or_is_named_as_having_none():
-    # A new category folder (e.g. outerwear/) must get its own tag or be named in the "no rules" line on purpose.
+    # A new category in taxonomy.json (e.g. outerwear) must get its own tag or be named in the "no rules" line on purpose.
     assert_rules_cover(read_rules(), TAXONOMY)
 
 
