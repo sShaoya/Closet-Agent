@@ -24,6 +24,11 @@ describe("items", () => {
     expect(items.map((i) => i.id)).toEqual([shoes, coat]);
     expect(items[0].tags.item_type).toBe("white sneakers");
   });
+  it("carries the photo checksum, or null before the first upload with one", async () => {
+    await testQuery("UPDATE items SET checksum = 'abc' WHERE id = $1", [coat]);
+    expect((await getItem(coat))?.checksum).toBe("abc");
+    expect((await getItem(shoes))?.checksum).toBeNull();
+  });
   it("gets one item, or undefined", async () => {
     expect((await getItem(coat))?.category).toBe("upper_body");
     expect(await getItem(9999)).toBeUndefined();

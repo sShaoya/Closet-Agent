@@ -50,6 +50,7 @@ export function makeItem(id: number, category: string, subcategory: string, extr
   return {
     id,
     imagePath: `wardrobe/${category}/${subcategory}/${id}.png`,
+    checksum: null,
     category,
     subcategory,
     tags: tagsFor(category, subcategory, extra),

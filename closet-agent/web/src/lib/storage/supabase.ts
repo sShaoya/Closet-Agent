@@ -57,7 +57,8 @@ export function supabaseStore(o: { url: string; serviceKey: string; fetchFn?: ty
         .map((e) => `${folder}/${e.name}`)
         .sort();
     },
-    // Objects are never rewritten under the same key, and the resize cache starts empty on each container start.
+    // No version here: the import replaces an item photo under the same key, so the resize cache is named after the
+    // checksum stored with the item instead (lib/photos.ts resizedPhoto). Outfit photos are never rewritten.
     async version() {
       return 0;
     },

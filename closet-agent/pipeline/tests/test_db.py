@@ -81,3 +81,37 @@ def test_connect_reads_database_url_from_env_cloud(pg_url, monkeypatch, tmp_path
         assert db.list_items(c) == []
     finally:
         c.close()
+
+
+def test_schema_runs_twice_and_has_checksum(pg_url):
+    db.connect().close()
+    with db.connect() as c:  # schema.sql runs again: must not fail
+        cols = c.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'items'").fetchall()
+    assert "checksum" in {r["column_name"] for r in cols}
+
+
+def test_checksum_of_is_sha256_of_the_bytes(tmp_path):
+    import hashlib
+
+    f = tmp_path / "a.png"
+    f.write_bytes(b"coat")
+    assert db.checksum_of(f) == hashlib.sha256(b"coat").hexdigest()
+
+
+def test_checksum_helpers_read_back(pg_url):
+    with db.connect() as c:
+        item_id = db.insert_item(c, "wardrobe/shoes/a.png", "shoes", "shoes", TAGS, checksum="abc")
+        other = db.insert_item(c, "wardrobe/shoes/b.png", "shoes", "shoes", TAGS)
+    with db.connect() as c:  # a new connection: what was committed
+        assert db.item_by_path(c, "wardrobe/shoes/a.png") == {"id": item_id, "checksum": "abc"}
+        assert db.item_by_path(c, "wardrobe/shoes/b.png") == {"id": other, "checksum": None}
+        assert db.item_by_path(c, "wardrobe/shoes/none.png") is None
+        assert db.item_by_checksum(c, "abc") == {"id": item_id, "image_path": "wardrobe/shoes/a.png"}
+        assert db.item_by_checksum(c, "zzz") is None
+        db.set_checksum(c, other, "bbb")
+        db.update_photo(c, item_id, "def", {**TAGS, "subcategory": "boots", "item_type": "boots"})
+    with db.connect() as c:
+        rows = {r["id"]: r for r in c.execute("SELECT id, checksum, subcategory, tags FROM items").fetchall()}
+    assert rows[other]["checksum"] == "bbb"
+    assert rows[item_id]["checksum"] == "def" and rows[item_id]["subcategory"] == "boots"
+    assert json.loads(rows[item_id]["tags"])["item_type"] == "boots"
