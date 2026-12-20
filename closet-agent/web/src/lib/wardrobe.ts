@@ -82,9 +82,16 @@ export function pickCovers(group: CategoryGroup, random: () => number = Math.ran
   return Object.fromEntries(group.subcategories.map((s) => [s.subcategory, s.items[Math.floor(random() * s.items.length)]]));
 }
 
+/** The photo's version: the first 16 characters of its checksum (null before the import recorded one). A replaced
+ * photo gets a new version, so its URL and its cached copies get new names and no old copy is ever served. */
+export function photoVersion(item: Item): string | null {
+  return item.checksum ? item.checksum.slice(0, 16) : null;
+}
+
 /** URL the browser uses for an item's photo, resized to `width` px (served by /api/photos). */
 export function photoUrl(item: Item, width = 480): string {
-  return `/api/photos/${item.id}?w=${width}`;
+  const v = photoVersion(item);
+  return `/api/photos/${item.id}?w=${width}` + (v ? `&v=${v}` : "");
 }
 
 export function itemSummary(item: Item): ItemSummary {

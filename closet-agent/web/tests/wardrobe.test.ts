@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupItems, isFlatCategory, itemSummary, photoUrl, pickCovers, taxonomyFrom, wardrobeTypes } from "@/lib/wardrobe";
+import { groupItems, isFlatCategory, itemSummary, photoUrl, photoVersion, pickCovers, taxonomyFrom, wardrobeTypes } from "@/lib/wardrobe";
 import { makeItem } from "./helpers/tempData";
 
 describe("taxonomyFrom", () => {
@@ -108,6 +108,13 @@ describe("pickCovers", () => {
 });
 
 describe("photoUrl / itemSummary", () => {
+  it("puts the first 16 characters of the photo's checksum in the URL, so a new photo gets a new address", () => {
+    const item = { ...makeItem(138, "upper_body", "coat"), checksum: "7b02".padEnd(64, "a") };
+    expect(photoVersion(item)).toBe("7b02aaaaaaaaaaaa");
+    expect(photoUrl(item)).toBe("/api/photos/138?w=480&v=7b02aaaaaaaaaaaa");
+    expect(photoVersion(makeItem(7, "shoes", "shoes"))).toBeNull(); // no checksum yet: today's address
+  });
+
   it("builds the resized photo URL and the browser summary", () => {
     const item = makeItem(7, "shoes", "shoes", { item_type: "white sneakers" });
     expect(photoUrl(item)).toBe("/api/photos/7?w=480");

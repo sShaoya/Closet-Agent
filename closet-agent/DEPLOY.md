@@ -127,13 +127,20 @@ All in the Azure portal, <https://portal.azure.com>. First create a free account
 ## Daily use
 
 - **Deploy a new version**: merge to `main`, then Actions → Deploy → Run workflow.
-- **When `pipeline/schema.sql` changed** (e.g. `view-chat-photos` added `outfits.draft_id`): before the deploy, run
+- **When `pipeline/schema.sql` changed** (e.g. `view-chat-photos` added `outfits.draft_id`, `import-photo-updates`
+  added `items.checksum`): before the deploy, run
   once in `closet-agent/pipeline/`: `../.venv/bin/python -c "import db; db.connect()"`. It runs `schema.sql` on the
   cloud database. Every line is safe to run again, and it changes no data. Then check Supabase → Table Editor →
-  `outfits` has the new column. Without it, saving an outfit fails after the deploy.
+  the changed table has the new column. Without it, the app fails after the deploy.
 - **Add clothes**: put the photos in `database/wardrobe/<category>/<subcategory>/` on the Mac, then
   `../.venv/bin/python import_wardrobe.py` in `closet-agent/pipeline/` (Claude tags each new photo: one call each).
   Each photo is uploaded first, then tagged, then saved; a photo whose upload failed is tried again next time.
+- **Replace, move or delete a photo**: the import compares each photo's checksum (a fingerprint of the file).
+  - Replaced under the same name → uploaded again and re-tagged (one call); the item keeps its id and outfits. The
+    app shows the new photo after a reload.
+  - Moved or renamed (same photo, new path) → a warning "looks like item N", and nothing is added. Fix it by hand
+    (update `items.image_path` in Supabase), or the old item stays as it was.
+  - Deleted from the Mac → a warning only; the item stays in the app.
 - **Local dev** (`./dev.sh`) uses the local copy in `database/pglite/`, not the cloud. It doesn't see changes made in
   the cloud.
 

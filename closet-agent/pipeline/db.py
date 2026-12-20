@@ -4,6 +4,7 @@ The connection string is DATABASE_URL, read from the environment or from closet-
 The schema is schema.sql (shared with the web app and its tests).
 """
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -34,14 +35,59 @@ def item_exists(conn: psycopg.Connection, image_path: str) -> bool:
     return row is not None
 
 
-def insert_item(conn: psycopg.Connection, image_path: str, folder_category: str, folder_subcategory: str, tags: dict) -> int:
+def insert_item(
+    conn: psycopg.Connection,
+    image_path: str,
+    folder_category: str,
+    folder_subcategory: str,
+    tags: dict,
+    checksum: str | None = None,
+) -> int:
     row = conn.execute(
-        "INSERT INTO items (image_path, folder_category, folder_subcategory, category, subcategory, tags) "
-        "VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
-        (image_path, folder_category, folder_subcategory, tags["category"], tags["subcategory"], json.dumps(tags)),
+        "INSERT INTO items (image_path, folder_category, folder_subcategory, category, subcategory, tags, checksum) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id",
+        (
+            image_path,
+            folder_category,
+            folder_subcategory,
+            tags["category"],
+            tags["subcategory"],
+            json.dumps(tags),
+            checksum,
+        ),
     ).fetchone()
     conn.commit()
     return row["id"]
+
+
+def checksum_of(path: Path) -> str:
+    """SHA-256 of the file's bytes (hex): changes when the photo changes, not when the file is only copied or moved."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def item_by_path(conn: psycopg.Connection, image_path: str) -> dict | None:
+    """{"id", "checksum"} of the item stored for this photo path; None if there is none."""
+    return conn.execute("SELECT id, checksum FROM items WHERE image_path = %s", (image_path,)).fetchone()
+
+
+def item_by_checksum(conn: psycopg.Connection, checksum: str) -> dict | None:
+    """{"id", "image_path"} of an item last uploaded from a photo with this checksum; None if there is none."""
+    return conn.execute("SELECT id, image_path FROM items WHERE checksum = %s ORDER BY id LIMIT 1", (checksum,)).fetchone()
+
+
+def set_checksum(conn: psycopg.Connection, item_id: int, checksum: str) -> None:
+    """Record the photo version an item was uploaded from (its tags stay)."""
+    conn.execute("UPDATE items SET checksum = %s WHERE id = %s", (checksum, item_id))
+    conn.commit()
+
+
+def update_photo(conn: psycopg.Connection, item_id: int, checksum: str, tags: dict) -> None:
+    """A replaced photo: new checksum and new tags in one commit. The id stays, so its outfits keep it."""
+    conn.execute(
+        "UPDATE items SET checksum = %s, category = %s, subcategory = %s, tags = %s WHERE id = %s",
+        (checksum, tags["category"], tags["subcategory"], json.dumps(tags), item_id),
+    )
+    conn.commit()
 
 
 def update_item_tags(conn: psycopg.Connection, item_id: int, tags: dict) -> None:

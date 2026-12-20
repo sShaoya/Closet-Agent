@@ -36,22 +36,66 @@ def find_images(root: Path):
                     yield cat, sub, img
 
 
+def _upload(path: str, img: Path) -> bool:
+    """Shrink and upload one photo under its path (an existing photo with that key is replaced). False if it failed."""
+    try:
+        upload(path, shrink_wardrobe_photo(img), "image/webp")
+    except (UploadError, OSError) as e:
+        print(f"❌ {path}: upload failed: {e}")
+        return False
+    return True
+
+
 def import_all(root: Path, limit: int | None, model: str):
+    """Bring the cloud up to date with the Mac folder, photo by photo, using each photo's checksum:
+    new photo → upload, tag, insert; same checksum → skip; another checksum (photo replaced) → upload, re-tag, same id;
+    no checksum stored yet → upload once, record it (no tagging); new path whose checksum belongs to another
+    item (moved or renamed) → warn, skip. Then warn about items whose photo is gone from the Mac."""
     conn = db.connect()
     done, tokens_in, tokens_out = 0, 0, 0
+    counts = {"new": 0, "retagged": 0, "uploaded": 0, "warned": 0}
 
     for folder_cat, folder_sub, img in find_images(root):
         if limit is not None and done >= limit:
             break
         path = str(img.relative_to(DATA_DIR))  # stored relative, e.g. wardrobe/shoes/x.png
-        if db.item_exists(conn, path):
+        checksum = db.checksum_of(img)
+        stored = db.item_by_path(conn, path)
+        if stored and stored["checksum"] == checksum:
+            continue
+        if stored and stored["checksum"] is None:
+            # Stored before checksums existed: the cloud may hold an older photo. Upload once; tags stay.
+            if _upload(path, img):
+                db.set_checksum(conn, stored["id"], checksum)
+                counts["uploaded"] += 1
+                done += 1
+            continue
+        if stored:
+            # Replaced under the same name: upload, then tag, then save checksum + tags together. The id stays, so
+            # its outfits keep it. A failed step saves nothing, so the next run sees "changed" again and retries.
+            if not _upload(path, img):
+                continue
+            try:
+                tags, usage = tag_image(str(img), model=model)
+            except TAG_ERRORS as e:
+                print(f"❌ {path}: {e}")
+                continue
+            db.update_photo(conn, stored["id"], checksum, tags)
+            tokens_in += usage.input_tokens
+            tokens_out += usage.output_tokens
+            counts["retagged"] += 1
+            done += 1
+            print(f"🔄 {img.name}: new photo for item {stored['id']} → {tags['subcategory']} / {tags['item_type']}")
+            continue
+        twin = db.item_by_checksum(conn, checksum)
+        if twin:
+            # Same photo under a new path (moved or renamed): importing it would add a duplicate item. Fix it by hand.
+            print(f"⚠️  {path} looks like item {twin['id']} ({twin['image_path']}), same photo: skipped")
+            counts["warned"] += 1
             continue
         # Photo first: never store an item whose photo isn't in the cloud, and don't pay for tagging a photo that
         # can't be uploaded. (Uploaded but not tagged is harmless: the next run uploads it again.)
-        try:
-            upload(path, shrink_wardrobe_photo(img), "image/webp")
-        except (UploadError, OSError) as e:
-            print(f"❌ {path}: upload failed: {e}")
+        if not _upload(path, img):
             continue
         try:
             tags, usage = tag_image(str(img), model=model)
@@ -59,18 +103,28 @@ def import_all(root: Path, limit: int | None, model: str):
             print(f"❌ {path}: {e}")
             continue
 
-        db.insert_item(conn, path, folder_cat, folder_sub, tags)
+        db.insert_item(conn, path, folder_cat, folder_sub, tags, checksum=checksum)
         tokens_in += usage.input_tokens
         tokens_out += usage.output_tokens
         done += 1
+        counts["new"] += 1
         mark = "✅" if (tags["category"], tags["subcategory"]) == (folder_cat, folder_sub) else "❗"
         print(
             f"{mark} {img.name}: {tags['category']} / {tags['subcategory']} / {tags['item_type']} / {', '.join(tags['colors'])}"
         )
 
+    # The Mac folder is an inbox, the cloud owns the catalog: a photo gone from the Mac only gets a warning.
+    for item in db.list_items(conn):
+        if not (DATA_DIR / item["image_path"]).exists():
+            print(f"⚠️  item {item['id']} ({item['image_path']}): photo not on the Mac (kept in the cloud)")
+            counts["warned"] += 1
+
     p_in, p_out = PRICES.get(model, (0, 0))
     cost = tokens_in / 1e6 * p_in + tokens_out / 1e6 * p_out
-    print(f"\nImported {done} items · {tokens_in:,} in / {tokens_out:,} out tokens · ≈ ${cost:.4f}")
+    print(
+        f"\nImported {counts['new']} new items · re-tagged {counts['retagged']} replaced photos · uploaded {counts['uploaded']} photos again (no tagging) · {counts['warned']} warnings"
+        f" · {tokens_in:,} in / {tokens_out:,} out tokens · ≈ ${cost:.4f}"
+    )
     conn.close()
 
 

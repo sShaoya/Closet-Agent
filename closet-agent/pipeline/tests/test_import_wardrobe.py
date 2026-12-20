@@ -13,8 +13,8 @@ def _wardrobe(tmp_path, monkeypatch, names):
     data = tmp_path / "database"
     folder = data / "wardrobe" / "shoes"
     folder.mkdir(parents=True)
-    for n in names:
-        Image.new("RGB", (40, 40), "white").save(folder / n)
+    for i, n in enumerate(names):  # a different size each: every photo has its own checksum
+        Image.new("RGB", (40 + i, 40), "white").save(folder / n)
     monkeypatch.setattr(import_wardrobe, "DATA_DIR", data)
     monkeypatch.setattr(import_wardrobe, "TAXONOMY", {"shoes": ["shoes"]})
     return data / "wardrobe"
@@ -152,3 +152,158 @@ def test_retag_refuses_limit_and_wardrobe(capsys):
         assert "--retag" in capsys.readouterr().err
     assert import_wardrobe.parse_args(["--retag"]).retag
     assert import_wardrobe.parse_args(["--limit", "5"]).limit == 5
+
+
+def _uploads(monkeypatch):
+    calls = []
+    monkeypatch.setattr(import_wardrobe, "upload", lambda key, data, content_type: calls.append(key))
+    return calls
+
+
+def _rows():
+    """Every item row (with checksum), by file name, through a new connection."""
+    with db.connect() as c:
+        rows = c.execute("SELECT id, image_path, checksum, tags FROM items").fetchall()
+    return {r["image_path"].rsplit("/", 1)[-1]: r for r in rows}
+
+
+def test_new_photo_is_stored_with_its_checksum(pg_url, tmp_path, monkeypatch):
+    root = _wardrobe(tmp_path, monkeypatch, ["a.png"])
+    _fake_tagger(monkeypatch)
+    _uploads(monkeypatch)
+    import_wardrobe.import_all(root, limit=None, model="m")
+    assert _rows()["a.png"]["checksum"] == db.checksum_of(root / "shoes" / "a.png")
+
+
+def test_second_run_uploads_and_tags_nothing(pg_url, tmp_path, monkeypatch):
+    root = _wardrobe(tmp_path, monkeypatch, ["a.png", "b.png"])
+    tagged = _fake_tagger(monkeypatch)
+    uploads = _uploads(monkeypatch)
+    import_wardrobe.import_all(root, limit=None, model="m")
+    before = _rows()
+    tagged.clear()
+    uploads.clear()
+
+    import_wardrobe.import_all(root, limit=None, model="m")
+
+    assert tagged == [] and uploads == []
+    assert _rows() == before
+
+
+def test_empty_checksum_is_uploaded_once_without_tagging(pg_url, tmp_path, monkeypatch):
+    _items_and_outfit(tmp_path, monkeypatch)  # a.png, b.png stored before checksums existed
+    tagged = _fake_tagger(monkeypatch)
+    uploads = _uploads(monkeypatch)
+    before = _rows()
+    root = import_wardrobe.DATA_DIR / "wardrobe"
+
+    import_wardrobe.import_all(root, limit=None, model="m")
+
+    after = _rows()
+    assert tagged == []  # no Claude call
+    assert sorted(uploads) == ["wardrobe/shoes/a.png", "wardrobe/shoes/b.png"]
+    assert after["a.png"]["checksum"] == db.checksum_of(root / "shoes" / "a.png")
+    assert {n: (r["id"], r["tags"]) for n, r in after.items()} == {n: (r["id"], r["tags"]) for n, r in before.items()}
+
+
+def _replace(path):
+    """The user puts a new photo under the same name."""
+    Image.new("RGB", (60, 30), "navy").save(path)
+
+
+def _with_checksums(tmp_path, monkeypatch):
+    """_items_and_outfit, then one import run so every item has its checksum. Returns (a's id, outfit id, root)."""
+    a, outfit = _items_and_outfit(tmp_path, monkeypatch)
+    monkeypatch.setattr(import_wardrobe, "upload", lambda key, data, content_type: None)
+    root = import_wardrobe.DATA_DIR / "wardrobe"
+    import_wardrobe.import_all(root, limit=None, model="m")
+    return a, outfit, root
+
+
+def _new_tagger(monkeypatch, fail=False):
+    calls = []
+
+    def tag_image(path, model):
+        calls.append(path)
+        if fail:
+            raise ValueError("No tags returned")
+        tags = {"category": "shoes", "subcategory": "shoes", "item_type": "new", "colors": ["navy"]}
+        return tags, SimpleNamespace(input_tokens=1, output_tokens=1)
+
+    monkeypatch.setattr(import_wardrobe, "tag_image", tag_image)
+    return calls
+
+
+def test_replaced_photo_keeps_id_and_outfits(pg_url, tmp_path, monkeypatch):
+    a, outfit, root = _with_checksums(tmp_path, monkeypatch)
+    _replace(root / "shoes" / "a.png")
+    tagged = _new_tagger(monkeypatch)
+    uploads = _uploads(monkeypatch)
+
+    import_wardrobe.import_all(root, limit=None, model="m")
+
+    items, links = _saved()
+    assert uploads == ["wardrobe/shoes/a.png"] and len(tagged) == 1
+    assert len(items) == 2 and items["a.png"]["id"] == a  # updated, not a second item
+    assert items["a.png"]["tags"]["item_type"] == "new" and items["b.png"]["tags"]["item_type"] == "old"
+    assert _rows()["a.png"]["checksum"] == db.checksum_of(root / "shoes" / "a.png")
+    assert links == [(outfit, a)]
+
+
+def test_replaced_photo_tagging_fails_keeps_old_checksum(pg_url, tmp_path, monkeypatch, capsys):
+    _, _, root = _with_checksums(tmp_path, monkeypatch)
+    before = _rows()["a.png"]
+    _replace(root / "shoes" / "a.png")
+    _new_tagger(monkeypatch, fail=True)
+
+    import_wardrobe.import_all(root, limit=None, model="m")
+
+    assert _rows()["a.png"] == before  # old tags, old checksum
+    assert "No tags returned" in capsys.readouterr().out
+    tagged = _new_tagger(monkeypatch)
+    import_wardrobe.import_all(root, limit=None, model="m")
+    assert len(tagged) == 1  # tried again next run
+    assert _rows()["a.png"]["checksum"] == db.checksum_of(root / "shoes" / "a.png")
+
+
+def test_replaced_photo_upload_fails_changes_nothing(pg_url, tmp_path, monkeypatch):
+    _, _, root = _with_checksums(tmp_path, monkeypatch)
+    before = _rows()
+    _replace(root / "shoes" / "a.png")
+    tagged = _new_tagger(monkeypatch)
+
+    def failing(key, data, content_type):
+        raise import_wardrobe.UploadError("500")
+
+    monkeypatch.setattr(import_wardrobe, "upload", failing)
+    import_wardrobe.import_all(root, limit=None, model="m")
+
+    assert tagged == []  # no Claude call for a photo the cloud doesn't have
+    assert _rows() == before
+
+
+def test_moved_photo_is_skipped_with_a_warning(pg_url, tmp_path, monkeypatch, capsys):
+    a, _, root = _with_checksums(tmp_path, monkeypatch)
+    before = _rows()
+    (root / "shoes" / "a.png").rename(root / "shoes" / "c.png")  # same photo, new path
+    tagged = _new_tagger(monkeypatch)
+    uploads = _uploads(monkeypatch)
+
+    import_wardrobe.import_all(root, limit=None, model="m")
+
+    assert tagged == [] and uploads == []
+    assert _rows() == before  # no second item
+    out = capsys.readouterr().out
+    assert f"c.png looks like item {a}" in out
+
+
+def test_missing_photo_warns_only(pg_url, tmp_path, monkeypatch, capsys):
+    _, _, root = _with_checksums(tmp_path, monkeypatch)
+    b = _rows()["b.png"]
+    (root / "shoes" / "b.png").unlink()
+    _uploads(monkeypatch)
+
+    import_wardrobe.import_all(root, limit=None, model="m")
+
+    assert _rows()["b.png"] == b  # the item stays in the cloud
+    assert f"item {b['id']} (wardrobe/shoes/b.png): photo not on the Mac" in capsys.readouterr().out

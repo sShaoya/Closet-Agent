@@ -4,6 +4,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { resizedImage, snapWidth } from "@/lib/photos";
+import type { FileStore } from "@/lib/storage";
 import { localStore } from "@/lib/storage/local";
 import { makeItem } from "./helpers/tempData";
 
@@ -47,6 +48,22 @@ describe("resizedImage", () => {
   });
 });
 
+describe("resizedImage per photo version", () => {
+  it("builds a new copy for a new version even though the old copy exists and the store never changes its version", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "closet-photos-"));
+    const cache = path.join(dir, "cache");
+    const png = (background: string) =>
+      sharp({ create: { width: 40, height: 40, channels: 3, background } }).png().toBuffer();
+    let current = await png("red");
+    const store = { get: async () => current, version: async () => 0 } as unknown as FileStore; // like Supabase
+    const old = await resizedImage("wardrobe/upper_body/coat/c.png", "138-aaaa", 160, cache, store);
+    current = await png("navy"); // the import replaced the photo under the same key
+    const fresh = await resizedImage("wardrobe/upper_body/coat/c.png", "138-bbbb", 160, cache, store);
+    expect(fresh.equals(old)).toBe(false);
+    expect(fs.readdirSync(cache).sort()).toEqual(["138-aaaa-160.webp", "138-bbbb-160.webp"]);
+  });
+});
+
 describe("resizedPhoto cache folder", () => {
   it("writes into CLOSET_CACHE_DIR when it is set, not into web/.cache/photos", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "closet-photos-"));
@@ -65,6 +82,8 @@ describe("resizedPhoto cache folder", () => {
       const { resizedPhoto } = await import("@/lib/photos");
       await resizedPhoto(item, 100);
       expect(fs.readdirSync(cache)).toEqual([`${item.id}-160.webp`]);
+      await resizedPhoto({ ...item, checksum: "7b02".padEnd(64, "a") }, 100);
+      expect(fs.readdirSync(cache).sort()).toEqual([`${item.id}-160.webp`, `${item.id}-7b02aaaaaaaaaaaa-160.webp`]);
       expect(fs.existsSync(realCacheFile)).toBe(false);
     } finally {
       vi.unstubAllEnvs();
