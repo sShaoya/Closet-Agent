@@ -323,3 +323,21 @@ def test_unlisted_folder_is_skipped_with_a_warning(pg_url, tmp_path, monkeypatch
     assert uploads == ["wardrobe/shoes/a.png"] and len(tagged) == 1  # only the listed folder
     assert set(_rows()) == {"a.png"}
     assert "upper_body/vest is not in taxonomy.json: 2 photos skipped" in capsys.readouterr().out
+
+
+def test_listed_subcategory_without_a_folder_does_not_stop_the_import(pg_url, tmp_path, monkeypatch):
+    root = _wardrobe(tmp_path, monkeypatch, ["a.png"])
+    # vest is in the file, but its folder doesn't exist yet (added to the file first, or the folder renamed)
+    monkeypatch.setattr(import_wardrobe, "TAXONOMY", {"shoes": ["shoes"], "upper_body": ["vest"]})
+    _fake_tagger(monkeypatch)
+    _uploads(monkeypatch)
+
+    import_wardrobe.import_all(root, limit=None, model="m")
+
+    assert set(_rows()) == {"a.png"}
+
+
+def test_photo_directly_in_the_wardrobe_folder_is_named_clearly(tmp_path, monkeypatch):
+    monkeypatch.setattr(import_wardrobe, "TAXONOMY", {"shoes": ["shoes"]})
+    Image.new("RGB", (10, 10)).save(tmp_path / "loose.png")
+    assert import_wardrobe.unlisted_folders(tmp_path) == [("wardrobe/", 1)]

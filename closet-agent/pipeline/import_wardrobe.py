@@ -27,10 +27,13 @@ PRICES = {
 
 
 def find_images(root: Path):
-    """Yield (category, subcategory, image) using the folder tree as the correct answer."""
+    """Yield (category, subcategory, image) for the folders taxonomy.json lists; the folder is the correct answer.
+    A listed subcategory may have no folder yet (added to the file first): it simply has no photos."""
     for cat, subs in TAXONOMY.items():
         for sub in subs:
             folder = root / cat if sub == cat else root / cat / sub
+            if not folder.is_dir():
+                continue
             for img in sorted(folder.iterdir()):
                 if img.suffix.lower() in IMAGE_EXTS:
                     yield cat, sub, img
@@ -44,7 +47,7 @@ def unlisted_folders(root: Path) -> list[tuple[str, int]]:
     for folder in sorted({p.parent for p in root.rglob("*") if p.suffix.lower() in IMAGE_EXTS}):
         if folder not in listed:
             n = sum(1 for p in folder.iterdir() if p.suffix.lower() in IMAGE_EXTS)
-            found.append((str(folder.relative_to(root)), n))
+            found.append(("wardrobe/" if folder == root else str(folder.relative_to(root)), n))
     return found
 
 

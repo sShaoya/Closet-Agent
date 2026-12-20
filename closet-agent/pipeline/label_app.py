@@ -35,7 +35,8 @@ def images_by_sub() -> dict[tuple[str, str], list[str]]:
     for cat, subs in TAXONOMY.items():
         for sub in subs:
             folder = folder_of(cat, sub)
-            out[(cat, sub)] = sorted(str(p.relative_to(DATA_DIR)) for p in folder.iterdir() if p.suffix.lower() in IMAGE_EXTS)
+            photos = folder.iterdir() if folder.is_dir() else []  # listed in taxonomy.json, but no folder yet
+            out[(cat, sub)] = sorted(str(p.relative_to(DATA_DIR)) for p in photos if p.suffix.lower() in IMAGE_EXTS)
     return out
 
 

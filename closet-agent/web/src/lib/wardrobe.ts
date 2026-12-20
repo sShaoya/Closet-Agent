@@ -7,6 +7,15 @@ export function wardrobeTypes(tax: Taxonomy): string[] {
   return tax.flatMap((t) => t.subcategories.map((s) => (s === t.category ? t.category : `${t.category}/${s}`)));
 }
 
+/** The taxonomy without the categories and subcategories that have no items yet, so the chat's item picker shows no
+ * empty tabs or pills (it did before the taxonomy file, when the list came from the imported items). */
+export function usedTaxonomy(tax: Taxonomy, items: Item[]): Taxonomy {
+  const used = new Set(items.map((i) => `${i.category}/${i.subcategory}`));
+  return tax
+    .map((t) => ({ category: t.category, subcategories: t.subcategories.filter((s) => used.has(`${t.category}/${s}`)) }))
+    .filter((t) => t.subcategories.length > 0);
+}
+
 /** Group items by category -> subcategory, in `tax` order (unknown ones last). */
 export function groupItems(items: Item[], tax: Taxonomy): CategoryGroup[] {
   const order = new Map<string, number>();
@@ -35,8 +44,8 @@ export function groupItems(items: Item[], tax: Taxonomy): CategoryGroup[] {
 }
 
 /**
- * A category is flat (items shown directly, no tiles) when its folder has no subfolders, e.g. shoes.
- * Decided by the folders, not by how items are tagged: accessories with only bags still shows a Bags tile.
+ * A category is flat (items shown directly, no tiles) when the taxonomy file lists only itself, e.g. dress.
+ * Decided by the file, not by how items are tagged: accessories with only bags still shows a Bags tile.
  * A category with no folder (tagged outside the taxonomy) falls back to its items' subcategories.
  */
 export function isFlatCategory(group: CategoryGroup, tax: Taxonomy): boolean {

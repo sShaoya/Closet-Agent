@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupItems, isFlatCategory, itemSummary, photoUrl, photoVersion, pickCovers, wardrobeTypes } from "@/lib/wardrobe";
+import { groupItems, isFlatCategory, itemSummary, photoUrl, photoVersion, pickCovers, usedTaxonomy, wardrobeTypes } from "@/lib/wardrobe";
 import { makeItem } from "./helpers/tempData";
 
 describe("groupItems follows the taxonomy", () => {
@@ -26,6 +26,21 @@ describe("groupItems follows the taxonomy", () => {
     const tax = [{ category: "upper_body", subcategories: ["coat", "vest"] }];
     const [upper] = groupItems([makeItem(1, "upper_body", "coat")], tax);
     expect(upper.subcategories.map((s) => s.subcategory)).toEqual(["coat"]);
+  });
+});
+
+describe("usedTaxonomy", () => {
+  it("keeps only categories and subcategories that have items, in the taxonomy's order (the chat's item picker)", () => {
+    const tax = [
+      { category: "upper_body", subcategories: ["coat", "vest"] },
+      { category: "dress", subcategories: ["dress"] },
+      { category: "shoes", subcategories: ["boots"] },
+    ];
+    const items = [makeItem(1, "shoes", "boots"), makeItem(2, "upper_body", "coat")];
+    expect(usedTaxonomy(tax, items)).toEqual([
+      { category: "upper_body", subcategories: ["coat"] },
+      { category: "shoes", subcategories: ["boots"] },
+    ]);
   });
 });
 

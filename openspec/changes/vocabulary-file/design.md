@@ -119,6 +119,9 @@ After editing the file, the web app shows the new tab once it is deployed (the f
 
 - Tab order comes from the file; subcategories keep today's alphabetical order when the file is first written.
 - The import still walks the Mac folders, but only those the file lists, until spec 2 flattens them.
+- Changed after review: a subcategory listed in the file but with no folder yet is simply empty (the import and the
+  label page used to crash on it). The chat's item picker shows only categories and subcategories that have items
+  (`usedTaxonomy`), as before; the Wardrobe already did.
 - The prompts stay byte for byte the same (approved by the user). The tagger lists categories alphabetically today and the
   outfit prompt in tab order; each keeps its own order, checked by a test that compares the prompt text before and
   after. So no Claude calls are needed to verify this change.
