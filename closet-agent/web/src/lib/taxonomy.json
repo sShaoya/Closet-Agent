@@ -1,0 +1,41 @@
+{
+  "categories": {
+    "upper_body": [
+      "blazer",
+      "coat",
+      "down",
+      "fleece",
+      "jacket",
+      "jersey",
+      "raincoat",
+      "shirts",
+      "sweater",
+      "t-shirt",
+      "tops",
+      "vest"
+    ],
+    "lower_body": ["jeans", "pants", "shorts", "skirts"],
+    "dress": ["dress"],
+    "shoes": ["boots", "dress_shoes", "running_shoes", "sandal", "sneaker"],
+    "accessories": ["bags", "belts", "hats", "scarves", "socks", "ties"]
+  },
+  "colors": {
+    "black": "black, charcoal-black",
+    "white": "white, off-white, cream, ivory",
+    "grey": "light grey to charcoal",
+    "brown": "brown, beige, camel, tan, khaki",
+    "blue": "navy, blue, light blue, denim",
+    "green": "green, olive, mint",
+    "red": "red, burgundy, wine",
+    "pink": "pink, rose, blush",
+    "purple": "purple, lilac, lavender",
+    "yellow": "yellow, mustard",
+    "orange": "orange, rust",
+    "metallic": "silver, gold",
+    "multicolor": "several colours, none dominant"
+  },
+  "patterns": {
+    "solid": "one colour or plain fabric (texture like ribbing or cable knit, and a small logo, still count as solid)",
+    "patterned": "stripes, checks, prints, graphics or a large logo"
+  }
+}

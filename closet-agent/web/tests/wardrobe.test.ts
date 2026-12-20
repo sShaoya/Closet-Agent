@@ -1,33 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { groupItems, isFlatCategory, itemSummary, photoUrl, photoVersion, pickCovers, taxonomyFrom, wardrobeTypes } from "@/lib/wardrobe";
+import { groupItems, isFlatCategory, itemSummary, photoUrl, photoVersion, pickCovers, wardrobeTypes } from "@/lib/wardrobe";
 import { makeItem } from "./helpers/tempData";
 
-describe("taxonomyFrom", () => {
-  // Rows as listFolders() returns them: one per (folder category, folder subcategory) with imported items.
-  const rows = [
-    { category: "zzz", subcategory: "zzz" },
-    { category: "accessories", subcategory: "bags" },
-    { category: "upper_body", subcategory: "coat" },
-    { category: "shoes", subcategory: "shoes" },
-    { category: "lower_body", subcategory: "jeans" },
-    { category: "upper_body", subcategory: "blazer" },
-  ];
-  it("lists categories in CATEGORY_ORDER, unknown categories last, subcategories sorted (same as the old folder scan)", () => {
-    expect(taxonomyFrom(rows)).toEqual([
-      { category: "upper_body", subcategories: ["blazer", "coat"] },
-      { category: "lower_body", subcategories: ["jeans"] },
-      { category: "shoes", subcategories: ["shoes"] }, // no subfolders: itself
+describe("groupItems follows the taxonomy", () => {
+  it("orders categories as the taxonomy lists them: Shoes before Dress when the file says so", () => {
+    const items = [makeItem(1, "dress", "dress"), makeItem(2, "shoes", "boots")];
+    const tax = [
+      { category: "shoes", subcategories: ["boots"] },
+      { category: "dress", subcategories: ["dress"] },
+    ];
+    expect(groupItems(items, tax).map((g) => g.category)).toEqual(["shoes", "dress"]);
+  });
+
+  it("keeps a listed category in its place even when its items' subcategory isn't listed", () => {
+    const items = [makeItem(1, "shoes", "clogs"), makeItem(2, "accessories", "bags")];
+    const tax = [
+      { category: "shoes", subcategories: ["boots"] },
       { category: "accessories", subcategories: ["bags"] },
-      { category: "zzz", subcategories: ["zzz"] },
-    ]);
+    ];
+    const groups = groupItems([...items, makeItem(3, "zzz", "zzz")], tax);
+    expect(groups.map((g) => g.category)).toEqual(["shoes", "accessories", "zzz"]); // unlisted category last
   });
-  it("leaves out a folder with no imported items", () => {
-    expect(taxonomyFrom([{ category: "shoes", subcategory: "shoes" }])).toEqual([
-      { category: "shoes", subcategories: ["shoes"] },
-    ]);
-  });
-  it("is empty when nothing is imported", () => {
-    expect(taxonomyFrom([])).toEqual([]);
+
+  it("makes no group (no tile) for a subcategory with no items", () => {
+    const tax = [{ category: "upper_body", subcategories: ["coat", "vest"] }];
+    const [upper] = groupItems([makeItem(1, "upper_body", "coat")], tax);
+    expect(upper.subcategories.map((s) => s.subcategory)).toEqual(["coat"]);
   });
 });
 

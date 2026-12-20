@@ -18,7 +18,8 @@ import { candidatesFor } from "@/lib/matching";
 import { OUTFIT_PHOTO_MAX_PX } from "@/lib/shrinkPhoto";
 import { deleteOldDrafts, loadDraft, saveDraft, writeOutfitFiles } from "@/lib/storage";
 import type { Item, SuggestedPiece } from "@/lib/types";
-import { itemSummary, taxonomy, wardrobeTypes } from "@/lib/wardrobe";
+import { itemSummary, wardrobeTypes } from "@/lib/wardrobe";
+import { taxonomy } from "@/lib/vocab";
 
 export type AnalyzeResult =
   { isOutfit: false; message: string; draftId: string } | { isOutfit: true; draftId: string; pieces: SuggestedPiece[] };

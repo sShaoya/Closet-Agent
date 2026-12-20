@@ -4,7 +4,8 @@ import { withAuth } from "@/lib/auth";
 import { connection } from "next/server";
 import { listItems } from "@/lib/db/items";
 import type { Catalog } from "@/lib/types";
-import { itemSummary, taxonomy } from "@/lib/wardrobe";
+import { itemSummary } from "@/lib/wardrobe";
+import { taxonomy } from "@/lib/vocab";
 
 async function handleGET() {
   await connection(); // read the database on every request, never at build time

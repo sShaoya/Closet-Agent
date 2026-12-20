@@ -263,7 +263,8 @@ describe("finalizeOotd", () => {
 
 describe("wardrobe grouping", () => {
   it("groups an item by its tagged subcategory, not by the folder its photo is in", async () => {
-    const { groupItems, taxonomy } = await import("@/lib/wardrobe");
+    const { groupItems } = await import("@/lib/wardrobe");
+    const { taxonomy } = await import("@/lib/vocab");
     const [{ id: vest }] = await testQuery<{ id: number }>(
       "INSERT INTO items (image_path, folder_category, folder_subcategory, category, subcategory, tags) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
       [

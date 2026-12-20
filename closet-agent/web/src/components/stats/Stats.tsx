@@ -8,7 +8,7 @@ import { listItems } from "@/lib/db/items";
 import { daysLogged, wearStats } from "@/lib/db/stats";
 import { mostWorn, spreadLeastWorn, wearRows } from "@/lib/stats";
 import type { Period } from "@/lib/types";
-import { taxonomy } from "@/lib/wardrobe";
+import { taxonomy } from "@/lib/vocab";
 
 const PERIODS: { key: Period; label: string; title: string }[] = [
   { key: "week", label: "Week", title: "This week" },

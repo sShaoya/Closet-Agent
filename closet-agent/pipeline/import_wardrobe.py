@@ -36,6 +36,18 @@ def find_images(root: Path):
                     yield cat, sub, img
 
 
+def unlisted_folders(root: Path) -> list[tuple[str, int]]:
+    """Folders under `root` with photos that taxonomy.json doesn't list, with their photo counts, e.g.
+    [("upper_body/vest", 2)]. Their photos are not imported: Claude could not answer that subcategory anyway."""
+    listed = {root / cat if sub == cat else root / cat / sub for cat, subs in TAXONOMY.items() for sub in subs}
+    found = []
+    for folder in sorted({p.parent for p in root.rglob("*") if p.suffix.lower() in IMAGE_EXTS}):
+        if folder not in listed:
+            n = sum(1 for p in folder.iterdir() if p.suffix.lower() in IMAGE_EXTS)
+            found.append((str(folder.relative_to(root)), n))
+    return found
+
+
 def _upload(path: str, img: Path) -> bool:
     """Shrink and upload one photo under its path (an existing photo with that key is replaced). False if it failed."""
     try:
@@ -112,6 +124,10 @@ def import_all(root: Path, limit: int | None, model: str):
         print(
             f"{mark} {img.name}: {tags['category']} / {tags['subcategory']} / {tags['item_type']} / {', '.join(tags['colors'])}"
         )
+
+    for folder, n in unlisted_folders(root):
+        print(f"⚠️  {folder} is not in taxonomy.json: {n} photo{'s' if n != 1 else ''} skipped")
+        counts["warned"] += 1
 
     # The Mac folder is an inbox, the cloud owns the catalog: a photo gone from the Mac only gets a warning.
     for item in db.list_items(conn):

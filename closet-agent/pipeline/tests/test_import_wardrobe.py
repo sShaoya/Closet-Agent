@@ -307,3 +307,19 @@ def test_missing_photo_warns_only(pg_url, tmp_path, monkeypatch, capsys):
 
     assert _rows()["b.png"] == b  # the item stays in the cloud
     assert f"item {b['id']} (wardrobe/shoes/b.png): photo not on the Mac" in capsys.readouterr().out
+
+
+def test_unlisted_folder_is_skipped_with_a_warning(pg_url, tmp_path, monkeypatch, capsys):
+    root = _wardrobe(tmp_path, monkeypatch, ["a.png"])  # taxonomy: {"shoes": ["shoes"]}
+    vest = root / "upper_body" / "vest"
+    vest.mkdir(parents=True)
+    for i, n in enumerate(["v1.png", "v2.png"]):
+        Image.new("RGB", (50 + i, 50), "black").save(vest / n)
+    tagged = _fake_tagger(monkeypatch)
+    uploads = _uploads(monkeypatch)
+
+    import_wardrobe.import_all(root, limit=None, model="m")
+
+    assert uploads == ["wardrobe/shoes/a.png"] and len(tagged) == 1  # only the listed folder
+    assert set(_rows()) == {"a.png"}
+    assert "upper_body/vest is not in taxonomy.json: 2 photos skipped" in capsys.readouterr().out

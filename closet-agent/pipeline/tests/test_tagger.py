@@ -82,3 +82,15 @@ def assert_rules_cover(rules: str, taxonomy: dict) -> None:
     for category in taxonomy:
         has_tag = f"<{category}>" in rules
         assert has_tag or category.replace("_", " ") in no_rules_line, f"{category} has no rules and isn't named"
+
+
+def test_tagger_prompt_unchanged():
+    """The prompt and tool text, saved before the taxonomy moved to taxonomy.json: the move must not change a single
+    character, or tag accuracy could shift without anyone re-running the eval."""
+    import json
+    from pathlib import Path
+
+    import tagger
+
+    saved = (Path(__file__).parent / "fixtures" / "tagger_prompt.txt").read_text()
+    assert tagger.PROMPT + "\n---\n" + json.dumps(tagger.TAG_TOOL, indent=2, ensure_ascii=False) + "\n" == saved
