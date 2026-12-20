@@ -6,20 +6,19 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { makeDataDir, tagsFor, testQuery } from "./helpers/tempData";
 
-const dir = makeDataDir(["upper_body/coat"]);
+const dir = makeDataDir();
 process.env.CLOSET_DATA_DIR = dir; // read when lib/paths loads, so import after this line
 process.env.CLOSET_CACHE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "closet-photo-route-"));
 const { GET } = await import("@/app/api/photos/[id]/route");
 
 const CHECKSUM = "7b02".padEnd(64, "a");
-const imagePath = "wardrobe/upper_body/coat/coat.png";
+const name = "coat.png";
 await sharp({ create: { width: 40, height: 40, channels: 3, background: "navy" } })
   .png()
-  .toFile(path.join(dir, imagePath));
+  .toFile(path.join(dir, "wardrobe", name));
 const [{ id }] = await testQuery<{ id: number }>(
-  "INSERT INTO items (image_path, folder_category, folder_subcategory, category, subcategory, tags, checksum)" +
-    " VALUES ($1, 'upper_body', 'coat', 'upper_body', 'coat', $2, $3) RETURNING id",
-  [imagePath, JSON.stringify(tagsFor("upper_body", "coat")), CHECKSUM],
+  "INSERT INTO items (name, category, subcategory, tags, checksum) VALUES ($1, 'upper_body', 'coat', $2, $3) RETURNING id",
+  [name, JSON.stringify(tagsFor("upper_body", "coat")), CHECKSUM],
 );
 
 const cacheControl = async (query: string) => {

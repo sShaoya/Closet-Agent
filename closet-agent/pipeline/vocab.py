@@ -11,17 +11,16 @@ from pathlib import Path
 DATA_DIR = Path(__file__).resolve().parent.parent / "database"  # original photos (the pipeline's input)
 WARDROBE_DIR = DATA_DIR / "wardrobe"
 CLOUD_ENV = DATA_DIR.parent / ".env.cloud"  # cloud keys (DATABASE_URL, Supabase) for the pipeline; see DEPLOY.md
-# Photo paths stored anywhere (DB, labels, eval caches) are relative to DATA_DIR, e.g. "wardrobe/shoes/x.png".
+# The wardrobe folder is flat: every photo lies directly in it and is known by its file name everywhere (database,
+# cloud key wardrobe/<name>, labels, eval caches). No folder means anything.
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+# Your hand labels (category, subcategory, colours, pattern, ...) by file name: the only place they are kept.
+LABELS_PATH = Path(__file__).resolve().parent / "manual_labels.json"
 
 
 # In web/ because the deployed web app is built from web/ only (like subcategoryRules.json).
 TAXONOMY_PATH = Path(__file__).resolve().parent.parent / "web" / "src" / "lib" / "taxonomy.json"
 _FILE = json.loads(TAXONOMY_PATH.read_text())
-
-
-def folder_of(cat: str, sub: str, root: Path = WARDROBE_DIR) -> Path:
-    return root / cat if sub == cat else root / cat / sub
 
 
 # Categories and subcategories sorted, as when they were read from the folders: the tagger's prompt lists them in this

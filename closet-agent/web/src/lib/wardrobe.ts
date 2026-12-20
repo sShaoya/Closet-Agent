@@ -46,7 +46,7 @@ export function groupItems(items: Item[], tax: Taxonomy): CategoryGroup[] {
 /**
  * A category is flat (items shown directly, no tiles) when the taxonomy file lists only itself, e.g. dress.
  * Decided by the file, not by how items are tagged: accessories with only bags still shows a Bags tile.
- * A category with no folder (tagged outside the taxonomy) falls back to its items' subcategories.
+ * A category the taxonomy file doesn't list (tagged outside it) falls back to its items' subcategories.
  */
 export function isFlatCategory(group: CategoryGroup, tax: Taxonomy): boolean {
   const subs = tax.find((t) => t.category === group.category)?.subcategories ?? group.subcategories.map((s) => s.subcategory);
@@ -56,6 +56,12 @@ export function isFlatCategory(group: CategoryGroup, tax: Taxonomy): boolean {
 /** One random item per subcategory, used as its cover photo. Call at request time (after `connection()`). */
 export function pickCovers(group: CategoryGroup, random: () => number = Math.random): Record<string, Item> {
   return Object.fromEntries(group.subcategories.map((s) => [s.subcategory, s.items[Math.floor(random() * s.items.length)]]));
+}
+
+/** Where an item's photo is stored (cloud Storage, or the local data folder): one flat prefix plus the file name.
+ * The only place this rule lives; no folder means anything. */
+export function wardrobeKey(item: Pick<Item, "name">): string {
+  return `wardrobe/${item.name}`;
 }
 
 /** The photo's version: the first 16 characters of its checksum (null before the import recorded one). A replaced

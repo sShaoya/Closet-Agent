@@ -6,14 +6,13 @@
 const ymd = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-// Every category has items. Upper and Lower body have several subcategory tiles; Accessories has one subfolder
-// (still tiles, not flat). Flat categories have no subfolder: dress, like the real wardrobe, and shoes (flat only here;
-// the real shoes/ has subfolders), so two categories are flat.
-// `folder` (optional) is where the photo is stored when it differs from the tag: the blazer sits in tops/.
-export const ITEMS: { category: string; subcategory: string; itemType: string; color: string; folder?: string }[] = [
+// Every category has items. Upper and Lower body have several subcategory tiles; Accessories has items in only one
+// subcategory (still tiles: the taxonomy file gives it subcategories). Dress is flat (the taxonomy file lists no
+// subcategories for it); the shoes here are tagged "shoes", a subcategory the file doesn't list.
+export const ITEMS: { category: string; subcategory: string; itemType: string; color: string }[] = [
   { category: "upper_body", subcategory: "coat", itemType: "wool coat", color: "#4b5563" },
   { category: "upper_body", subcategory: "t-shirt", itemType: "white t-shirt", color: "#f5f5f5" },
-  { category: "upper_body", subcategory: "blazer", itemType: "navy blazer", color: "#1e293b", folder: "tops" },
+  { category: "upper_body", subcategory: "blazer", itemType: "navy blazer", color: "#1e293b" },
   { category: "lower_body", subcategory: "jeans", itemType: "straight-leg jeans", color: "#1e3a8a" },
   { category: "lower_body", subcategory: "jeans", itemType: "black jeans", color: "#111827" },
   { category: "lower_body", subcategory: "pants", itemType: "linen pants", color: "#d6d3d1" },

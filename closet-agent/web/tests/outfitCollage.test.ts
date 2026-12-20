@@ -5,6 +5,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { makeDataDir, makeItem } from "./helpers/tempData";
+import { wardrobeKey } from "@/lib/wardrobe";
 
 const dir = makeDataDir();
 process.env.CLOSET_DATA_DIR = dir; // read when lib/paths loads, so import after this line
@@ -12,7 +13,7 @@ const { collageLayout, makeCollage } = await import("@/lib/collage");
 
 async function itemWithPhoto(id: number) {
   const item = makeItem(id, "upper_body", "coat");
-  const file = path.join(dir, item.imagePath);
+  const file = path.join(dir, wardrobeKey(item));
   fs.mkdirSync(path.dirname(file), { recursive: true });
   await sharp({ create: { width: 80, height: 80, channels: 3, background: "#336699" } })
     .png()

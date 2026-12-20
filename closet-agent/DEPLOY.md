@@ -132,16 +132,17 @@ All in the Azure portal, <https://portal.azure.com>. First create a free account
   once in `closet-agent/pipeline/`: `../.venv/bin/python -c "import db; db.connect()"`. It runs `schema.sql` on the
   cloud database. Every line is safe to run again, and it changes no data. Then check Supabase → Table Editor →
   the changed table has the new column. Without it, the app fails after the deploy.
-- **Add clothes**: put the photos in `database/wardrobe/<category>/<subcategory>/` on the Mac, then
+- **Add clothes**: put the photos directly in `database/wardrobe/` on the Mac (one flat folder, no subfolders), then
   `../.venv/bin/python import_wardrobe.py` in `closet-agent/pipeline/` (Claude tags each new photo: one call each).
-  Each photo is uploaded first, then tagged, then saved; a photo whose upload failed is tried again next time.
+  Each photo is uploaded first, then tagged, then saved; a photo whose upload failed is tried again next time. Your
+  own label (category, colours, …) goes in `label_app.py`, whenever you like; the import's report counts photos that
+  have no label yet. Browse your photos by your labels in `wardrobe_page.py`.
 - **Replace, move or delete a photo**: the import compares each photo's checksum (a fingerprint of the file).
   - Replaced under the same name → uploaded again and re-tagged (one call); the item keeps its id and outfits. The
     app shows the new photo after a reload.
-  - Moved or renamed (same photo, new path) → a warning "looks like item N", and nothing is added. To keep the item
-    at the new path, in Supabase set its `image_path`, `folder_category`, `folder_subcategory` to the new place
-    **and `checksum` to empty**: the next import then uploads the photo under the new path (no Claude call). Without
-    the empty checksum the app looks for the photo at the new path, finds nothing, and outfit matching fails.
+  - Renamed (same photo, new file name) → a warning "looks like item N", and nothing is added. Rename it back, or
+    to keep the new name: in Supabase set the item's `name` to it **and `checksum` to empty**, and rename its key in
+    `manual_labels.json`; the next import uploads the photo under the new name (no Claude call).
   - Deleted from the Mac → a warning only; the item stays in the app.
 - **Local dev** (`./dev.sh`) uses the local copy in `database/pglite/`, not the cloud. It doesn't see changes made in
   the cloud.

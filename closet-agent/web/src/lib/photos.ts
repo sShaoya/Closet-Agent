@@ -7,7 +7,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { type FileStore, fileStore } from "@/lib/storage";
 import type { Item, Outfit } from "@/lib/types";
-import { photoVersion } from "@/lib/wardrobe";
+import { photoVersion, wardrobeKey } from "@/lib/wardrobe";
 
 // CLOSET_CACHE_DIR lets the e2e tests keep their fake photos out of the real cache (file names are item ids).
 const CACHE_DIR = process.env.CLOSET_CACHE_DIR ?? path.join(process.cwd(), ".cache", "photos");
@@ -48,7 +48,7 @@ export async function resizedImage(
  * which also covers Supabase, whose stored photos have no version the cache could compare. */
 export function resizedPhoto(item: Item, width: number): Promise<Buffer> {
   const v = photoVersion(item);
-  return resizedImage(item.imagePath, v ? `${item.id}-${v}` : String(item.id), width);
+  return resizedImage(wardrobeKey(item), v ? `${item.id}-${v}` : String(item.id), width);
 }
 
 export function resizedOutfitPhoto(outfit: Outfit, width: number): Promise<Buffer> {

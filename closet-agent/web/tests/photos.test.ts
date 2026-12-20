@@ -7,6 +7,7 @@ import { resizedImage, snapWidth } from "@/lib/photos";
 import type { FileStore } from "@/lib/storage";
 import { localStore } from "@/lib/storage/local";
 import { makeItem } from "./helpers/tempData";
+import { wardrobeKey } from "@/lib/wardrobe";
 
 describe("snapWidth", () => {
   it("rounds up to a cached size, capped at the largest", () => {
@@ -70,10 +71,10 @@ describe("resizedPhoto cache folder", () => {
   it("writes into CLOSET_CACHE_DIR when it is set, not into web/.cache/photos", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "closet-photos-"));
     const item = makeItem(999_001, "shoes", "shoes");
-    fs.mkdirSync(path.dirname(path.join(dir, item.imagePath)), { recursive: true });
+    fs.mkdirSync(path.dirname(path.join(dir, wardrobeKey(item))), { recursive: true });
     await sharp({ create: { width: 50, height: 50, channels: 3, background: "red" } })
       .png()
-      .toFile(path.join(dir, item.imagePath));
+      .toFile(path.join(dir, wardrobeKey(item)));
     const cache = path.join(dir, "cache");
     const realCacheFile = path.join(process.cwd(), ".cache", "photos", `${item.id}-160.webp`);
 

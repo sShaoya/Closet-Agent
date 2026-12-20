@@ -17,10 +17,9 @@ from pathlib import Path
 
 from import_wardrobe import PRICES
 from tagger import MODEL, TAG_ERRORS, tag_image
-from vocab import DATA_DIR
+from vocab import LABELS_PATH, WARDROBE_DIR
 
 HERE = Path(__file__).resolve().parent
-LABELS_PATH = HERE / "manual_labels.json"
 RUNS_DIR = HERE / "eval_runs"
 
 
@@ -32,7 +31,7 @@ def predict(paths: list[str], model: str, refresh: bool) -> dict:
     tokens_in = tokens_out = 0
     for n, p in enumerate(todo, 1):
         try:
-            tags, usage = tag_image(str(DATA_DIR / p), model=model)
+            tags, usage = tag_image(str(WARDROBE_DIR / p), model=model)
         except TAG_ERRORS as e:  # keep going; the photo is reported as missing
             print(f"❌ {p}: {e}")
             continue

@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { makeDataDir } from "./helpers/tempData";
 
-const dir = makeDataDir([]);
+const dir = makeDataDir();
 process.env.CLOSET_DATA_DIR = dir; // read when lib/paths loads, so import after this line
 process.env.CLOSET_CACHE_DIR = path.join(dir, ".cache");
 const { saveDraft } = await import("@/lib/storage");

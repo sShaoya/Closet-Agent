@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 
 import streamlit as st
-from vocab import COLOR_FAMILIES, COLORS, DATA_DIR, PATTERN_TEXT, PATTERNS, TAXONOMY
+from vocab import COLOR_FAMILIES, COLORS, PATTERN_TEXT, PATTERNS, TAXONOMY, WARDROBE_DIR
 
 HERE = Path(__file__).resolve().parent
 LABELS_PATH = Path(os.environ.get("LABELS_PATH", HERE / "manual_labels.json"))  # override for testing
@@ -69,7 +69,7 @@ def build_list() -> list[tuple[str, list[str]]]:
     labels = read_json(LABELS_PATH)
     out = []
     for path in sorted(labels):
-        if not (DATA_DIR / path).exists():
+        if not (WARDROBE_DIR / path).exists():
             st.session_state.setdefault("missing", []).append(path)
             continue
         if path in preds:
@@ -141,7 +141,7 @@ if "flash_error" in st.session_state:
 if st.session_state.get("missing"):
     st.warning(
         f"{len(st.session_state['missing'])} labeled photos were moved or deleted and are skipped. "
-        "Run `python sync_labels.py --apply`, then click ↻ Rebuild list."
+        "Rename the label back to the photo's file name in manual_labels.json, then click ↻ Rebuild list."
     )
 
 shown = 0
@@ -153,7 +153,7 @@ for path, diff in items:
     label, pred = labels[path], preds[path]
     with st.container(border=True):
         img_col, form_col = st.columns([1, 3])
-        img_col.image(str(DATA_DIR / path), width="stretch")
+        img_col.image(str(WARDROBE_DIR / path), width="stretch")
         img_col.caption(f"`{Path(path).name}`")
         with form_col:
             done = status.get(path, {})

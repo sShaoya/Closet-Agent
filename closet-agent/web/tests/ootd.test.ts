@@ -5,11 +5,12 @@ import path from "node:path";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { insertItem, makeDataDir, testQuery } from "./helpers/tempData";
+import { wardrobeKey } from "@/lib/wardrobe";
 
 vi.mock("@/lib/llm/client", async (original) => ({ ...(await original<object>()), askJson: vi.fn() }));
 vi.mock("@/lib/cutout", () => ({ cropToPerson: vi.fn() }));
 
-const dir = makeDataDir(["shoes", "upper_body/coat", "lower_body/jeans"]);
+const dir = makeDataDir();
 process.env.CLOSET_DATA_DIR = dir; // read when lib/paths loads, so import after this line
 process.env.CLOSET_CACHE_DIR = path.join(dir, ".cache");
 const { askJson } = await import("@/lib/llm/client");
@@ -28,7 +29,7 @@ const crop = vi.mocked(cropToPerson);
 /** A wardrobe item with a real photo file (the collage and the matching step read it). */
 async function itemWithPhoto(category: string, subcategory: string, itemType: string) {
   const id = await insertItem(dir, { category, subcategory, tags: { item_type: itemType } });
-  const file = path.join(dir, (await getItem(id))!.imagePath);
+  const file = path.join(dir, wardrobeKey((await getItem(id))!));
   fs.mkdirSync(path.dirname(file), { recursive: true });
   await sharp({ create: { width: 60, height: 60, channels: 3, background: "#336699" } })
     .png()
