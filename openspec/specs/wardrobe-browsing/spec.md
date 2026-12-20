@@ -45,16 +45,6 @@ for one item and "N items" otherwise.
 - **WHEN** a subcategory has exactly one item
 - **THEN** its tile reads "1 item", not "1 items"
 
-### Requirement: Grouped by tagged category
-
-The Wardrobe SHALL place each item under the category and subcategory it was tagged with, so it appears where the
-outfit-photo matching looks for it. The folder the photo is in SHALL NOT decide where it is shown.
-
-#### Scenario: Tag differs from folder
-
-- **WHEN** an item's photo is in the `tops` folder but the item is tagged as a blazer
-- **THEN** the item is listed under Upper body › Blazer and not under Tops
-
 ### Requirement: Item cards with wear history
 
 A subcategory SHALL list its items with a heading showing the count. Each card SHALL show the item's photo,
@@ -107,3 +97,14 @@ changed MAY be kept by the browser for a long time on the Wardrobe and Stats pag
 
 - **WHEN** a review card saved last week shows item 138 and the coat photo is replaced today
 - **THEN** the card shows the old photo for at most a day, then the new one
+
+### Requirement: Grouped by Claude's tags
+
+The Wardrobe SHALL place each item under the category and subcategory Claude tagged it with, the same values the
+outfit-photo matching looks in. Nothing else (not the photo's file name, not the hand labels) SHALL decide where an item
+is shown.
+
+#### Scenario: Blazer
+
+- **WHEN** an item is tagged Upper body › Blazer
+- **THEN** it is listed under Upper body › Blazer and in no other tile

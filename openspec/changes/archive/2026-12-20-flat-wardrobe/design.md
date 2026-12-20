@@ -146,7 +146,8 @@ label page whenever convenient; the import's report counts photos without a labe
 - `sync_labels.py` is deleted: moving a photo means nothing any more.
 - Deleting old columns and old cloud photos happens only after the phone check, with the user's OK, after backups.
 - `wardrobe_page.py` is the browsing view: grouped by the JSON labels, "no label yet" for the rest.
-- The local data copy (frozen 2026-12-14, used by the in-app check) is migrated with the same script.
+- The local data copy (frozen 2026-12-14, used by the in-app check) is not migrated (changed during the build, with
+  the user's OK: it was already stale). `web/scripts/sqlite-to-pglite.mts` now writes `name`, so it can be rebuilt.
 
 ### Builder's call
 

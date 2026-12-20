@@ -18,11 +18,11 @@
 
 **Manual checks**
 
-- [ ] Backups: Mac folder, `manual_labels.json`, `eval_runs/`, all item rows.
-- [ ] Step "add" (dry run, then real): every item has a name and a photo at its new key; the app still works.
-- [ ] Step "mac" (dry run, then real): flat folder, same number of photos, labels and saved answers; eval equal.
-- [ ] Deploy; you check Wardrobe, Stats, Calendar and an outfit photo on your phone.
-- [ ] Step "remove" (dry run, then real, with your OK).
+- [x] Backups: Mac folder, `manual_labels.json`, `eval_runs/`, all item rows.
+- [x] Step "add" (dry run, then real): every item has a name and a photo at its new key; the app still works.
+- [x] Step "mac" (dry run, then real): flat folder, same number of photos, labels and saved answers; eval equal.
+- [x] Deploy; you check Wardrobe, Stats, Calendar and an outfit photo on your phone.
+- [x] Step "remove" (dry run, then real, with your OK).
 
 ## For the builder
 
