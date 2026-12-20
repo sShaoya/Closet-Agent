@@ -50,7 +50,7 @@
 
 - [x] 5.1 Backups; `add` (dry run, real); `mac` (dry run, real); eval numbers equal (case 14). Local data copy
       skipped (user OK, 2026-12-20): it is already stale; rebuild it when the in-app check is needed
-- [ ] 5.2 Final `schema.sql` (fresh databases: `name`, no old columns), `DEPLOY.md`, `AGENTS.md`; merge, deploy, the
+- [x] 5.2 Final `schema.sql` (fresh databases: `name`, no old columns), `DEPLOY.md`, `AGENTS.md`; merge, deploy, the
       user checks the phone; `remove` (dry run, real, with the user's OK)
       Don't import new photos between the deploy and `remove`: their rows have no `image_path`, so going back to
       the old app would break their photos (reviewer).
