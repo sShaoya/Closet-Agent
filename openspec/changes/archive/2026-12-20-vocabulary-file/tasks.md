@@ -45,4 +45,4 @@
 ## 4. Checks with real data
 
 - [x] 4.1 `npm run eval` (saved answers, free): same numbers as before; real import: no new photos, no warnings
-- [ ] 4.2 After the deploy, with the user: Wardrobe tabs and tiles look as before on the phone
+- [x] 4.2 After the deploy, with the user: Wardrobe tabs and tiles look as before on the phone
