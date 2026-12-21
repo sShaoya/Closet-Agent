@@ -68,6 +68,20 @@ for small subcategories and today's for subcategories over 12. Replaying the sav
 puts back the chinos #79 and corduroy trousers #254 on dev, and pants #215 on 3 test photos (place 14 of 15, cut by
 W12 each time). Keepsub itself was not run on Opus. Its lists are longer: 13.1 photos per step 3 call on average, vs 10.8 today and 11.9 for W12.
 
+Why keepsub should score about the same as W12 on Opus, without running it: step 3 makes one Claude call per piece,
+and each call sees only that piece's list. So the found items can be split by the piece's subcategory size, and each
+group read from the setup whose lists keepsub copies (found / items in the group, from the 4 saved Opus runs):
+
+| Group                                          | Keepsub's list is | Today (2 runs) | W12 (2 runs) |
+| ---------------------------------------------- | ----------------- | -------------- | ------------ |
+| Subcategory of 12 or fewer (e.g. dress shoes)  | W12's             | 24/34, 24/32   | 27/34, 27/34 |
+| Subcategory of more than 12 (e.g. pants, bags) | today's           | 26/33, 25/31   | 27/34, 25/33 |
+
+Today's run 2 is low partly because of the declined photo. Estimate for keepsub: about 27 + 25–26 ≈ 52–53, the
+same as W12 (53). So keepsub is not measured to be better; it removes a failure that W12 makes for sure (an item at
+place 13–16 of a big subcategory can never be found), which happens too rarely in 15 photos to move the score. Two
+Opus keepsub runs (about $4) would turn the estimate into a measurement.
+
 **9. Close-ups help careless misses, not twins.** Step 1 also drew a box around each piece; step 3 got that part
 enlarged. The boxes were right, but the crops are blurry: a hat or a shoe is only about 100–150 pixels in the photo.
 It fixed some misses (derby shoes, cargo shorts, a Chelsea boot) and caused others: +2.5 items, a tie.
