@@ -15,7 +15,7 @@ in `design.md`.
   call); step 3 asks "which of these is it?" (1 call per piece). A lost item is blamed on the first step that failed.
 - **Names:** W16 / W12 / W8 = the piece's subcategory first, then the rest of its category (each by colour), cut to
   16 / 12 / 8. Keepsub = W12, but its own subcategory is never cut (up to 16).
-- **Run files:** in `closet-agent/pipeline/eval_runs/outfit/` (today's setups) and its `experiments/` folder (the
+- **Run files:** in `closet-agent/pipeline/eval_runs/outfit/` (today's setups, and the test run, which used W12) and its `experiments/` folder (the
   rest). Each holds photo names, item ids, Claude's answers and tokens, no photos. Re-score one for free with
   `npm run eval:outfit -- --score <file>`.
 

@@ -12,7 +12,7 @@
 | The wider list doesn't hold on new photos                                         | A gain that was only noise                                         | One Opus eval run on the test photos (W12, about $2), recall compared with dev                      | 8       |
 
 **Not tested:** what Claude picks from the list (that's the eval's job, cases 7–8); the item picker's "suggestions"
-section, which shows the same look-alikes (so now 12 to 16, from the whole category; not a spec change, and its
+section, which shows the same look-alikes (so now 12 to 16, fewer for a small category, from the whole category; not a spec change, and its
 order comes from the same tested function).
 
 **Manual checks**
