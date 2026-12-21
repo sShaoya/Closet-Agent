@@ -1,0 +1,15 @@
+# Learning: outfit experiments
+
+Learning focus: building with AI. Interview on 2026-12-20, after the user had read the answers to the three learning
+questions, so the questions went one step deeper.
+
+| Question                                                       | Your answer                                                    | One thing to remember                                                                                                                                                                                      | Where to look                                            |
+| -------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Keepsub was never run on Opus: why is it about as good as W12? | It keeps right items W12 cut; it can add noise                 | Each keepsub list equals one already tested (W12's or today's), and each piece is its own Claude call, so the groups add up: ≈ 52–53, like W12                                                             | `experiments.md`, the table after "7 vs 8"               |
+| Why not also run today's step 2 on the test photos?            | The test set must stay unseen while deciding                   | It's _us_ who must not see it (Claude learns nothing between calls); and 1 run per side can't prove a 2-item gain (noise ±4)                                                                               | `experiments.md`, "How to read the scores"               |
+| Re-run a photo Opus declined, or count the loss?               | Count it: a retry would make the eval look better than the app | For "is W12 better than today?" the refusal is noise and was set aside                                                                                                                                     | `experiments.md`, the note under the table               |
+| With 21 bags, what's the list for a black bag?                 | 21 items                                                       | Capped at 16, the most similar in colour; a bag named with the wrong colour can be cut. Raising the cap is checked with the eval: 2 Opus runs per side, step 2 "in list" up, step 3 and precision not down | `closet-agent/web/src/lib/matching.ts`: `MAX_CANDIDATES` |
+| Why did widening help Haiku (+4.5) more than Opus (+2)?        | Opus names the subcategory right more often                    | Widening only rescues wrong-subcategory pieces (Haiku 10–13 a run, Opus 4–5): a later fix is worth less when an earlier step improves                                                                      | `design.md`, decision 3                                  |
+
+**Weak spot:** the list cap (16) and how a change to it would be checked. Read `candidatesFor` in `matching.ts`
+(`own`, then `rest`, then the cut).

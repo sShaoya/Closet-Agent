@@ -1,0 +1,2066 @@
+{
+  "model": "claude-haiku-5-5",
+  "set": "dev",
+  "note": "W12 + close-up of each piece in step 3",
+  "answers": [
+    {
+      "photo": "outfit-001.jpg",
+      "pieces": [
+        {
+          "type": "accessories/hats",
+          "colors": [
+            "grey"
+          ],
+          "box": {
+            "left": 502,
+            "top": 436,
+            "right": 575,
+            "bottom": 475
+          },
+          "lookalikes": [
+            22,
+            210,
+            19,
+            20,
+            21,
+            206,
+            207,
+            208,
+            209,
+            211,
+            212,
+            28
+          ],
+          "picked": 210,
+          "confidence": "medium"
+        },
+        {
+          "type": "upper_body/down",
+          "colors": [
+            "blue"
+          ],
+          "box": {
+            "left": 442,
+            "top": 488,
+            "right": 642,
+            "bottom": 667
+          },
+          "lookalikes": [
+            142,
+            143,
+            221,
+            141,
+            129,
+            148,
+            150,
+            152,
+            155,
+            162,
+            164,
+            165
+          ],
+          "picked": 142,
+          "confidence": "high"
+        },
+        {
+          "type": "upper_body/sweater",
+          "colors": [
+            "white",
+            "grey"
+          ],
+          "box": {
+            "left": 479,
+            "top": 643,
+            "right": 595,
+            "bottom": 658
+          },
+          "lookalikes": [
+            169,
+            174,
+            175,
+            225,
+            167,
+            172,
+            224,
+            168,
+            170,
+            171,
+            173,
+            176
+          ],
+          "picked": 174,
+          "confidence": "medium"
+        },
+        {
+          "type": "lower_body/pants",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 457,
+            "top": 644,
+            "right": 612,
+            "bottom": 864
+          },
+          "lookalikes": [
+            64,
+            67,
+            69,
+            254,
+            65,
+            66,
+            68,
+            70,
+            71,
+            72,
+            73,
+            74
+          ],
+          "picked": 67,
+          "confidence": "medium"
+        },
+        {
+          "type": "shoes/dress_shoes",
+          "colors": [
+            "black"
+          ],
+          "box": {
+            "left": 482,
+            "top": 851,
+            "right": 588,
+            "bottom": 893
+          },
+          "lookalikes": [
+            113,
+            118,
+            122,
+            112,
+            107,
+            110,
+            104,
+            105,
+            109,
+            119,
+            123,
+            126
+          ],
+          "picked": 122,
+          "confidence": "medium"
+        }
+      ],
+      "tokens": {
+        "input": 36131,
+        "output": 2268
+      },
+      "seconds": 10.654
+    },
+    {
+      "photo": "outfit-002.jpg",
+      "pieces": [
+        {
+          "type": "upper_body/coat",
+          "colors": [
+            "grey"
+          ],
+          "box": {
+            "left": 395,
+            "top": 462,
+            "right": 604,
+            "bottom": 810
+          },
+          "lookalikes": [
+            136,
+            140,
+            132,
+            133,
+            134,
+            137,
+            138,
+            139,
+            218,
+            219,
+            220,
+            128
+          ],
+          "picked": 136,
+          "confidence": "medium"
+        },
+        {
+          "type": "accessories/bags",
+          "colors": [
+            "white",
+            "black"
+          ],
+          "box": {
+            "left": 508,
+            "top": 469,
+            "right": 636,
+            "bottom": 740
+          },
+          "lookalikes": [
+            2,
+            7,
+            3,
+            6,
+            13,
+            4,
+            5,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "picked": 13,
+          "confidence": "high"
+        },
+        {
+          "type": "lower_body/jeans",
+          "colors": [
+            "blue"
+          ],
+          "box": {
+            "left": 434,
+            "top": 810,
+            "right": 571,
+            "bottom": 918
+          },
+          "lookalikes": [
+            62,
+            214,
+            253,
+            264,
+            213,
+            66,
+            72,
+            80,
+            81,
+            93,
+            94,
+            102
+          ],
+          "picked": 214,
+          "confidence": "high"
+        },
+        {
+          "type": "shoes/dress_shoes",
+          "colors": [
+            "grey"
+          ],
+          "box": {
+            "left": 425,
+            "top": 909,
+            "right": 582,
+            "bottom": 941
+          },
+          "lookalikes": [
+            107,
+            110,
+            112,
+            113,
+            118,
+            122,
+            103,
+            104,
+            105,
+            106,
+            108,
+            109
+          ],
+          "picked": 105,
+          "confidence": "medium"
+        }
+      ],
+      "tokens": {
+        "input": 29048,
+        "output": 2357
+      },
+      "seconds": 11.748
+    },
+    {
+      "photo": "outfit-003.jpg",
+      "pieces": [
+        {
+          "type": "upper_body/coat",
+          "colors": [
+            "green"
+          ],
+          "box": {
+            "left": 360,
+            "top": 376,
+            "right": 636,
+            "bottom": 820
+          },
+          "lookalikes": [
+            133,
+            132,
+            134,
+            136,
+            137,
+            138,
+            139,
+            140,
+            218,
+            219,
+            220,
+            141
+          ],
+          "picked": 137,
+          "confidence": "high"
+        },
+        {
+          "type": "upper_body/sweater",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 472,
+            "top": 395,
+            "right": 531,
+            "bottom": 561
+          },
+          "lookalikes": [
+            168,
+            167,
+            169,
+            170,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            224,
+            225
+          ],
+          "picked": 168,
+          "confidence": "high"
+        },
+        {
+          "type": "lower_body/pants",
+          "colors": [
+            "green"
+          ],
+          "box": {
+            "left": 442,
+            "top": 555,
+            "right": 578,
+            "bottom": 855
+          },
+          "lookalikes": [
+            73,
+            72,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            74,
+            75
+          ],
+          "picked": 67,
+          "confidence": "low"
+        },
+        {
+          "type": "shoes/boots",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 448,
+            "top": 829,
+            "right": 600,
+            "bottom": 906
+          },
+          "lookalikes": [
+            106,
+            104,
+            105,
+            119,
+            230,
+            112,
+            115,
+            124,
+            103,
+            107,
+            108,
+            109
+          ],
+          "picked": 105,
+          "confidence": "high"
+        }
+      ],
+      "tokens": {
+        "input": 28482,
+        "output": 1823
+      },
+      "seconds": 7.93
+    },
+    {
+      "photo": "outfit-004.jpg",
+      "pieces": [
+        {
+          "type": "upper_body/jacket",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 380,
+            "top": 460,
+            "right": 642,
+            "bottom": 686
+          },
+          "lookalikes": [
+            151,
+            153,
+            255,
+            148,
+            149,
+            150,
+            152,
+            154,
+            256,
+            130,
+            132,
+            135
+          ],
+          "picked": 151,
+          "confidence": "high"
+        },
+        {
+          "type": "upper_body/sweater",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 455,
+            "top": 504,
+            "right": 535,
+            "bottom": 638
+          },
+          "lookalikes": [
+            168,
+            167,
+            169,
+            170,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            224,
+            225
+          ],
+          "picked": null,
+          "confidence": "medium"
+        },
+        {
+          "type": "lower_body/shorts",
+          "colors": [
+            "blue"
+          ],
+          "box": {
+            "left": 396,
+            "top": 631,
+            "right": 597,
+            "bottom": 783
+          },
+          "lookalikes": [
+            80,
+            81,
+            93,
+            94,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89
+          ],
+          "picked": 94,
+          "confidence": "medium"
+        },
+        {
+          "type": "shoes/boots",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 442,
+            "top": 870,
+            "right": 569,
+            "bottom": 955
+          },
+          "lookalikes": [
+            106,
+            104,
+            105,
+            119,
+            230,
+            112,
+            115,
+            124,
+            103,
+            107,
+            108,
+            109
+          ],
+          "picked": 106,
+          "confidence": "high"
+        },
+        {
+          "type": "accessories/bags",
+          "colors": [
+            "blue"
+          ],
+          "box": {
+            "left": 570,
+            "top": 478,
+            "right": 626,
+            "bottom": 719
+          },
+          "lookalikes": [
+            4,
+            250,
+            2,
+            3,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "picked": 250,
+          "confidence": "medium"
+        }
+      ],
+      "tokens": {
+        "input": 36048,
+        "output": 2498
+      },
+      "seconds": 10.772
+    },
+    {
+      "photo": "outfit-005.jpg",
+      "pieces": [
+        {
+          "type": "accessories/hats",
+          "colors": [
+            "green",
+            "brown"
+          ],
+          "box": {
+            "left": 421,
+            "top": 258,
+            "right": 710,
+            "bottom": 405
+          },
+          "lookalikes": [
+            21,
+            206,
+            207,
+            208,
+            212,
+            19,
+            20,
+            22,
+            209,
+            210,
+            211,
+            5
+          ],
+          "picked": 21,
+          "confidence": "high"
+        },
+        {
+          "type": "upper_body/coat",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 187,
+            "top": 488,
+            "right": 930,
+            "bottom": 1000
+          },
+          "lookalikes": [
+            132,
+            137,
+            138,
+            218,
+            133,
+            134,
+            136,
+            139,
+            140,
+            219,
+            220,
+            130
+          ],
+          "picked": null,
+          "confidence": "medium"
+        },
+        {
+          "type": "upper_body/t-shirt",
+          "colors": [
+            "green"
+          ],
+          "box": {
+            "left": 535,
+            "top": 504,
+            "right": 651,
+            "bottom": 937
+          },
+          "lookalikes": [
+            182,
+            177,
+            178,
+            179,
+            180,
+            181,
+            183,
+            186,
+            258,
+            267,
+            268,
+            133
+          ],
+          "picked": 181,
+          "confidence": "low"
+        },
+        {
+          "type": "accessories/bags",
+          "colors": [
+            "black",
+            "green"
+          ],
+          "box": {
+            "left": 392,
+            "top": 517,
+            "right": 832,
+            "bottom": 1000
+          },
+          "lookalikes": [
+            6,
+            13,
+            3,
+            5,
+            11,
+            2,
+            4,
+            7,
+            8,
+            9,
+            10,
+            12
+          ],
+          "picked": null,
+          "confidence": "medium"
+        },
+        {
+          "type": "accessories/belts",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 536,
+            "top": 957,
+            "right": 651,
+            "bottom": 1000
+          },
+          "lookalikes": [
+            14,
+            17,
+            15,
+            16,
+            8,
+            45,
+            47,
+            208,
+            252,
+            260,
+            262,
+            12
+          ],
+          "picked": 17,
+          "confidence": "high"
+        }
+      ],
+      "tokens": {
+        "input": 34039,
+        "output": 3724
+      },
+      "seconds": 16.005
+    },
+    {
+      "photo": "outfit-007.jpg",
+      "pieces": [
+        {
+          "type": "upper_body/shirts",
+          "colors": [
+            "red",
+            "multicolor"
+          ],
+          "box": {
+            "left": 434,
+            "top": 510,
+            "right": 608,
+            "bottom": 676
+          },
+          "lookalikes": [
+            163,
+            159,
+            161,
+            162,
+            164,
+            165,
+            184,
+            223,
+            257,
+            266,
+            145,
+            156
+          ],
+          "picked": 163,
+          "confidence": "high"
+        },
+        {
+          "type": "upper_body/tops",
+          "colors": [
+            "white"
+          ],
+          "box": {
+            "left": 502,
+            "top": 542,
+            "right": 553,
+            "bottom": 612
+          },
+          "lookalikes": [
+            193,
+            205,
+            191,
+            192,
+            194,
+            198,
+            199,
+            200,
+            202,
+            203,
+            204,
+            227
+          ],
+          "picked": null,
+          "confidence": "low"
+        },
+        {
+          "type": "lower_body/shorts",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 466,
+            "top": 612,
+            "right": 587,
+            "bottom": 721
+          },
+          "lookalikes": [
+            88,
+            89,
+            91,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            90
+          ],
+          "picked": 82,
+          "confidence": "medium"
+        },
+        {
+          "type": "shoes/sandal",
+          "colors": [
+            "white"
+          ],
+          "box": {
+            "left": 489,
+            "top": 805,
+            "right": 574,
+            "bottom": 845
+          },
+          "lookalikes": [
+            117,
+            115,
+            116,
+            124,
+            126,
+            107,
+            108,
+            110,
+            125,
+            103,
+            111,
+            121
+          ],
+          "picked": 117,
+          "confidence": "medium"
+        },
+        {
+          "type": "accessories/bags",
+          "colors": [
+            "brown",
+            "green"
+          ],
+          "box": {
+            "left": 449,
+            "top": 520,
+            "right": 498,
+            "bottom": 692
+          },
+          "lookalikes": [
+            8,
+            252,
+            260,
+            5,
+            11,
+            12,
+            2,
+            3,
+            4,
+            6,
+            7,
+            9
+          ],
+          "picked": 260,
+          "confidence": "high"
+        },
+        {
+          "type": "accessories/bags",
+          "colors": [
+            "blue"
+          ],
+          "box": {
+            "left": 561,
+            "top": 513,
+            "right": 642,
+            "bottom": 663
+          },
+          "lookalikes": [
+            4,
+            250,
+            2,
+            3,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "picked": 250,
+          "confidence": "medium"
+        }
+      ],
+      "tokens": {
+        "input": 43259,
+        "output": 2813
+      },
+      "seconds": 14.794
+    },
+    {
+      "photo": "outfit-008.jpg",
+      "pieces": [
+        {
+          "type": "upper_body/shirts",
+          "colors": [
+            "yellow"
+          ],
+          "box": {
+            "left": 412,
+            "top": 501,
+            "right": 621,
+            "bottom": 682
+          },
+          "lookalikes": [
+            161,
+            159,
+            162,
+            163,
+            164,
+            165,
+            184,
+            223,
+            257,
+            266,
+            198,
+            127
+          ],
+          "picked": 161,
+          "confidence": "high"
+        },
+        {
+          "type": "upper_body/tops",
+          "colors": [
+            "white"
+          ],
+          "box": {
+            "left": 510,
+            "top": 536,
+            "right": 545,
+            "bottom": 593
+          },
+          "lookalikes": [
+            193,
+            205,
+            191,
+            192,
+            194,
+            198,
+            199,
+            200,
+            202,
+            203,
+            204,
+            227
+          ],
+          "picked": 193,
+          "confidence": "medium"
+        },
+        {
+          "type": "lower_body/shorts",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 434,
+            "top": 617,
+            "right": 585,
+            "bottom": 762
+          },
+          "lookalikes": [
+            88,
+            89,
+            91,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            90
+          ],
+          "picked": 89,
+          "confidence": "high"
+        },
+        {
+          "type": "accessories/bags",
+          "colors": [
+            "black",
+            "white"
+          ],
+          "box": {
+            "left": 553,
+            "top": 504,
+            "right": 617,
+            "bottom": 721
+          },
+          "lookalikes": [
+            6,
+            13,
+            2,
+            3,
+            7,
+            4,
+            5,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "picked": 13,
+          "confidence": "high"
+        },
+        {
+          "type": "shoes/sandal",
+          "colors": [
+            "green"
+          ],
+          "box": {
+            "left": 459,
+            "top": 874,
+            "right": 608,
+            "bottom": 950
+          },
+          "lookalikes": [
+            116,
+            115,
+            117,
+            124,
+            126,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109
+          ],
+          "picked": 116,
+          "confidence": "high"
+        }
+      ],
+      "tokens": {
+        "input": 37404,
+        "output": 2110
+      },
+      "seconds": 11.617
+    },
+    {
+      "photo": "outfit-012.jpg",
+      "pieces": [
+        {
+          "type": "upper_body/shirts",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 486,
+            "top": 504,
+            "right": 701,
+            "bottom": 701
+          },
+          "lookalikes": [
+            159,
+            161,
+            162,
+            163,
+            164,
+            165,
+            184,
+            223,
+            257,
+            266,
+            130,
+            132
+          ],
+          "picked": null,
+          "confidence": "high"
+        },
+        {
+          "type": "upper_body/tops",
+          "colors": [
+            "white"
+          ],
+          "box": {
+            "left": 582,
+            "top": 510,
+            "right": 605,
+            "bottom": 654
+          },
+          "lookalikes": [
+            193,
+            205,
+            191,
+            192,
+            194,
+            198,
+            199,
+            200,
+            202,
+            203,
+            204,
+            227
+          ],
+          "picked": null,
+          "confidence": "medium"
+        },
+        {
+          "type": "lower_body/pants",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 500,
+            "top": 676,
+            "right": 663,
+            "bottom": 950
+          },
+          "lookalikes": [
+            64,
+            67,
+            69,
+            254,
+            65,
+            66,
+            68,
+            70,
+            71,
+            72,
+            73,
+            74
+          ],
+          "picked": 67,
+          "confidence": "high"
+        },
+        {
+          "type": "shoes/boots",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 497,
+            "top": 937,
+            "right": 618,
+            "bottom": 985
+          },
+          "lookalikes": [
+            106,
+            104,
+            105,
+            119,
+            230,
+            112,
+            115,
+            124,
+            103,
+            107,
+            108,
+            109
+          ],
+          "picked": 112,
+          "confidence": "medium"
+        }
+      ],
+      "tokens": {
+        "input": 29163,
+        "output": 2028
+      },
+      "seconds": 10.287
+    },
+    {
+      "photo": "outfit-014.jpeg",
+      "pieces": [
+        {
+          "type": "accessories/belts",
+          "colors": [
+            "multicolor"
+          ],
+          "box": {
+            "left": 480,
+            "top": 596,
+            "right": 612,
+            "bottom": 667
+          },
+          "lookalikes": [
+            14,
+            15,
+            16,
+            17,
+            30,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "picked": 30,
+          "confidence": "high"
+        },
+        {
+          "type": "upper_body/tops",
+          "colors": [
+            "black"
+          ],
+          "box": {
+            "left": 434,
+            "top": 478,
+            "right": 621,
+            "bottom": 596
+          },
+          "lookalikes": [
+            191,
+            192,
+            194,
+            227,
+            193,
+            198,
+            199,
+            200,
+            202,
+            203,
+            204,
+            205
+          ],
+          "picked": 191,
+          "confidence": "high"
+        },
+        {
+          "type": "lower_body/jeans",
+          "colors": [
+            "blue"
+          ],
+          "box": {
+            "left": 463,
+            "top": 593,
+            "right": 614,
+            "bottom": 899
+          },
+          "lookalikes": [
+            62,
+            214,
+            253,
+            264,
+            213,
+            66,
+            72,
+            80,
+            81,
+            93,
+            94,
+            102
+          ],
+          "picked": 214,
+          "confidence": "medium"
+        },
+        {
+          "type": "shoes/dress_shoes",
+          "colors": [
+            "yellow"
+          ],
+          "box": {
+            "left": 459,
+            "top": 877,
+            "right": 587,
+            "bottom": 906
+          },
+          "lookalikes": [
+            107,
+            110,
+            112,
+            113,
+            118,
+            122,
+            121,
+            103,
+            104,
+            105,
+            106,
+            108
+          ],
+          "picked": 121,
+          "confidence": "medium"
+        }
+      ],
+      "tokens": {
+        "input": 29425,
+        "output": 1522
+      },
+      "seconds": 9.018
+    },
+    {
+      "photo": "outfit-017.jpg",
+      "pieces": [
+        {
+          "type": "upper_body/shirts",
+          "colors": [
+            "black"
+          ],
+          "box": {
+            "left": 435,
+            "top": 478,
+            "right": 605,
+            "bottom": 605
+          },
+          "lookalikes": [
+            266,
+            159,
+            161,
+            162,
+            163,
+            164,
+            165,
+            184,
+            223,
+            257,
+            127,
+            134
+          ],
+          "picked": 266,
+          "confidence": "medium"
+        },
+        {
+          "type": "lower_body/shorts",
+          "colors": [
+            "black"
+          ],
+          "box": {
+            "left": 443,
+            "top": 600,
+            "right": 590,
+            "bottom": 985
+          },
+          "lookalikes": [
+            83,
+            85,
+            87,
+            92,
+            80,
+            81,
+            82,
+            84,
+            86,
+            88,
+            89,
+            90
+          ],
+          "picked": 85,
+          "confidence": "high"
+        },
+        {
+          "type": "accessories/bags",
+          "colors": [
+            "red"
+          ],
+          "box": {
+            "left": 455,
+            "top": 485,
+            "right": 590,
+            "bottom": 780
+          },
+          "lookalikes": [
+            3,
+            9,
+            10,
+            12,
+            7,
+            2,
+            4,
+            5,
+            6,
+            8,
+            11,
+            13
+          ],
+          "picked": 10,
+          "confidence": "high"
+        },
+        {
+          "type": "accessories/socks",
+          "colors": [
+            "green"
+          ],
+          "box": {
+            "left": 500,
+            "top": 800,
+            "right": 550,
+            "bottom": 880
+          },
+          "lookalikes": [
+            41,
+            42,
+            263,
+            37,
+            43,
+            38,
+            39,
+            40,
+            44,
+            45,
+            46,
+            47
+          ],
+          "picked": 263,
+          "confidence": "high"
+        },
+        {
+          "type": "shoes/dress_shoes",
+          "colors": [
+            "black"
+          ],
+          "box": {
+            "left": 465,
+            "top": 870,
+            "right": 580,
+            "bottom": 985
+          },
+          "lookalikes": [
+            113,
+            118,
+            122,
+            112,
+            107,
+            110,
+            104,
+            105,
+            109,
+            119,
+            123,
+            126
+          ],
+          "picked": 113,
+          "confidence": "high"
+        }
+      ],
+      "tokens": {
+        "input": 37120,
+        "output": 1335
+      },
+      "seconds": 5.946
+    },
+    {
+      "photo": "outfit-024.jpeg",
+      "pieces": [
+        {
+          "type": "upper_body/sweater",
+          "colors": [
+            "black"
+          ],
+          "box": {
+            "left": 150,
+            "top": 280,
+            "right": 660,
+            "bottom": 670
+          },
+          "lookalikes": [
+            170,
+            173,
+            226,
+            167,
+            168,
+            169,
+            171,
+            172,
+            174,
+            175,
+            176,
+            224
+          ],
+          "picked": 176,
+          "confidence": "high"
+        },
+        {
+          "type": "accessories/scarves",
+          "colors": [
+            "pink",
+            "red"
+          ],
+          "box": {
+            "left": 480,
+            "top": 285,
+            "right": 645,
+            "bottom": 480
+          },
+          "lookalikes": [
+            35,
+            24,
+            27,
+            29,
+            32,
+            23,
+            25,
+            28,
+            30,
+            31,
+            36,
+            261
+          ],
+          "picked": 30,
+          "confidence": "medium"
+        },
+        {
+          "type": "upper_body/t-shirt",
+          "colors": [
+            "white"
+          ],
+          "box": {
+            "left": 515,
+            "top": 310,
+            "right": 690,
+            "bottom": 560
+          },
+          "lookalikes": [
+            177,
+            178,
+            179,
+            267,
+            180,
+            181,
+            182,
+            183,
+            186,
+            258,
+            268,
+            149
+          ],
+          "picked": 177,
+          "confidence": "medium"
+        },
+        {
+          "type": "accessories/belts",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 515,
+            "top": 560,
+            "right": 640,
+            "bottom": 595
+          },
+          "lookalikes": [
+            14,
+            17,
+            15,
+            16,
+            8,
+            45,
+            47,
+            208,
+            252,
+            260,
+            262,
+            12
+          ],
+          "picked": 14,
+          "confidence": "high"
+        },
+        {
+          "type": "lower_body/shorts",
+          "colors": [
+            "black"
+          ],
+          "box": {
+            "left": 290,
+            "top": 580,
+            "right": 960,
+            "bottom": 890
+          },
+          "lookalikes": [
+            83,
+            85,
+            87,
+            92,
+            80,
+            81,
+            82,
+            84,
+            86,
+            88,
+            89,
+            90
+          ],
+          "picked": 85,
+          "confidence": "medium"
+        }
+      ],
+      "tokens": {
+        "input": 23739,
+        "output": 2383
+      },
+      "seconds": 10.21
+    },
+    {
+      "photo": "outfit-030.jpeg",
+      "pieces": [
+        {
+          "type": "upper_body/shirts",
+          "colors": [
+            "white"
+          ],
+          "box": {
+            "left": 419,
+            "top": 437,
+            "right": 604,
+            "bottom": 612
+          },
+          "lookalikes": [
+            159,
+            223,
+            162,
+            161,
+            163,
+            164,
+            165,
+            184,
+            257,
+            266,
+            149,
+            169
+          ],
+          "picked": 257,
+          "confidence": "medium"
+        },
+        {
+          "type": "lower_body/skirts",
+          "colors": [
+            "grey"
+          ],
+          "box": {
+            "left": 417,
+            "top": 603,
+            "right": 602,
+            "bottom": 839
+          },
+          "lookalikes": [
+            102,
+            216,
+            97,
+            98,
+            101,
+            217,
+            65,
+            68,
+            71,
+            84,
+            62,
+            64
+          ],
+          "picked": 98,
+          "confidence": "high"
+        },
+        {
+          "type": "shoes/sandal",
+          "colors": [
+            "white"
+          ],
+          "box": {
+            "left": 453,
+            "top": 858,
+            "right": 605,
+            "bottom": 937
+          },
+          "lookalikes": [
+            117,
+            115,
+            116,
+            124,
+            126,
+            107,
+            108,
+            110,
+            125,
+            103,
+            111,
+            121
+          ],
+          "picked": 117,
+          "confidence": "high"
+        },
+        {
+          "type": "accessories/bags",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 419,
+            "top": 446,
+            "right": 554,
+            "bottom": 652
+          },
+          "lookalikes": [
+            8,
+            252,
+            260,
+            12,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            9,
+            10
+          ],
+          "picked": 260,
+          "confidence": "high"
+        }
+      ],
+      "tokens": {
+        "input": 30354,
+        "output": 1390
+      },
+      "seconds": 8.625
+    },
+    {
+      "photo": "outfit-032.jpg",
+      "pieces": [
+        {
+          "type": "upper_body/sweater",
+          "colors": [
+            "black"
+          ],
+          "box": {
+            "left": 418,
+            "top": 248,
+            "right": 582,
+            "bottom": 516
+          },
+          "lookalikes": [
+            170,
+            173,
+            226,
+            167,
+            168,
+            169,
+            171,
+            172,
+            174,
+            175,
+            176,
+            224
+          ],
+          "picked": 170,
+          "confidence": "high"
+        },
+        {
+          "type": "dress",
+          "colors": [
+            "white"
+          ],
+          "box": {
+            "left": 376,
+            "top": 264,
+            "right": 569,
+            "bottom": 815
+          },
+          "lookalikes": [
+            49,
+            55,
+            56,
+            50,
+            52,
+            53,
+            54,
+            57
+          ],
+          "picked": 56,
+          "confidence": "high"
+        },
+        {
+          "type": "accessories/bags",
+          "colors": [
+            "red"
+          ],
+          "box": {
+            "left": 526,
+            "top": 395,
+            "right": 582,
+            "bottom": 589
+          },
+          "lookalikes": [
+            3,
+            9,
+            10,
+            12,
+            7,
+            2,
+            4,
+            5,
+            6,
+            8,
+            11,
+            13
+          ],
+          "picked": 9,
+          "confidence": "medium"
+        },
+        {
+          "type": "shoes/dress_shoes",
+          "colors": [
+            "black"
+          ],
+          "box": {
+            "left": 415,
+            "top": 884,
+            "right": 491,
+            "bottom": 939
+          },
+          "lookalikes": [
+            113,
+            118,
+            122,
+            112,
+            107,
+            110,
+            104,
+            105,
+            109,
+            119,
+            123,
+            126
+          ],
+          "picked": 122,
+          "confidence": "medium"
+        },
+        {
+          "type": "accessories/socks",
+          "colors": [
+            "white",
+            "black"
+          ],
+          "box": {
+            "left": 436,
+            "top": 833,
+            "right": 485,
+            "bottom": 899
+          },
+          "lookalikes": [
+            39,
+            40,
+            43,
+            46,
+            48,
+            269,
+            37,
+            38,
+            41,
+            42,
+            44,
+            45
+          ],
+          "picked": 40,
+          "confidence": "medium"
+        }
+      ],
+      "tokens": {
+        "input": 36628,
+        "output": 2179
+      },
+      "seconds": 9.671
+    },
+    {
+      "photo": "outfit-033.jpeg",
+      "pieces": [
+        {
+          "type": "upper_body/tops",
+          "colors": [
+            "black"
+          ],
+          "box": {
+            "left": 444,
+            "top": 521,
+            "right": 556,
+            "bottom": 656
+          },
+          "lookalikes": [
+            191,
+            192,
+            194,
+            227,
+            193,
+            198,
+            199,
+            200,
+            202,
+            203,
+            204,
+            205
+          ],
+          "picked": 191,
+          "confidence": "medium"
+        },
+        {
+          "type": "lower_body/shorts",
+          "colors": [
+            "black"
+          ],
+          "box": {
+            "left": 431,
+            "top": 635,
+            "right": 606,
+            "bottom": 844
+          },
+          "lookalikes": [
+            83,
+            85,
+            87,
+            92,
+            80,
+            81,
+            82,
+            84,
+            86,
+            88,
+            89,
+            90
+          ],
+          "picked": 85,
+          "confidence": "high"
+        },
+        {
+          "type": "shoes/sandal",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 472,
+            "top": 865,
+            "right": 611,
+            "bottom": 921
+          },
+          "lookalikes": [
+            115,
+            124,
+            116,
+            117,
+            126,
+            106,
+            112,
+            103,
+            104,
+            105,
+            107,
+            108
+          ],
+          "picked": 124,
+          "confidence": "high"
+        }
+      ],
+      "tokens": {
+        "input": 16354,
+        "output": 1484
+      },
+      "seconds": 8.086
+    },
+    {
+      "photo": "outfit-035.jpeg",
+      "pieces": [
+        {
+          "type": "upper_body/jacket",
+          "colors": [
+            "black"
+          ],
+          "box": {
+            "left": 472,
+            "top": 229,
+            "right": 717,
+            "bottom": 490
+          },
+          "lookalikes": [
+            148,
+            149,
+            150,
+            151,
+            152,
+            153,
+            154,
+            255,
+            256,
+            127,
+            134,
+            139
+          ],
+          "picked": null,
+          "confidence": "medium"
+        },
+        {
+          "type": "upper_body/t-shirt",
+          "colors": [
+            "white"
+          ],
+          "box": {
+            "left": 520,
+            "top": 260,
+            "right": 700,
+            "bottom": 480
+          },
+          "lookalikes": [
+            177,
+            178,
+            179,
+            267,
+            180,
+            181,
+            182,
+            183,
+            186,
+            258,
+            268,
+            149
+          ],
+          "picked": 177,
+          "confidence": "medium"
+        },
+        {
+          "type": "lower_body/pants",
+          "colors": [
+            "brown"
+          ],
+          "box": {
+            "left": 506,
+            "top": 469,
+            "right": 711,
+            "bottom": 813
+          },
+          "lookalikes": [
+            64,
+            67,
+            69,
+            254,
+            65,
+            66,
+            68,
+            70,
+            71,
+            72,
+            73,
+            74
+          ],
+          "picked": 67,
+          "confidence": "medium"
+        },
+        {
+          "type": "shoes/sneaker",
+          "colors": [
+            "blue"
+          ],
+          "box": {
+            "left": 494,
+            "top": 771,
+            "right": 717,
+            "bottom": 844
+          },
+          "lookalikes": [
+            103,
+            120,
+            111,
+            121,
+            123,
+            125,
+            114,
+            124,
+            104,
+            105,
+            106,
+            107
+          ],
+          "picked": 120,
+          "confidence": "medium"
+        }
+      ],
+      "tokens": {
+        "input": 19215,
+        "output": 2121
+      },
+      "seconds": 8.811
+    }
+  ]
+}
