@@ -107,6 +107,15 @@ def remove(key: str, send: Send = _http) -> None:
         raise UploadError(f"remove {key}: {status} {body[:200]!r}")
 
 
+def download(key: str, send: Send = _http) -> bytes:
+    """The bytes of one file (a read: changes nothing). Raises UploadError if the cloud refuses."""
+    base, auth = _base_and_auth()
+    status, body = send("GET", f"{base}/storage/v1/object/{BUCKET}/{quote(key)}", None, auth)
+    if not 200 <= status < 300:
+        raise UploadError(f"download {key}: {status} {body[:200]!r}")
+    return body
+
+
 def list_keys(prefix: str, send: Send = _http) -> list[str]:
     """Keys of the files directly under `prefix` (folders left out), e.g. ["wardrobe/a.png"]. 1000 per request."""
     base, auth = _base_and_auth()

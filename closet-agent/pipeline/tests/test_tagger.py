@@ -40,7 +40,7 @@ def test_load_image_b64_flattens_transparency_and_shrinks(tmp_path):
 
 def test_read_rules_returns_the_text(tmp_path):
     path = tmp_path / "r.json"
-    path.write_text('{"rules": "a\\nb"}')
+    path.write_text('{"rules": {"subcategories": "a\\nb", "colors": "c"}}')
     assert read_rules(path) == "a\nb"
 
 

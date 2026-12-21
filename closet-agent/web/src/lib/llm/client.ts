@@ -37,6 +37,9 @@ export function parseJsonReply<T>(response: Pick<BetaMessage, "content" | "stop_
   return data as T;
 }
 
+/** Tokens used by all askJson calls since the process started. Read by the outfit eval for the cost per photo. */
+export const tokensUsed = { input: 0, output: 0 };
+
 /** Ask for JSON matching `schema` (structured outputs), checked against the same schema before it's returned. */
 export async function askJson<T>(
   content: BetaContentBlockParam[],
@@ -51,6 +54,8 @@ export async function askJson<T>(
     betas: [FALLBACK_BETA],
     fallbacks: "default",
   });
+  tokensUsed.input += response.usage?.input_tokens ?? 0;
+  tokensUsed.output += response.usage?.output_tokens ?? 0;
   return parseJsonReply<T>(response, schema);
 }
 

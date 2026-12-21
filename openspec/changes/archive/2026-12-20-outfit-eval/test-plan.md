@@ -1,0 +1,59 @@
+# Test plan: outfit eval
+
+## For you (approve this part)
+
+| What must not go wrong                       | What would happen                                     | How it's checked                                                                                                                            | Cases |
+| -------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| The eval writes to your real data            | Drafts or outfits in the cloud, or a changed wardrobe | It reads only the local snapshot: no cloud keys, no database. Test: a run touches no data folder; cloud counts unchanged after the real run | 9, 21 |
+| Moving the rules changes the wardrobe tagger | All 224 items would need re-tagging                   | The tagger's prompt and its colour instructions stay byte-identical (saved copies)                                                          | 1, 2  |
+| The scores blame the wrong step              | You fix the wrong thing                               | Tests with made-up answers: wrong colour, item out of the list, wrong pick, missed piece, extra piece                                       | 11–15 |
+| The split leaks or changes                   | Test isn't honest any more                            | Test: the 7 app photos land in dev, same split every time, refuses a second split                                                           | 6–8   |
+| The colour rules make step 1 worse elsewhere | A silent regression, e.g. a missed bag                | Haiku dev run before and after; every score compared, not just colour                                                                       | 22    |
+| A failing Claude call stops the run          | No report                                             | Test: one failed photo is counted, the rest scored                                                                                          | 10    |
+| Re-scoring calls Claude                      | Money spent for nothing                               | Test: scoring a saved run makes no calls                                                                                                    | 18    |
+
+**Not tested, and why**
+
+- Claude's real answers in unit tests: faked, as everywhere; the two real Haiku runs are the check.
+- The snapshot's download from the cloud: faked HTTP in the test; the real run is checked by counts.
+
+**Manual checks**
+
+- [x] Snapshot: 224 items and 224 photos, cloud unchanged.
+- [x] Split: 31 photos, 7 app photos in dev, about half each.
+- [x] Haiku dev run before the colour rules (about 75 calls, about $0.10): report saved.
+- [x] Haiku dev run after (same cost): compared with before.
+
+## For the builder
+
+| #   | Test case                                                                                                                     | Requirement                    | Scenario                           | Technique   | Level                               | Existing / new                          | Why it's needed                                                |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------- | ----------- | ----------------------------------- | --------------------------------------- | -------------------------------------------------------------- |
+| 1   | Tagger prompt text equals the saved copy after the rules move                                                                 | One taxonomy file              | Rules moved into the taxonomy file | Snapshot    | unit (pytest)                       | existing `test_tagger_prompt_unchanged` | The move re-tags nothing                                       |
+| 2   | Tagger schema's colour description equals the saved copy                                                                      | One taxonomy file              | Rules moved into the taxonomy file | Snapshot    | unit (pytest)                       | new                                     | The colour rule sits in the schema, which case 1 doesn't cover |
+| 3   | Outfit prompt equals its saved copy after the move (before the colour change)                                                 | One taxonomy file              | Prompts unchanged by the move      | Snapshot    | unit (Vitest)                       | existing outfit prompt fixture          | The move alone changes no prompt                               |
+| 4   | `taxonomy.json` has `rules.subcategories` and `rules.colors`; `subcategoryRules.json` gone; Python and web read the same text | One taxonomy file              | Rules moved                        | Equivalence | unit (both)                         | new                                     | One home                                                       |
+| 5   | Outfit prompt contains the colour rule and each family's shades, word for word as the tagger's                                | Worn pieces get their colours… | Same colour standard on both sides | Equivalence | unit (Vitest)                       | new                                     | The two steps can't drift                                      |
+| 6   | Split: 7 app photos in dev; every photo has a set; dev size 14–17                                                             | Split once                     | First split                        | Equivalence | unit (Vitest, fake labels)          | new                                     | Tuned photos never in test                                     |
+| 7   | Split: same labels → same split (seeded)                                                                                      | Split once                     | First split                        | State       | unit                                | new                                     | Re-computing can't shuffle the sets                            |
+| 8   | Split refuses when any photo already has a set; file unchanged (fresh read)                                                   | Split once                     | Split already made                 | Failure     | unit (tmp file)                     | new                                     | No silent re-split                                             |
+| 9   | Run uses only the snapshot: wardrobe and photos from the given folder; no draft or outfit written                             | Runs without saving            | Nothing is saved                   | Failure     | integration (fake Claude, tmp dirs) | new                                     | Real data safe                                                 |
+| 10  | One photo's Claude call throws → recorded as failed, other photos scored, failure counted                                     | Runs without saving            | One photo fails                    | Failure     | unit                                | new                                     | One error doesn't lose the run                                 |
+| 11  | Score: wrong main colour in step 1 and item not in look-alikes → counted in both                                              | Report                         | Wrong colour pushes the item out   | Equivalence | unit (`outfitEval.ts`)              | new                                     | Points at the prompt                                           |
+| 12  | Score: item in look-alikes at place 9, other item picked → in list (place 9), not picked; precision down                      | Report                         | Right item in the list, wrong pick | Equivalence | unit                                | new                                     | Points at step 3                                               |
+| 13  | Score: no piece of the item's subcategory → "missed by step 1"                                                                | Report                         | —                                  | Boundary    | unit                                | new                                     | Missed pieces counted                                          |
+| 14  | Score: extra piece picking an item not worn → precision down, recall unchanged                                                | Report                         | —                                  | Equivalence | unit                                | new                                     | Made-up scarf                                                  |
+| 15  | Pairing order: piece that picked it > piece whose look-alikes hold it > same-subcategory piece                                | Report                         | —                                  | Boundary    | unit                                | new                                     | Two jeans pieces get the right item                            |
+| 16  | Confidence: right-rate per level uses the raw pick, also for "low"                                                            | Report                         | —                                  | Equivalence | unit                                | new                                     | Low answers aren't hidden                                      |
+| 17  | `matchItem` returns the raw pick; app result unchanged (low → no item)                                                        | Report                         | —                                  | Equivalence | unit (fake Claude)                  | new                                     | App behaviour unchanged                                        |
+| 18  | Re-scoring a saved run makes no Claude calls, same report                                                                     | Saved run scored again         | Re-score                           | State       | unit                                | new                                     | Free re-scoring                                                |
+| 19  | Test report: never-seen-in-dev recall counts only items in no dev photo                                                       | Test report                    | Item only in test                  | Equivalence | unit                                | new                                     | The honest-score line                                          |
+| 20  | Cost and seconds per photo from tokens and model prices                                                                       | Report                         | —                                  | Equivalence | unit                                | new                                     | Haiku vs Opus later                                            |
+| 21  | Snapshot writes items.json + one photo per item from fake HTTP; read back from disk                                           | Runs without saving            | Dev run with Haiku                 | Equivalence | unit (pytest, fake HTTP)            | new                                     | Complete wardrobe                                              |
+| 22  | Real Haiku dev runs before and after the colour rules                                                                         | Colour standard                | Measured before and after          | —           | manual                              | new                                     | The change proves itself                                       |
+
+**Left out**
+
+- Opus runs and 16/12/8/4: the next change.
+- An e2e test: nothing a user sees changes; the eval is a script.
+
+**SPEC GAP:** none found.

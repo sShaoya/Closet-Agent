@@ -59,13 +59,14 @@ export async function analyzeOutfit(photo: Buffer, types: string[]): Promise<Ana
   return askJson<Analysis>(content, analysisSchema(types), "medium");
 }
 
-/** The candidate that is the worn piece, or null if none clearly is (or Claude isn't confident). */
+/** The candidate that is the worn piece, or null if none clearly is (or Claude isn't confident). `picked` = the id
+ * Claude chose, also when its confidence is low (null for "none"): the outfit eval checks whether "low" is often wrong. */
 export async function matchItem(
   photo: Buffer,
   worn: WornPiece,
   candidates: Item[],
-): Promise<{ item: Item | null; confidence?: string }> {
-  if (candidates.length === 0) return { item: null };
+): Promise<{ item: Item | null; confidence?: string; picked: number | null }> {
+  if (candidates.length === 0) return { item: null, picked: null };
   const content: BetaContentBlockParam[] = [
     { type: "text", text: "Outfit photo:" },
     imageBlock(photo, "image/jpeg"),
@@ -78,6 +79,7 @@ export async function matchItem(
     );
   }
   const r = await askJson<MatchResult>(content, matchSchema(candidates), "medium");
-  const item = r.match === "none" || r.confidence === "low" ? null : (candidates.find((c) => String(c.id) === r.match) ?? null);
-  return { item, confidence: r.confidence };
+  const chosen = r.match === "none" ? null : (candidates.find((c) => String(c.id) === r.match) ?? null);
+  const item = r.confidence === "low" ? null : chosen;
+  return { item, confidence: r.confidence, picked: chosen?.id ?? null };
 }

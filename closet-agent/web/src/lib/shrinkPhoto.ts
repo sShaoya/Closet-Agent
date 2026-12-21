@@ -1,7 +1,7 @@
 // Browser only: downscale a photo before upload or display.
 
 /** Longest side of an outfit photo, in px: the phone shrinks to this before upload, and the server keeps a photo this
- * size as it is (lib/ootd.ts), so it is saved as a JPEG once, not twice (#9). 1568 keeps Claude's cost per photo low. */
+ * size as it is (lib/photos.ts normaliseOutfitPhoto), so it is saved as a JPEG once, not twice (#9). 1568 keeps Claude's cost per photo low. */
 export const OUTFIT_PHOTO_MAX_PX = 1568;
 
 /** A JPEG data URL of `file`, at most `max` px on its longest side. */

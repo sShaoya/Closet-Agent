@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
-import { describeLlmError, imageBlock, LlmReplyError, parseJsonReply, replyText } from "@/lib/llm/client";
+import { askJson, claude, describeLlmError, imageBlock, LlmReplyError, parseJsonReply, replyText, tokensUsed } from "@/lib/llm/client";
 import type { JsonSchema } from "@/lib/llm/validate";
 
 const schema: JsonSchema = { type: "object", required: ["x"], properties: { x: { type: "integer" } } };
@@ -47,5 +47,20 @@ describe("describeLlmError", () => {
     expect(describeLlmError(new LlmReplyError("bad reply"))).toBe("bad reply");
     expect(describeLlmError(new Anthropic.APIConnectionError({ message: "x" }))).toMatch(/internet connection/);
     expect(describeLlmError(new Error("other"))).toBeUndefined();
+  });
+});
+
+describe("tokensUsed", () => {
+  it("adds up the input and output tokens of every askJson call (the outfit eval's cost per photo)", async () => {
+    process.env.ANTHROPIC_API_KEY ??= "test-key"; // no request is sent: create() is faked below
+    const usage = (input_tokens: number, output_tokens: number) =>
+      ({ content: [{ type: "text", text: '{"x": 1}', citations: null }], stop_reason: "end_turn", usage: { input_tokens, output_tokens } });
+    const create = vi.spyOn(claude().beta.messages, "create");
+    create.mockResolvedValueOnce(usage(100, 10) as never).mockResolvedValueOnce(usage(50, 5) as never);
+    const before = { ...tokensUsed };
+    await askJson([], schema, "low");
+    await askJson([], schema, "low");
+    expect([tokensUsed.input - before.input, tokensUsed.output - before.output]).toEqual([150, 15]);
+    create.mockRestore();
   });
 });
