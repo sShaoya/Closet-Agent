@@ -171,8 +171,12 @@ item.)
 | Precision                     | 68–72% | 73–77%               |
 | Step 1 seen (its category)    | 67, 68 | 64, 63               |
 | Step 1 subcategory right      | 56, 58 | 54, 53               |
-| Colour right, of seen         | 76–78% | 76–77%               |
+| Colour right, of seen (by hand) | 76–78% | 76–77%               |
 | Item in look-alikes, of right subcategory | 100% | 100%      |
+
+Run files in `pipeline/eval_runs/outfit/` (named 2026-12-21 because the names used the UTC date then): before =
+`-dev.json`, `-dev-4.json`; after = `-dev-2.json`, `-dev-3.json`. "Colour right, of seen" is worked out by hand from
+the report's counts (main colour right ÷ seen); the report prints it out of all items.
 
 Kept (the user's call): one colour standard, recall unchanged within the noise, precision up. Cost: step 1 doesn't
 see about 4 more pieces. Most lost items are subcategory mistakes (11–16 per run), not unseen pieces.

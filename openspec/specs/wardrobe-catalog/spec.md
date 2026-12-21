@@ -172,7 +172,8 @@ rules elsewhere or read them from the folders or the database.
 #### Scenario: Prompts unchanged by the move
 
 - **WHEN** the taxonomy is read from the file instead of the folders and code constants
-- **THEN** the text of the tagging prompt and of the outfit-photo prompt is exactly the same as before
+- **THEN** the text of the tagging prompt and of the outfit-photo prompt is exactly the same as before (at the time
+  of the move; the outfit-photo prompt later gained the colour standard on purpose)
 
 #### Scenario: A colour added once
 
