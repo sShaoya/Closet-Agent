@@ -6,7 +6,6 @@
 //   24 hours are deleted (lazy clean-up: there is no timer).
 // finalizeOotd (step 2, after the user confirms): crop the photo to the person (lib/cutout.ts, local model),
 //   make the collage of the confirmed items (lib/collage.ts), save the outfit.
-import sharp from "sharp";
 import { makeCollage, sortForCollage } from "@/lib/collage";
 import { cropToPerson } from "@/lib/cutout";
 import { getItem, listItems } from "@/lib/db/items";
@@ -15,7 +14,7 @@ import { OOTD_MODEL } from "@/lib/llm/client";
 import { analyzeOutfit, matchItem } from "@/lib/llm/outfit";
 import { NOT_AN_OUTFIT_FALLBACK } from "@/lib/llm/prompts/outfit";
 import { candidatesFor } from "@/lib/matching";
-import { OUTFIT_PHOTO_MAX_PX } from "@/lib/shrinkPhoto";
+import { normaliseOutfitPhoto } from "@/lib/photos";
 import { deleteOldDrafts, loadDraft, saveDraft, writeOutfitFiles } from "@/lib/storage";
 import type { Item, SuggestedPiece } from "@/lib/types";
 import { itemSummary, wardrobeTypes } from "@/lib/wardrobe";
@@ -25,22 +24,10 @@ export type AnalyzeResult =
   { isOutfit: false; message: string; draftId: string } | { isOutfit: true; draftId: string; pieces: SuggestedPiece[] };
 export type FinalizeResult = { isSaved: false; message: string } | { isSaved: true; outfitId: number; items: Item[] };
 
-/** The photo as an upright JPEG of at most OUTFIT_PHOTO_MAX_PX (larger only costs tokens). The app's own upload
- * already is one (lib/shrinkPhoto.ts): keep it as it is, since each JPEG save loses detail (#9). */
-async function normalisePhoto(upload: Buffer): Promise<Buffer> {
-  const { format, width = Infinity, height = Infinity, orientation = 1 } = await sharp(upload).metadata();
-  if (format === "jpeg" && orientation === 1 && Math.max(width, height) <= OUTFIT_PHOTO_MAX_PX) return upload;
-  return sharp(upload)
-    .rotate()
-    .resize({ width: OUTFIT_PHOTO_MAX_PX, height: OUTFIT_PHOTO_MAX_PX, fit: "inside", withoutEnlargement: true })
-    .jpeg({ quality: 88 })
-    .toBuffer();
-}
-
 /** Step 1: check the photo, list the worn items and suggest a wardrobe match for each. */
 export async function analyzeOotd(upload: Buffer): Promise<AnalyzeResult> {
   await deleteOldDrafts();
-  const photo = await normalisePhoto(upload);
+  const photo = await normaliseOutfitPhoto(upload);
 
   const analysis = await analyzeOutfit(photo, wardrobeTypes(await taxonomy()));
   if (!analysis.is_outfit_photo) {

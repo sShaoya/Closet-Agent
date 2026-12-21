@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { type FileStore, fileStore } from "@/lib/storage";
+import { OUTFIT_PHOTO_MAX_PX } from "@/lib/shrinkPhoto";
 import type { Item, Outfit } from "@/lib/types";
 import { photoVersion, wardrobeKey } from "@/lib/wardrobe";
 
@@ -53,4 +54,16 @@ export function resizedPhoto(item: Item, width: number): Promise<Buffer> {
 
 export function resizedOutfitPhoto(outfit: Outfit, width: number): Promise<Buffer> {
   return resizedImage(outfit.photoPath, `outfit-${outfit.id}`, width);
+}
+
+/** The photo as an upright JPEG of at most OUTFIT_PHOTO_MAX_PX (larger only costs tokens). The app's own upload
+ * already is one (lib/shrinkPhoto.ts): keep it as it is, since each JPEG save loses detail (#9). */
+export async function normaliseOutfitPhoto(upload: Buffer): Promise<Buffer> {
+  const { format, width = Infinity, height = Infinity, orientation = 1 } = await sharp(upload).metadata();
+  if (format === "jpeg" && orientation === 1 && Math.max(width, height) <= OUTFIT_PHOTO_MAX_PX) return upload;
+  return sharp(upload)
+    .rotate()
+    .resize({ width: OUTFIT_PHOTO_MAX_PX, height: OUTFIT_PHOTO_MAX_PX, fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 88 })
+    .toBuffer();
 }

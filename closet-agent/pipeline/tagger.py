@@ -18,6 +18,7 @@ from vocab import (
     PATTERNS,
     SUBCATEGORIES,
     TAXONOMY,
+    TAXONOMY_PATH,
     WARMTH,
     WARMTH_RULE,
 )
@@ -27,16 +28,15 @@ load_dotenv()
 MODEL = os.getenv("TAG_MODEL", "claude-haiku-5-5")
 MAX_SIDE = 800  # resize before sending: fewer pixels = fewer tokens
 
-# The user's subcategory rules: one file, also read by the web app's outfit-photo prompt, so both pick subcategories
-# the same way. It lives in web/ because the deployed web app is built from web/ only.
-RULES_PATH = Path(__file__).resolve().parent.parent / "web" / "src" / "lib" / "subcategoryRules.json"
+# The user's subcategory rules live in taxonomy.json (rules.subcategories), also read by the web app's outfit-photo
+# prompt, so both pick subcategories the same way.
 
 
-def read_rules(path: Path = RULES_PATH) -> str:
-    """The rules text. Stops if the file can't be read: tags made without the rules would be quietly worse."""
+def read_rules(path: Path = TAXONOMY_PATH) -> str:
+    """The subcategory rules text. Stops if it can't be read: tags made without the rules would be quietly worse."""
     try:
-        return json.loads(path.read_text())["rules"]
-    except (OSError, ValueError, KeyError) as e:
+        return json.loads(path.read_text())["rules"]["subcategories"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
         raise SystemExit(f"Can't read the subcategory rules from {path}: {e}") from e
 
 

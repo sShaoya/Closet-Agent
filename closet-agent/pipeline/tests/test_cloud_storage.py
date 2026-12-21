@@ -111,3 +111,18 @@ def test_list_keys_returns_files_under_a_prefix_not_folders(monkeypatch):
     assert call["method"] == "POST"
     assert call["url"] == "https://proj.supabase.co/storage/v1/object/list/closet"
     assert json.loads(call["data"]) == {"prefix": "wardrobe", "limit": 1000, "offset": 0}
+
+
+def test_download_gets_the_object_bytes_read_only(monkeypatch):
+    _cloud(monkeypatch)
+    send = FakeSend(body=b"photo-bytes")
+    assert cloud_storage.download("wardrobe/a b.png", send=send) == b"photo-bytes"
+    (call,) = send.calls
+    assert call["method"] == "GET" and call["data"] is None
+    assert call["url"] == "https://proj.supabase.co/storage/v1/object/closet/wardrobe/a%20b.png"
+
+
+def test_download_raises_when_the_cloud_refuses(monkeypatch):
+    _cloud(monkeypatch)
+    with pytest.raises(cloud_storage.UploadError, match="download wardrobe/a.png"):
+        cloud_storage.download("wardrobe/a.png", send=FakeSend(404, b"not found"))

@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
-import { resizedImage, snapWidth } from "@/lib/photos";
+import { normaliseOutfitPhoto, resizedImage, snapWidth } from "@/lib/photos";
 import type { FileStore } from "@/lib/storage";
 import { localStore } from "@/lib/storage/local";
 import { makeItem } from "./helpers/tempData";
@@ -92,5 +92,17 @@ describe("resizedPhoto cache folder", () => {
       vi.unstubAllEnvs();
       vi.resetModules();
     }
+  });
+});
+
+describe("normaliseOutfitPhoto", () => {
+  it("keeps an upright JPEG that is small enough exactly as it is (no second JPEG save)", async () => {
+    const jpeg = await sharp({ create: { width: 800, height: 600, channels: 3, background: "#888" } }).jpeg().toBuffer();
+    expect(await normaliseOutfitPhoto(jpeg)).toBe(jpeg);
+  });
+  it("makes any other photo an upright JPEG of at most 1568 px", async () => {
+    const png = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: "#888" } }).png().toBuffer();
+    const meta = await sharp(await normaliseOutfitPhoto(png)).metadata();
+    expect([meta.format, meta.width, meta.height]).toEqual(["jpeg", 1568, 1045]);
   });
 });

@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:py": "cd ../pipeline && ../.venv/bin/python -m pytest -q",
-    "eval": "cd ../pipeline && ../.venv/bin/python evaluate.py"
+    "eval": "cd ../pipeline && ../.venv/bin/python evaluate.py",
+    "eval:outfit": "node --import ./scripts/app-imports.mts scripts/outfit-eval.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

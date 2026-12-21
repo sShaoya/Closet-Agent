@@ -2,7 +2,13 @@
 
 // The user's subcategory rules, the same text the wardrobe tagger (pipeline/tagger.py) uses, so a worn piece gets the
 // subcategory its wardrobe item has and matching looks in the right place.
-import { rules as SUBCATEGORY_RULES } from "@/lib/subcategoryRules.json";
+import { COLOR_RULE, COLOR_SHADES, SUBCATEGORY_RULES } from "@/lib/vocab";
+
+// The tagger's colour standard, in the tagger's words (pipeline/tagger.py), so a worn piece gets the colours its
+// wardrobe item was tagged with: "blue = navy, blue, light blue, denim; ...".
+const COLOR_TEXT = `${COLOR_RULE} Families: ${Object.entries(COLOR_SHADES)
+  .map(([family, covers]) => `${family} = ${covers}`)
+  .join("; ")}`;
 
 /** Step 1: is this an outfit photo, and which pieces are worn? `types` = the wardrobe's "category/subcategory" names. */
 export function analyzeOutfitPrompt(types: string[]): string {
@@ -18,7 +24,7 @@ say what you see instead and ask for a photo of them wearing their outfit. No bl
 
 If it is: message_if_not = "", and list every clothing item and accessory the person is wearing that is clearly \
 visible. For each: type = the closest of the user's wardrobe types (${types.join(", ")}); item_type = a few words \
-(e.g. "wide-leg denim bermuda shorts"); colors = 1-2 main colour families, most dominant first; description = one \
+(e.g. "wide-leg denim bermuda shorts"); colors = 1-2 colour families. ${COLOR_TEXT}; description = one \
 sentence with distinguishing details (cut, length, collar, closures, logos, texture) to recognise the exact item. \
 Skip jewellery, glasses, and anything that fits none of the types.
 

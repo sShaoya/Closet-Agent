@@ -1,8 +1,8 @@
 """Shared vocabulary: the allowed values for every tag.
 
-The taxonomy (categories, subcategories, colour families, patterns) comes from one file,
-web/src/lib/taxonomy.json, also read by the web app: edit it there and every script and the app pick up the change.
-Warmth levels and the colour rule are defined here (Python only).
+The taxonomy (categories, subcategories, colour families, patterns) and the rules Claude follows to choose a
+subcategory and colours come from one file, web/src/lib/taxonomy.json, also read by the web app: edit it there and
+every script and the app pick up the change. Warmth levels are defined here (Python only).
 """
 
 import json
@@ -18,7 +18,7 @@ IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 LABELS_PATH = Path(__file__).resolve().parent / "manual_labels.json"
 
 
-# In web/ because the deployed web app is built from web/ only (like subcategoryRules.json).
+# In web/ because the deployed web app is built from web/ only.
 TAXONOMY_PATH = Path(__file__).resolve().parent.parent / "web" / "src" / "lib" / "taxonomy.json"
 _FILE = json.loads(TAXONOMY_PATH.read_text())
 
@@ -31,10 +31,9 @@ SUBCATEGORIES = sorted({s for subs in TAXONOMY.values() for s in subs})
 
 # Broad colour families: shade differences (navy vs light blue) all count as the same family.
 COLOR_FAMILIES = _FILE["colors"]
-COLOR_RULE = (
-    "Main colour family first, then a second one only if it clearly covers a large part of the item. "
-    "Use multicolor only if no colour dominates."
-)
+# The rules Claude follows: "subcategories" (the step-by-step subcategory rules) and "colors" (the colour rule).
+RULES = _FILE["rules"]
+COLOR_RULE = RULES["colors"]
 COLORS = list(COLOR_FAMILIES)
 COLORS_TEXT = "; ".join(f"{c} = {d}" for c, d in COLOR_FAMILIES.items())
 
