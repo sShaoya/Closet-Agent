@@ -23,10 +23,10 @@ The most serious risk is a double save: one outfit stored twice would count twic
 
 **Manual checks**
 
-- [ ] On the phone, in Safari and in the home-screen app: tap a sent photo → it opens in a new tab, like the collage
+- [x] On the phone, in Safari and in the home-screen app: tap a sent photo → it opens in a new tab, like the collage
 - [x] In-app (verify skill, outfit-photo recipe; 1 + N Claude calls per photo): send an outfit and a non-outfit photo,
       open both, make the collage, open the photo again
-- [ ] After the deploy: the cloud database has `outfits.draft_id`; open a sent photo and save one outfit
+- [x] After the deploy: the cloud database has `outfits.draft_id`; open a sent photo and save one outfit
 
 ## For the builder
 
