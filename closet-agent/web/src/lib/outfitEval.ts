@@ -106,6 +106,9 @@ export function scorePhoto(answer: PhotoAnswer, worn: WornItem[]): PhotoScore {
 export const PRICES: Record<string, { input: number; output: number }> = {
   "claude-haiku-5-5": { input: 0.1, output: 0.5 },
   "claude-opus-5-5": { input: 4.0, output: 20.0 },
+  "claude-opus-5-6": { input: 4.0, output: 20.0 },
+  "claude-sonnet-5-5": { input: 2.0, output: 10.0 },
+  "claude-sonnet-5-6": { input: 2.0, output: 10.0 },
 };
 
 /** A wardrobe item from the snapshot (only what scoring needs). */
