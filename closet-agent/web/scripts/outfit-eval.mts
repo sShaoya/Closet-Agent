@@ -3,7 +3,7 @@
 // it reads the wardrobe snapshot (pipeline/outfit_eval_snapshot.py), has no cloud keys, and writes only the run file
 // pipeline/eval_runs/outfit/<date>-<model>-<set>.json (ids and file names, no photos).
 // Run from web/:
-//   npm run eval:outfit -- --set dev [--model claude-opus-5-5]   # calls Claude
+//   npm run eval:outfit -- --set dev [--model claude-opus-5-6]   # calls Claude
 //   npm run eval:outfit -- --score <run file>                    # scores a saved run again: 0 calls
 import fs from "node:fs";
 import os from "node:os";

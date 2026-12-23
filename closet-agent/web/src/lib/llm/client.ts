@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { BetaContentBlockParam, BetaMessage } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { schemaErrors, type JsonSchema } from "@/lib/llm/validate";
 
-export const CHAT_MODEL = process.env.CHAT_MODEL ?? "claude-opus-5-5";
+export const CHAT_MODEL = process.env.CHAT_MODEL ?? "claude-opus-5-6";
 export const OOTD_MODEL = process.env.OOTD_MODEL ?? CHAT_MODEL;
 export const FALLBACK_BETA = "server-side-fallback-2026-07-01"; // if the model declines, the API retries on a fallback model
 
