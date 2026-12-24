@@ -5,7 +5,7 @@
 //
 // Names are accessible names as Playwright computes them (aria-label, else visible DOM text — CSS uppercase
 // doesn't count). Exact and case-sensitive by default; --contains = case-insensitive substring.
-//   goto <path>                       open APP_URL + path, wait for network idle
+//   goto <path>                       open APP_URL + path, wait for network idle; refuses any other site or port
 //   viewport phone|desktop            390x844 touch phone, or 1280x900 (remembered for later commands)
 //   click <name> [--role button|link|tab|any] [--contains] [--nth N]   click the Nth match (default 1); waits until enabled
 //   fill <placeholder|label> <text>   fill an input found by placeholder or label
@@ -47,6 +47,12 @@ for (let i = 0; i < rest.length; i++) {
     flags[key] = ["role", "nth", "timeout", "out"].includes(key) ? rest[++i] : true;
   } else args.push(rest[i]);
 }
+// A full URL would leave this run's app, e.g. for the user's own dev server on :3000 and its real data.
+if (command === "goto" && new URL(args[0] ?? "/", APP_URL).origin !== new URL(APP_URL).origin) {
+  console.error(`browser.mjs: goto only opens this run's app (${APP_URL}), not ${args[0]}`);
+  process.exit(2);
+}
+
 /** Where an artifact goes: relative paths land in EVIDENCE; missing folders are created. */
 const out = (f) => {
   const file = path.isAbsolute(f) ? f : path.join(EVIDENCE, f);

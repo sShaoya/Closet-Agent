@@ -1,2 +1,5 @@
 # Python formatting + lint for pipeline/ (run by the Claude Code hook). Matches Prettier's printWidth in web/.
 line-length = 130
+
+[lint]
+extend-select = ["N"] # names: snake_case functions and variables (AGENTS.md, Python)

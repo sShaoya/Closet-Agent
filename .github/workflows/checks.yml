@@ -1,0 +1,76 @@
+# Checks on every push and pull request: lint, types, unit tests, Python tests, e2e. Fake data only: no secrets, no
+# Claude calls, no cloud. Deploy (deploy.yml) is separate and started by hand.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: closet-agent/web
+
+env:
+  PUPPETEER_SKIP_DOWNLOAD: "1"
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: closet-agent/web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: closet-agent/web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - run: npm ci
+      # The tests start a throwaway Postgres (PGlite, from web/node_modules) with the Node in .tools/node.
+      - name: Put Node and Python where the repo expects them
+        working-directory: closet-agent
+        run: |
+          mkdir -p .tools
+          ln -s "$(node -p 'path.dirname(path.dirname(process.execPath))')" .tools/node
+          python -m venv .venv
+          .venv/bin/pip install -r pipeline/requirements.txt
+      - name: Ruff (lint and names)
+        working-directory: closet-agent
+        run: .venv/bin/ruff check pipeline
+      - run: npm run test:py
+
+  e2e:
+    runs-on: ubuntu-latest # Google Chrome is already installed on this image
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: closet-agent/web/package-lock.json
+      - run: npm ci
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-results
+          path: closet-agent/.e2e/results/
+          include-hidden-files: true

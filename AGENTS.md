@@ -46,54 +46,8 @@ fast on everything else. Success for a change = the user can answer its learning
 Superpowers (Claude Code plugin) does the thinking and the build discipline; OpenSpec owns the files. These rules
 override Superpowers' defaults: never write to `docs/superpowers/`, and no separate plan file.
 
-0. Slice: before brainstorming a feature that brings in more than 2 unfamiliar concepts or would need more than
-   about 8 tasks, propose a list of small changes. Each one brings in at most 1–2 major new concepts, leaves the app
-   working and can be verified on its own. The user picks the order; each slice is its own OpenSpec change.
-1. Create the change: `openspec new change <name>`. Ask the user for its learning focus: one of AI agent design,
-   system architecture or building with AI. Suggest 2–3 learning questions they should be able to answer at the end
-   (e.g. "Why 3 Claude calls, not 2?"); the user edits them. They go in `proposal.md`.
-2. High-level design: `superpowers:brainstorming`, as a conversation in which the user forms the design, not a
-   finished design handed over for review:
-   - Start with a decision list: every decision this change needs, each marked core / good to know / builder's
-     call, with one line on why it matters. The user picks the order. Builder's-call items are only listed.
-   - For a decision inside the learning focus, ask for the user's own idea first, then compare it with the options.
-     Decisions outside it can be decided faster: explain briefly and recommend.
-   - One significant decision at a time, in layers: the problem → how it works today → what must change → options
-     and trade-offs → how the chosen one works → components, interfaces and files. Go a layer deeper only when the
-     user is ready.
-   - Explain each unfamiliar technology inside the problem it solves, before asking the user to choose, and name the
-     transferable principle behind the choice.
-   - Decide routine and minor details yourself, and list them for the user instead of asking about each one.
-   - `design.md` records only decisions already discussed. Anything new, including what the builder check raises,
-     goes to the user first; a decision the user hasn't made is marked as proposed, needing approval.
-
-   Save the design to `openspec/changes/<name>/design.md`, following the `design` rules in `openspec/config.yaml`.
-   Then go to step 3, not to `writing-plans`.
-
-3. Requirements and low-level design: `openspec-propose` for the same change. It keeps the existing `design.md`,
-   writes `proposal.md` and `specs/`, then `test-plan.md`, then `tasks.md` with `superpowers:writing-plans` (formats
-   in the `tasks` rules of `openspec/config.yaml`). Stop for the user to approve the top layer of `test-plan.md`
-   before building.
-4. Build: by default, `openspec-apply-change` in this session, using `superpowers:test-driven-development` for each
-   task. For a change with more than about 5 tasks, ask the user whether to use
-   `superpowers:subagent-driven-development` instead (a new subagent builds each task from `tasks.md`, a reviewer
-   subagent checks that task's commit; costs many more tokens). When asking, say that it commits each task on the
-   current branch without asking; if that branch is `main`, create a feature branch first. When it finishes, skip
-   its `finishing-a-development-branch` step and go to step 6. Never `executing-plans`.
-   If a task needs to change a decision or an interface in `design.md`, stop and tell the user before changing it;
-   once they agree, update `design.md` in the same task.
-5. Bugs: `superpowers:systematic-debugging`. Before ticking a task: `superpowers:verification-before-completion` and
-   the Checks below.
-6. Finish: before `openspec-archive-change`, every box in `tasks.md` must be `[x]` and the Checks must pass. Then run
-   the `reviewer` agent on the change and fix its critical and important findings (each code fix with a failing
-   test first). If anything is missing, go back to step 4; after 5 rounds, stop and report to the user.
-   Before archiving, give the user a one-screen report: each risk from `test-plan.md` with its evidence; whether
-   anything in `design.md` changed and why; and 1–2 files in the learning focus to read, with what to look at in
-   each.
-7. Learn: interview the user on the change's learning questions, like an interviewer: they answer without looking,
-   then compare with the code and `design.md`; follow-up questions go deeper where an answer is thin. Use the
-   `learn-change` skill if it is installed in the user's own skills folder. Gaps send the user back to the files
-   from step 6, not to a longer explanation.
+Before starting, designing, building or finishing a change, read `openspec/WORKFLOW.md`: the steps from slicing
+a feature to the learning interview (steps 0–7).
 
 No git worktrees. No commits unless asked (Superpowers commits after each task by default), with one exception: in
 subagent-driven development, commit each task on the current feature branch without asking, so the reviewer
@@ -106,16 +60,16 @@ critical and important findings, each code fix with a failing test first. Merge 
 
 What runs by itself, and what doesn't (details in each script's header comment):
 
-| Script                     | Runs when                                                                                                                                                                   | Triggered by                     | Automatic? |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------- |
-| `.claude/hooks/format.sh`  | after each file edit (Edit/Write); formats it, reports lint errors it can't fix, and Mermaid diagram errors in `.md` files (drawn with mermaid-cli in the installed Chrome) | Claude Code hook (`PostToolUse`) | ✅         |
-| `.claude/hooks/checks.sh`  | before a turn ends, if `web/` or `pipeline/` has uncommitted changes; a failure comes back to fix                                                                           | Claude Code hook (`Stop`)        | ✅         |
-| `.githooks/pre-commit`     | on `git commit`, if UI files are staged (`web/src/app/`, `web/src/components/`, `web/e2e/`, …); runs `npm run test:e2e`                                                     | Git hook                         | ✅         |
-| `verify.sh` (verify skill) | for changes a user can see, or when asked; never on its own                                                                                                                 | the agent or the user            | ❌         |
-
-Also in `.claude/settings.json`: reading or editing `closet-agent/.env` is blocked; editing files in
-`closet-agent/database/` with file tools is blocked (shell commands are not, so the Safety rules still apply); the
-user is asked before `import_wardrobe.py`, `tagger.py` or `evaluate.py --refresh` (they call Claude).
+| Script                                | Runs when                                                                                                                                                                                                                                                                                                         | Triggered by                     | Automatic? |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------- |
+| `.claude/hooks/format.sh`             | after each file edit (Edit/Write); formats it, reports lint errors it can't fix, and Mermaid diagram errors in `.md` files (drawn with mermaid-cli in the installed Chrome)                                                                                                                                       | Claude Code hook (`PostToolUse`) | ✅         |
+| `.claude/hooks/checks.sh`             | before a turn ends, if `web/` or `pipeline/` has uncommitted changes; a failure comes back to fix                                                                                                                                                                                                                 | Claude Code hook (`Stop`)        | ✅         |
+| `.claude/hooks/protect-database.sh`   | before each shell command; blocks writes into `closet-agent/database/` (reads are fine); asks when inline Python/Node names it and writes something                                                                                                                                                               | Claude Code hook (`PreToolUse`)  | ✅         |
+| `.claude/hooks/project-bash-rules.sh` | before each shell command; blocks naming `.env`, e2e during a verify run, `git worktree`; asks before `DROP`/`DELETE` without `WHERE`, `eval:outfit` (paid), installing packages, deleting test files; blocks archiving a change with open tasks; the `reviewer` agent can't write, change git or make paid calls | Claude Code hook (`PreToolUse`)  | ✅         |
+| `.claude/hooks/project-edit-rules.sh` | before each file edit; blocks `docs/superpowers/`; asks before editing `manual_labels.json`, dependency files, adding `eslint-disable`/`@ts-ignore`/`noqa`, or removing or skipping a test                                                                                                                        | Claude Code hook (`PreToolUse`)  | ✅         |
+| `.githooks/pre-commit`                | on every `git commit`: refuses staged secrets (`.env` files, key-like text) and images (photos are personal). If UI files are staged (`web/src/app/`, `web/src/components/`, `web/e2e/`, …), also runs `npm run test:e2e`                                                                                         | Git hook                         | ✅         |
+| `.github/workflows/checks.yml`        | on every push and pull request: lint, typecheck, unit tests, Ruff, Python tests, e2e (fake data, no Claude calls)                                                                                                                                                                                                 | GitHub Actions                   | ✅         |
+| `verify.sh` (verify skill)            | for changes a user can see, or when asked; never on its own                                                                                                                                                                                                                                                       | the agent or the user            | ❌         |
 
 - The Claude Code hooks only run in Claude Code. Other agents: format by hand (`npm run format` from
   `closet-agent/web/`, `ruff format`) and run the table below yourself.
@@ -154,5 +108,5 @@ Before calling a change done, run what applies (commands from `closet-agent/web/
 ## Python (pipeline/)
 
 - `snake_case` for files, functions and variables. Ruff config: `closet-agent/ruff.toml`.
-- Tests in `pipeline/tests/` (pytest). The database schema is `SCHEMA` in `pipeline/db.py`; the web app's tests
+- Tests in `pipeline/tests/` (pytest). The database schema is `pipeline/schema.sql` (loaded by `pipeline/db.py`); the web app's tests
   read it too. Schema changes go in a new migration; never edit an existing one (there are none yet).

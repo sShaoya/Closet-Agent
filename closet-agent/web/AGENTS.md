@@ -49,33 +49,19 @@ V=../../.claude/skills/verify-closet-agent/scripts/verify.sh  # path from web/
 "$V" cleanup                 # stop it; evidence stays in .verify/<run>/evidence/
 ```
 
-## Structure
-
-```
-src/app/              # routes and pages
-src/components/       # UI components
-src/lib/              # business logic, file storage, LLM calls
-src/lib/db/           # all SQL lives here
-src/lib/llm/          # all Claude API calls
-src/lib/llm/prompts/  # prompts
-src/lib/types.ts      # shared types
-tests/                # unit tests (Vitest); tests/helpers/ builds throwaway data folders
-e2e/                  # e2e tests (Playwright) + seed.mts (fake data)
-../.e2e/              # e2e runs: fake data, photo cache, build log, failure screenshots/traces (git-ignored)
-../.verify/           # verify-skill runs: evidence + logs (git-ignored)
-```
-
 ## Code rules
+
+Rules marked **(lint)** are checked by `npm run lint` (`eslint.config.mjs`); the others need judgment.
 
 ### Components
 
-- Keep each component file at 200 lines or fewer. If it grows beyond that, split it.
-- One component per file. File name matches the component name.
+- Keep each component file at 200 lines or fewer. If it grows beyond that, split it. **(lint)**
+- One component per file **(lint)**. File name matches the component name.
 - Keep components presentational where possible; put logic in `lib/` or custom hooks.
 
 ### React
 
-- Avoid `useEffect` at all.
+- Avoid `useEffect` at all. **(lint)**
 - Prefer Server Components; add `"use client"` only when the component needs state, events, or browser APIs.
 - Conditional rendering: use `cond && <X />` for an optional part, and a ternary only to swap two short pieces
   (a line or two each). When a component has two different layouts, return early (`if (message.role === "user") return <UserMessage … />;`)
@@ -90,27 +76,27 @@ e2e/                  # e2e tests (Playwright) + seed.mts (fake data)
 
 - Components: `PascalCase` (`WardrobeGrid.tsx`)
 - Hooks: `useCamelCase` (`useOotdCalendar.ts`)
-- Functions and variables: `camelCase`
+- Functions and variables: `camelCase` **(lint)**
 - Constants: `UPPER_SNAKE_CASE`
-- Booleans: start with `is`, `has`, `should` (`isWorn`, `hasTags`)
+- Booleans: start with `is`, `has`, `should` (`isWorn`, `hasTags`) **(lint)**
 - Database tables and columns: `snake_case` (`items`, `worn_on`)
 
 ### TypeScript
 
-- No `any`. Use `unknown` and narrow it if the type is truly unknown.
+- No `any` **(lint)**. Use `unknown` and narrow it if the type is truly unknown.
 - Define shared types in `src/lib/types.ts`.
 
 ### Data and database
 
-- All SQL goes in `src/lib/db/`. Components never query the DB directly. (Test setup in `tests/helpers/` and
+- All SQL goes in `src/lib/db/` **(lint: DB drivers are imported only there)**. Components never query the DB directly. (Test setup in `tests/helpers/` and
   `e2e/seed.mts` writes SQL too; that's test code, not app code.)
-- Use parameterized queries only; never build SQL with string concatenation.
+- Use parameterized queries only; never build SQL with string concatenation. **(lint)**
 - Data paths come from `CLOSET_DATA_DIR` (`src/lib/paths.ts`) and the photo cache from `CLOSET_CACHE_DIR`
   (`src/lib/photos.ts`); tests point both at throwaway folders.
 
 ### LLM calls
 
-- All LLM calls go through `src/lib/llm/`. Never call the API directly from a component.
+- All LLM calls go through `src/lib/llm/` **(lint: the SDK is imported only there)**. Never call the API directly from a component.
 - Keep prompts in their own files under `src/lib/llm/prompts/`, not inline.
 - Validate LLM output against a schema before using it; handle malformed responses gracefully.
 - Never log or commit API keys. Read them from environment variables.

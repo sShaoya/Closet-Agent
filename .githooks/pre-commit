@@ -1,19 +1,54 @@
 #!/bin/bash
-# Git pre-commit: run the e2e tests (npm run test:e2e) when the commit touches the app's UI or the tests.
+# Git pre-commit, two checks:
+#   1. Every commit: refuse secrets. Staged files named like secrets (.env, .env.cloud, *.pem, *.key, id_rsa,
+#      credentials.json; .env*.example is fine), and staged text that looks like a key (Anthropic, Supabase,
+#      GitHub, AWS, Azure, a private key, a Postgres URL with a password). The repo is public.
+#      Also refuse image files (.jpg, .png, .webp, .heic, …): wardrobe and outfit photos are personal; they live
+#      in closet-agent/database/ (git-ignored) and in the cloud, never in git.
+#   2. When the commit touches the app's UI or the tests: run the e2e tests (npm run test:e2e).
 # Works for any tool or person committing. Setup once per clone: git config core.hooksPath .githooks
 # Skip in an emergency: git commit --no-verify
 ROOT=$(git rev-parse --show-toplevel)
 A="$ROOT/closet-agent"
+
+# --- 1. Secrets ---
+SECRET_FILE='(^|/)(\.env(\..*)?|.*\.pem|.*\.key|id_rsa.*|credentials\.json)$'
+SECRET_TEXT='sk-ant-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|sb_secret_[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|postgres(ql)?://[^:@/[:space:]]+:[^@[:space:]]+@|AccountKey=[A-Za-z0-9+/=]{20,}'
+found=0
+while IFS= read -r f; do
+  if echo "$f" | grep -Eq "$SECRET_FILE" && ! echo "$f" | grep -Eq '\.example$'; then
+    echo "pre-commit: $f looks like a secrets file" >&2
+    found=1
+  fi
+  # Line numbers only, never the matched text, so the secret is not printed.
+  lines=$(git show ":$f" 2>/dev/null | grep -I -n -E "$SECRET_TEXT" | cut -d: -f1 | paste -sd, -)
+  [ -n "$lines" ] && echo "pre-commit: $f, line $lines looks like a key or password" >&2 && found=1
+  if echo "$f" | grep -Eiq '\.(jpe?g|png|webp|heic|heif|gif|bmp|tiff?)$'; then
+    echo "pre-commit: $f is an image; photos are personal and the repo is public" >&2
+    found=1
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACMR)
+if [ $found = 1 ]; then
+  echo "pre-commit: commit stopped. Unstage it (git restore --staged <file>); secrets go in closet-agent/.env, photos in closet-agent/database/." >&2
+  exit 1
+fi
+
+# --- 2. e2e tests for UI changes ---
 
 ui=$(git diff --cached --name-only --diff-filter=ACMRD |
   grep -E '^closet-agent/web/(src/app/|src/components/|e2e/|playwright\.config\.ts$|package\.json$)')
 [ -z "$ui" ] && exit 0
 
 # The e2e build and a verify-skill run share web/.next: building now would break a run that is up.
+# A run is up only if its app or Chrome process is alive AND started from that run's folder: old run.env files
+# keep their PIDs, and macOS reuses PID numbers for unrelated processes.
 for env in "$A"/.verify/*/run.env; do
   [ -f "$env" ] || continue
-  if (. "$env"; kill -0 "${APP_PID:-0}" 2>/dev/null || kill -0 "${CHROME_PID:-0}" 2>/dev/null); then
-    echo "pre-commit: a verify run is up ($(dirname "$env")). Run verify.sh cleanup, then commit again." >&2
+  run=$(dirname "$env")
+  if (. "$env"; for p in "${APP_PID:-}" "${CHROME_PID:-}"; do
+    [ -n "$p" ] && ps -ww -o command= -p "$p" 2>/dev/null | grep -qF "$run/" && exit 0
+  done; exit 1); then
+    echo "pre-commit: a verify run is up ($run). Run verify.sh cleanup, then commit again." >&2
     exit 1
   fi
 done
