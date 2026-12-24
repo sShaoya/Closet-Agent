@@ -1,14 +1,14 @@
-// File store in Supabase Storage (the cloud): one private bucket, "closet", reached with the service-role key from
-// the server only. Plain REST calls (https://supabase.com/docs/reference/api storage endpoints).
+// File store in Supabase Storage (the cloud): one private bucket, "closet", reached with the secret key
+// (sb_secret_…) from the server only. Plain REST calls (https://supabase.com/docs/reference/api storage endpoints).
 import type { FileStore } from "@/lib/storage/types";
 import { checkKey } from "@/lib/storage/types";
 
 const BUCKET = "closet";
 
-export function supabaseStore(o: { url: string; serviceKey: string; fetchFn?: typeof fetch }): FileStore {
+export function supabaseStore(o: { url: string; secretKey: string; fetchFn?: typeof fetch }): FileStore {
   const fetchFn = o.fetchFn ?? fetch;
   const base = `${o.url.replace(/\/$/, "")}/storage/v1`;
-  const auth = { Authorization: `Bearer ${o.serviceKey}`, apikey: o.serviceKey };
+  const auth = { apikey: o.secretKey }; // only here, as Supabase asks: the key isn't a JWT, so not Authorization: Bearer
   const objectUrl = (key: string) => `${base}/object/${BUCKET}/${checkKey(key).split("/").map(encodeURIComponent).join("/")}`;
 
   /** Supabase answers a missing object with 404, or with 400 and statusCode "404" in the body. */

@@ -3,13 +3,19 @@
 
 type Env = Record<string, string | undefined>;
 
-const CLOUD_SETTINGS = ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"] as const;
+const CLOUD_SETTINGS = [
+  "DATABASE_URL",
+  "SUPABASE_URL",
+  "SUPABASE_PUBLISHABLE_KEY",
+  "SUPABASE_SECRET_KEY",
+  "ANTHROPIC_API_KEY",
+] as const;
 
 export function isCloud(env: Env = process.env): boolean {
   return env.CLOSET_CLOUD === "1";
 }
 
-/** In the cloud, every setting must be present: never run without sign-in or on the wrong data. */
+/** In the cloud, every setting must be present: never run without sign-in, on the wrong data, or without Claude. */
 export function assertCloudConfig(env: Env = process.env): void {
   if (!isCloud(env)) return;
   const missing = CLOUD_SETTINGS.filter((k) => !env[k]);

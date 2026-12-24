@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { supabaseStore } from "@/lib/storage/supabase";
 
 const URL_ = "https://proj.supabase.co";
-const KEY = "service-key";
+const KEY = "sb_secret_test";
 
 type Call = { url: string; method: string; headers: Record<string, string>; body: unknown };
 function fakeFetch(reply: (c: Call) => Response) {
@@ -20,18 +20,32 @@ function fakeFetch(reply: (c: Call) => Response) {
   };
   return { calls, fetch: fn as typeof fetch };
 }
-const store = (f: typeof fetch) => supabaseStore({ url: URL_, serviceKey: KEY, fetchFn: f });
+const store = (f: typeof fetch) => supabaseStore({ url: URL_, secretKey: KEY, fetchFn: f });
 
 describe("supabaseStore", () => {
-  it("put uploads to the closet bucket with the service key and content type", async () => {
+  it("put uploads to the closet bucket with the secret key and content type", async () => {
     const f = fakeFetch(() => Response.json({ Key: "closet/outfits/a.jpg" }));
     await store(f.fetch).put("outfits/a.jpg", Buffer.from("jpeg"), "image/jpeg");
     expect(f.calls).toHaveLength(1);
     expect(f.calls[0]).toMatchObject({
       url: `${URL_}/storage/v1/object/closet/outfits/a.jpg`,
       method: "POST",
-      headers: { authorization: `Bearer ${KEY}`, apikey: KEY, "content-type": "image/jpeg", "x-upsert": "true" },
+      headers: { apikey: KEY, "content-type": "image/jpeg", "x-upsert": "true" },
     });
+  });
+
+  it("sends the key only as apikey, never as Authorization: Bearer (sb_secret_ keys aren't JWTs)", async () => {
+    const f = fakeFetch(() => Response.json([]));
+    const s = store(f.fetch);
+    await s.get("outfits/a.jpg");
+    await s.put("outfits/a.jpg", Buffer.from("x"), "image/jpeg");
+    await s.remove("outfits/a.jpg");
+    await s.list("outfits/");
+    expect(f.calls).toHaveLength(4);
+    for (const c of f.calls) {
+      expect(c.headers.apikey).toBe(KEY);
+      expect(c.headers).not.toHaveProperty("authorization");
+    }
   });
 
   it("put throws when the upload fails, so nothing is recorded for a missing file", async () => {
@@ -91,7 +105,7 @@ describe("supabaseStore", () => {
 describe("fileStore", () => {
   it("uses Supabase only when CLOSET_CLOUD=1, the local folder otherwise (even with Supabase keys set)", async () => {
     vi.stubEnv("SUPABASE_URL", URL_);
-    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", KEY);
+    vi.stubEnv("SUPABASE_SECRET_KEY", KEY);
     const f = fakeFetch(() => new Response("cloud bytes"));
     vi.stubGlobal("fetch", f.fetch);
     try {

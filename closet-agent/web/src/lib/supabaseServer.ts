@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 /** A Supabase client for Server Components, Server Actions and Route Handlers, reading/writing the session cookies. */
 export async function supabaseServer() {
   const store = await cookies();
-  return createServerClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, {
+  return createServerClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {

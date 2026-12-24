@@ -41,22 +41,22 @@ class FakePost:
         return self.status, b"{}"
 
 
-def test_upload_posts_to_the_closet_bucket_with_the_service_key(monkeypatch):
+def test_upload_posts_to_the_closet_bucket_with_the_secret_key(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "https://proj.supabase.co/")
-    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "svc")
+    monkeypatch.setenv("SUPABASE_SECRET_KEY", "sb_secret_x")
     post = FakePost()
     cloud_storage.upload("wardrobe/shoes/a b.png", b"webp", "image/webp", post=post)
     (call,) = post.calls
     assert call["url"] == "https://proj.supabase.co/storage/v1/object/closet/wardrobe/shoes/a%20b.png"
-    assert call["headers"]["Authorization"] == "Bearer svc"
-    assert call["headers"]["apikey"] == "svc"
+    assert call["headers"]["apikey"] == "sb_secret_x"
+    assert "Authorization" not in call["headers"]  # sb_secret_ keys aren't JWTs: apikey header only
     assert call["headers"]["Content-Type"] == "image/webp"
     assert call["data"] == b"webp"
 
 
 def test_upload_raises_when_the_cloud_refuses(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "https://proj.supabase.co")
-    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "svc")
+    monkeypatch.setenv("SUPABASE_SECRET_KEY", "sb_secret_x")
     with pytest.raises(cloud_storage.UploadError, match="500"):
         cloud_storage.upload("outfits/a.jpg", b"x", "image/jpeg", post=FakePost(500))
 
@@ -79,7 +79,7 @@ class FakeSend:
 
 def _cloud(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "https://proj.supabase.co")
-    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "svc")
+    monkeypatch.setenv("SUPABASE_SECRET_KEY", "sb_secret_x")
 
 
 def test_wardrobe_key_is_the_flat_prefix_plus_the_name():
@@ -93,7 +93,7 @@ def test_remove_deletes_the_object(monkeypatch):
     (call,) = send.calls
     assert call["method"] == "DELETE"
     assert call["url"] == "https://proj.supabase.co/storage/v1/object/closet/wardrobe/upper_body/coat/a%20b.png"
-    assert call["headers"]["Authorization"] == "Bearer svc"
+    assert call["headers"] == {"apikey": "sb_secret_x"}
 
 
 def test_remove_raises_when_the_cloud_refuses(monkeypatch):

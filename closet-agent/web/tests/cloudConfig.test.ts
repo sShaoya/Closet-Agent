@@ -8,8 +8,9 @@ const ALL = {
   CLOSET_CLOUD: "1",
   DATABASE_URL: "postgres://x",
   SUPABASE_URL: "https://p.supabase.co",
-  SUPABASE_ANON_KEY: "anon",
-  SUPABASE_SERVICE_ROLE_KEY: "service",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x",
+  SUPABASE_SECRET_KEY: "sb_secret_x",
+  ANTHROPIC_API_KEY: "claude",
 };
 
 describe("isCloud", () => {
@@ -24,9 +25,24 @@ describe("isCloud", () => {
 describe("assertCloudConfig", () => {
   it("names every missing setting when the cloud flag is on", () => {
     expect(() => assertCloudConfig({ CLOSET_CLOUD: "1", DATABASE_URL: "postgres://x" })).toThrow(
-      "Missing cloud settings: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY",
+      "Missing cloud settings: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, ANTHROPIC_API_KEY",
     );
-    expect(() => assertCloudConfig({ ...ALL, SUPABASE_ANON_KEY: "" })).toThrow("Missing cloud settings: SUPABASE_ANON_KEY");
+    expect(() => assertCloudConfig({ ...ALL, SUPABASE_SECRET_KEY: "" })).toThrow("Missing cloud settings: SUPABASE_SECRET_KEY");
+  });
+  it("refuses to start without the Claude key (#15: the app started, then the first chat failed)", () => {
+    expect(() => assertCloudConfig({ ...ALL, ANTHROPIC_API_KEY: undefined })).toThrow(
+      "Missing cloud settings: ANTHROPIC_API_KEY",
+    );
+  });
+  it("doesn't accept Supabase's old key names in place of the new ones", () => {
+    const old = {
+      ...ALL,
+      SUPABASE_PUBLISHABLE_KEY: "",
+      SUPABASE_SECRET_KEY: "",
+      SUPABASE_ANON_KEY: "a",
+      SUPABASE_SERVICE_ROLE_KEY: "b",
+    };
+    expect(() => assertCloudConfig(old)).toThrow("Missing cloud settings: SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY");
   });
   it("passes in the cloud with every setting", () => {
     expect(() => assertCloudConfig(ALL)).not.toThrow();

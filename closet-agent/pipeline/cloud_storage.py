@@ -1,7 +1,7 @@
 """Photos in Supabase Storage (the cloud's only copy): shrink wardrobe photos and upload files.
 
 Bucket "closet" (private), keys = the same relative paths the database stores, e.g. "wardrobe/shoes/x.png".
-Settings: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, from the environment or closet-agent/.env.cloud.
+Settings: SUPABASE_URL and SUPABASE_SECRET_KEY, from the environment or closet-agent/.env.cloud.
 HTTP with the standard library (urllib): no extra dependency for one POST.
 """
 
@@ -62,10 +62,9 @@ def upload(key: str, data: bytes, content_type: str, post: Post = _http_post) ->
     """Upload (or replace) one file. Raises UploadError if the cloud refuses it."""
     load_dotenv(CLOUD_ENV)
     url = f"{_setting('SUPABASE_URL').rstrip('/')}/storage/v1/object/{BUCKET}/{quote(key)}"
-    service_key = _setting("SUPABASE_SERVICE_ROLE_KEY")
+    secret_key = _setting("SUPABASE_SECRET_KEY")
     headers = {
-        "Authorization": f"Bearer {service_key}",
-        "apikey": service_key,
+        "apikey": secret_key,  # only here, as Supabase asks: the key isn't a JWT, so not Authorization: Bearer
         "Content-Type": content_type,
         "x-upsert": "true",
     }
@@ -95,8 +94,8 @@ def _http(method: str, url: str, data: bytes | None, headers: dict[str, str]) ->
 
 def _base_and_auth() -> tuple[str, dict[str, str]]:
     load_dotenv(CLOUD_ENV)
-    service_key = _setting("SUPABASE_SERVICE_ROLE_KEY")
-    return _setting("SUPABASE_URL").rstrip("/"), {"Authorization": f"Bearer {service_key}", "apikey": service_key}
+    secret_key = _setting("SUPABASE_SECRET_KEY")
+    return _setting("SUPABASE_URL").rstrip("/"), {"apikey": secret_key}
 
 
 def remove(key: str, send: Send = _http) -> None:

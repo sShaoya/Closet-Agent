@@ -47,7 +47,7 @@ async function runSet(model: string, set: string): Promise<void> {
   process.env.OOTD_MODEL = model;
   process.env.CLOSET_DATA_DIR = SNAPSHOT;
   process.env.CLOSET_CACHE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "outfit-eval-cache-"));
-  for (const name of ["CLOSET_CLOUD", "DATABASE_URL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]) delete process.env[name];
+  for (const name of ["CLOSET_CLOUD", "DATABASE_URL", "SUPABASE_URL", "SUPABASE_SECRET_KEY"]) delete process.env[name];
   process.env.ANTHROPIC_API_KEY ??= parseEnv(fs.readFileSync(path.join(CLOSET_AGENT, ".env"), "utf8")).ANTHROPIC_API_KEY;
 
   const { analyzeOutfit, matchItem } = await import("@/lib/llm/outfit");

@@ -32,9 +32,10 @@ Do the steps in order. Keep a private note of the values you copy (marked **copy
    - The **Project URL** on the project's home page (also under Project Settings → API / REST API) → `SUPABASE_URL`,
      exactly `https://<project id>.supabase.co`. If the page shows `…supabase.co/rest/v1/`, leave out `/rest/v1/`:
      with it, photo uploads fail with `PGRST125 Invalid path`.
-   - Project Settings → API Keys → **Legacy API keys** tab → `anon` `public` → `SUPABASE_ANON_KEY`, and
-     `service_role` `secret` → `SUPABASE_SERVICE_ROLE_KEY` (the service role key can do anything: never put it in the
-     browser, a commit, or a chat)
+   - Settings → API Keys → the **publishable** key (`sb_publishable_…`) → `SUPABASE_PUBLISHABLE_KEY`, and the
+     **secret** key (`sb_secret_…`) → `SUPABASE_SECRET_KEY` (the secret key can do anything: never put it in the
+     browser, a commit, or a chat). If the page shows **Create new API keys**, click it first. Not the legacy `anon` and
+     `service_role` keys (they start with `eyJ`): Supabase is turning them off in early 2027.
    - Connect (top bar) → Connection string → **Method: Transaction pooler** (a dropdown) → the URI (host
      `….pooler.supabase.com`, port **6543**), with your database password filled in → `DATABASE_URL`. Not "Direct
      connection": that one is IPv6 only, and Azure can't reach it.
@@ -42,7 +43,7 @@ Do the steps in order. Keep a private note of the values you copy (marked **copy
 ## 2. Your Mac: cloud keys and the one-time move
 
 1. Copy `closet-agent/.env.cloud.example` to `closet-agent/.env.cloud` and fill in `DATABASE_URL`, `SUPABASE_URL`,
-   `SUPABASE_SERVICE_ROLE_KEY`. The file is git-ignored. Only the Python scripts read it; the local web app never does.
+   `SUPABASE_SECRET_KEY`. The file is git-ignored. Only the Python scripts read it; the local web app never does.
 2. **python.org Python on a Mac only:** if Python says `CERTIFICATE_VERIFY_FAILED`, run once
    `open "/Applications/Python 3.15/Install Certificates.command"` (that installer doesn't set up HTTPS certificates).
 3. Move your data: done once (2026-12, `migrate_to_supabase.py`, since removed). The cloud now holds the only live
@@ -69,16 +70,16 @@ All in the Azure portal, <https://portal.azure.com>. First create a free account
      **1** → Create. Min 0 means it costs nothing while idle; the first visit after a quiet time takes a few seconds
      longer.
 3. **Secrets** (Settings → Secrets → Add, type Container Apps Secret): `anthropic-api-key`, `database-url`,
-   `supabase-anon-key`, `supabase-service-role-key` with the values from step 1.6 and your Anthropic key.
+   `supabase-publishable-key`, `supabase-secret-key` with the values from step 1.6 and your Anthropic key.
 4. **Environment variables** (Application → Containers → Edit and deploy → the container → Environment variables):
 
-   | Name                        | Source           | Value                       |
-   | --------------------------- | ---------------- | --------------------------- |
-   | `ANTHROPIC_API_KEY`         | Reference secret | `anthropic-api-key`         |
-   | `DATABASE_URL`              | Reference secret | `database-url`              |
-   | `SUPABASE_ANON_KEY`         | Reference secret | `supabase-anon-key`         |
-   | `SUPABASE_SERVICE_ROLE_KEY` | Reference secret | `supabase-service-role-key` |
-   | `SUPABASE_URL`              | Manual entry     | your Project URL            |
+   | Name                       | Source           | Value                      |
+   | -------------------------- | ---------------- | -------------------------- |
+   | `ANTHROPIC_API_KEY`        | Reference secret | `anthropic-api-key`        |
+   | `DATABASE_URL`             | Reference secret | `database-url`             |
+   | `SUPABASE_PUBLISHABLE_KEY` | Reference secret | `supabase-publishable-key` |
+   | `SUPABASE_SECRET_KEY`      | Reference secret | `supabase-secret-key`      |
+   | `SUPABASE_URL`             | Manual entry     | your Project URL           |
 
    (`CLOSET_CLOUD=1` is already in the image. Without all five, the app stops at start instead of running unprotected.)
 
@@ -138,6 +139,27 @@ All in the Azure portal, <https://portal.azure.com>. First create a free account
   - Deleted from the Mac → a warning only; the item stays in the app.
 - **Local dev** (`./dev.sh`) uses the local copy in `database/pglite/`, not the cloud. It doesn't see changes made in
   the cloud.
+
+## Once: move a running app from the legacy Supabase keys to the new ones
+
+Only for an app set up before 2026-12-24 (#14). The old and new keys work at the same time, so nothing goes down if you
+keep this order.
+
+1. **Supabase**: Settings → API Keys → **Create new API keys** (if shown). **copy** the publishable and the secret key.
+   This doesn't turn off the old ones.
+2. **Your Mac, with the new code**: in `closet-agent/.env.cloud`, rename `SUPABASE_SERVICE_ROLE_KEY` to
+   `SUPABASE_SECRET_KEY` and paste the new secret key. Then test it on the real Supabase while the live app still uses the
+   old key: in `closet-agent/pipeline/`, list the cloud photos (a read, no Claude call). It prints how many there are:
+   `../.venv/bin/python -c "import cloud_storage as c; print(len(c.list_keys('wardrobe')))"`
+3. **Azure, before the deploy**: add the two new secrets (section 3, step 3) and the two new environment variables
+   (section 3, step 4). Leave the old ones in place: the running version still uses them.
+4. **Deploy** (Actions → Deploy → Run workflow, on `main`). Without step 3, the new version stops at start and names
+   the missing settings.
+5. **Check on the phone**: sign out and in again, open the Wardrobe (photos show) and save one outfit. If sign-in fails,
+   check the publishable key in Azure; if photos fail, check the secret key. To go back meanwhile, point the Container
+   App at the previous image (`ghcr.io/sshaoya/closet-agent:<commit>`): the old settings are still there.
+6. **Only then** remove the two old environment variables and secrets in Azure, and turn off the legacy keys in Supabase
+   → Settings → API Keys. If something breaks, you can turn them on again there.
 
 ## Costs to watch
 
