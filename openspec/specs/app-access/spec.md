@@ -59,7 +59,7 @@ sign-in page.
 ### Requirement: No sign-in on local runs
 
 When the app runs on the Mac (dev server, e2e tests, verify skill), sign-in SHALL be off: pages open directly, and
-the menu SHALL NOT show Sign out. The cloud app SHALL refuse to start if its sign-in settings are missing, rather
+the menu SHALL NOT show Sign out. The cloud app SHALL refuse to start if any of its required settings (sign-in, data or Claude key) is missing, rather
 than run without sign-in.
 
 #### Scenario: Local dev
@@ -69,5 +69,5 @@ than run without sign-in.
 
 #### Scenario: Cloud settings missing
 
-- **WHEN** the cloud container starts without its sign-in settings
+- **WHEN** the cloud container starts without one of its required settings (sign-in, data or Claude key)
 - **THEN** it stops with an error naming the missing settings and serves no pages

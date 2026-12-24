@@ -69,5 +69,5 @@ def no_cloud_keys(monkeypatch, tmp_path):
 
     for module in (db, cloud_storage):
         monkeypatch.setattr(module, "CLOUD_ENV", tmp_path / "no.env.cloud")
-    for key in ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):
+    for key in ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_SECRET_KEY"):
         monkeypatch.delenv(key, raising=False)

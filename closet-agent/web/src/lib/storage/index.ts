@@ -13,7 +13,7 @@ export type { FileStore } from "@/lib/storage/types";
 /** The store this app uses: Supabase Storage in the cloud (CLOSET_CLOUD=1), the local data folder otherwise. */
 export function fileStore(): FileStore {
   if (isCloud()) {
-    return supabaseStore({ url: process.env.SUPABASE_URL ?? "", serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "" });
+    return supabaseStore({ url: process.env.SUPABASE_URL ?? "", secretKey: process.env.SUPABASE_SECRET_KEY ?? "" });
   }
   return localStore(DATA_DIR);
 }
