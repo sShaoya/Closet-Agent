@@ -17,16 +17,29 @@ from vocab import CLOUD_ENV
 SCHEMA_FILE = Path(__file__).resolve().parent / "schema.sql"
 
 
-def connect() -> psycopg.Connection:
+def _open() -> psycopg.Connection:
     load_dotenv(CLOUD_ENV)  # never overrides a DATABASE_URL already set (tests set their own)
     url = os.environ.get("DATABASE_URL")
     if not url:
         raise SystemExit("DATABASE_URL missing: add it to closet-agent/.env.cloud (see DEPLOY.md)")
     # prepare_threshold=None: no prepared statements. Supabase's transaction pooler (port 6543) may run each
     # transaction on a different server connection, where one prepared earlier doesn't exist (web: prepare: false).
-    conn = psycopg.connect(url, row_factory=dict_row, prepare_threshold=None)
+    return psycopg.connect(url, row_factory=dict_row, prepare_threshold=None)
+
+
+def connect() -> psycopg.Connection:
+    conn = _open()
     conn.execute(SCHEMA_FILE.read_text())
     conn.commit()
+    return conn
+
+
+def connect_read_only() -> psycopg.Connection:
+    """For backups: Postgres refuses every write, and all reads in one transaction see the same moment.
+    Doesn't run schema.sql."""
+    conn = _open()
+    conn.read_only = True
+    conn.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
     return conn
 
 

@@ -26,7 +26,7 @@ Do the steps in order. Keep a private note of the values you copy (marked **copy
 3. **Create your login**: Authentication → Users → Add user → Create new user: your email and a strong password, tick
    "Auto confirm user". This is the only account that can use the app.
 4. **Photo bucket**: Storage → New bucket → name `closet`, **Public bucket off** (private).
-5. **Tables**: nothing to do. The move in step 2 creates them (from `pipeline/schema.sql`, with Row Level Security on,
+5. **Tables**: nothing to do. The first import or restore creates them (from `pipeline/schema.sql`, with Row Level Security on,
    so Supabase's public API can't read them).
 6. **copy** these values:
    - The **Project URL** on the project's home page (also under Project Settings → API / REST API) → `SUPABASE_URL`,
@@ -136,30 +136,35 @@ All in the Azure portal, <https://portal.azure.com>. First create a free account
   - Renamed (same photo, new file name) → a warning "looks like item N", and nothing is added. Rename it back, or
     to keep the new name: in Supabase set the item's `name` to it **and `checksum` to empty**, and rename its key in
     `manual_labels.json`; the next import uploads the photo under the new name (no Claude call).
-  - Deleted from the Mac → a warning only; the item stays in the app.
+  - Deleted from the Mac → a warning only; the item stays in the app. The cloud then has the only copy of that photo: the
+    backup doesn't include clothes photos.
+- **Backup**: your Mac backs up the cloud data every day at 21:00, without you. It saves all outfits, clothes and tags in
+  a new file in `~/closet-backups/`, and downloads the new outfit photos. It only reads from the cloud and makes no
+  Claude calls. Keep the folder: it is the only second copy.
+  - Set it up once per Mac, in `closet-agent/pipeline/`: `../.venv/bin/python backup_cloud.py schedule`. Run it again if
+    you move the project folder.
+  - Mac asleep at 21:00 → it runs when the Mac wakes up. Mac off → the next day's run copies everything.
+  - Run `schedule` again after you rebuild `.venv`, and check that `backup.log` shows a new run: a job that can't start
+    can't show a notification.
+  - It fails 3 times → a notification; the reason is in `~/closet-backups/backup.log`.
+  - Back up now: `../.venv/bin/python backup_cloud.py`.
+  - Turn it off: `launchctl bootout gui/$(id -u)/closet-agent.backup`, then delete
+    `~/Library/LaunchAgents/closet-agent.backup.plist`.
 - **Local dev** (`./dev.sh`) uses the local copy in `database/pglite/`, not the cloud. It doesn't see changes made in
   the cloud.
 
-## Once: move a running app from the legacy Supabase keys to the new ones
+## Restore a backup
 
-Only for an app set up before 2026-12-24 (#14). The old and new keys work at the same time, so nothing goes down if you
-keep this order.
-
-1. **Supabase**: Settings → API Keys → **Create new API keys** (if shown). **copy** the publishable and the secret key.
-   This doesn't turn off the old ones.
-2. **Your Mac, with the new code**: in `closet-agent/.env.cloud`, rename `SUPABASE_SERVICE_ROLE_KEY` to
-   `SUPABASE_SECRET_KEY` and paste the new secret key. Then test it on the real Supabase while the live app still uses the
-   old key: in `closet-agent/pipeline/`, list the cloud photos (a read, no Claude call). It prints how many there are:
-   `../.venv/bin/python -c "import cloud_storage as c; print(len(c.list_keys('wardrobe')))"`
-3. **Azure, before the deploy**: add the two new secrets (section 3, step 3) and the two new environment variables
-   (section 3, step 4). Leave the old ones in place: the running version still uses them.
-4. **Deploy** (Actions → Deploy → Run workflow, on `main`). Without step 3, the new version stops at start and names
-   the missing settings.
-5. **Check on the phone**: sign out and in again, open the Wardrobe (photos show) and save one outfit. If sign-in fails,
-   check the publishable key in Azure; if photos fail, check the secret key. To go back meanwhile, point the Container
-   App at the previous image (`ghcr.io/sshaoya/closet-agent:<commit>`): the old settings are still there.
-6. **Only then** remove the two old environment variables and secrets in Azure, and turn off the legacy keys in Supabase
-   → Settings → API Keys. If something breaks, you can turn them on again there.
+- **Only some data is deleted or wrong**: the restore command refuses, because the database isn't empty. Find the rows
+  in an older `~/closet-backups/data-….json` and add them again in Supabase → Table Editor. If a photo is gone too,
+  upload it from `~/closet-backups/outfits/` in Supabase → Storage → `closet` → `outfits`.
+- **Everything is gone**:
+  1. If the Supabase project is gone too, create a new one (section 1), then put its values in `.env.cloud` (section 2)
+     and in Azure (section 3).
+  2. In `closet-agent/pipeline/`, with the newest good data file:
+     `../.venv/bin/python backup_cloud.py restore ~/closet-backups/data-….json`. It uploads the photos (clothes photos
+     come from `database/wardrobe/`), creates the tables if needed, then adds all rows with their old ids. If an upload fails, run it again.
+  3. Open the app: the Wardrobe and Calendar show your clothes and outfits.
 
 ## Costs to watch
 
