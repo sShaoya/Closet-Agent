@@ -340,6 +340,15 @@ def test_a_scheduled_run_tries_again_and_stays_quiet_when_it_works(monkeypatch, 
     assert scheduled == []
 
 
+def test_the_failure_message_is_a_window_that_focus_mode_cannot_hide(monkeypatch):
+    calls = []
+    monkeypatch.setattr(backup_cloud.subprocess, "run", lambda args, **_: calls.append(args))
+    backup_cloud._notify("The backup failed.")
+    ((program, _, script),) = calls
+    assert program == "osascript"
+    assert script.startswith('display dialog "The backup failed."')  # "display notification" is silent in a Focus mode
+
+
 def test_schedule_installs_a_daily_job_for_this_script(monkeypatch, tmp_path):
     calls = []
     monkeypatch.setattr(backup_cloud, "JOB_FILE", tmp_path / "agents" / "job.plist")

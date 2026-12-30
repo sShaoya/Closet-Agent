@@ -82,15 +82,15 @@ The restore command SHALL put all rows and photos of a copy back, with the same 
 
 ### Requirement: Back up every day by itself
 
-After the user installs the schedule once, the Mac SHALL run the backup every day at 21:00, and show a notification when
+After the user installs the schedule once, the Mac SHALL run the backup every day at 21:00, and show a message on the screen when
 the backup fails or is not complete.
 
 #### Scenario: The daily run works
 
 - **WHEN** it is 21:00 and the Mac is awake
-- **THEN** a new data file is saved and no notification shows
+- **THEN** a new data file is saved and no message shows
 
 #### Scenario: The daily run fails
 
 - **WHEN** the backup fails 3 times, one minute apart
-- **THEN** one notification says that the backup failed and names the log file
+- **THEN** one message on the screen says that the backup failed and names the log file

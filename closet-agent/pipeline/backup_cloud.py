@@ -41,6 +41,7 @@ OUTFITS_PREFIX = "outfits"  # list_keys leaves out its drafts/ folder: drafts ex
 JOB_NAME = "closet-agent.backup"
 JOB_FILE = Path.home() / "Library" / "LaunchAgents" / f"{JOB_NAME}.plist"
 JOB_TIME = {"Hour": 21, "Minute": 0}
+MESSAGE_SECONDS = 12 * 60 * 60
 ATTEMPTS, WAIT_SECONDS = 3, 60  # just after waking up, the Mac may have no Wi-Fi yet
 
 # No network, a timeout, a connection that drops halfway (HTTPException isn't an OSError), or the cloud refuses.
@@ -192,7 +193,10 @@ def _run_restore(file: Path) -> int:
 
 
 def _notify(message: str) -> None:
-    subprocess.run(["osascript", "-e", f'display notification "{message}" with title "Closet Agent"'], check=False)
+    """A window that stays until you click OK (at most 12 hours, so it's gone before the next daily run). Not a macOS
+    notification: a Focus mode hides those."""
+    script = f'display dialog "{message}" with title "Closet Agent" buttons {{"OK"}} with icon caution giving up after {MESSAGE_SECONDS}'
+    subprocess.run(["osascript", "-e", script], check=False)
 
 
 def _try_backup() -> bool:
@@ -204,7 +208,7 @@ def _try_backup() -> bool:
 
 
 def _run_scheduled() -> int:
-    """The daily run: nobody reads its output, so any failure, also an unexpected one, shows a notification."""
+    """The daily run: nobody reads its output, so any failure, also an unexpected one, shows a message."""
     saved = False
     try:
         for attempt in range(1, ATTEMPTS + 1):
@@ -245,7 +249,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("restore", help="fill an EMPTY database from a data file").add_argument("file", type=Path)
     commands.add_parser("schedule", help="back up every day by itself (run once per Mac)")
-    commands.add_parser("scheduled", help="what the daily job runs: a backup, with a notification if it fails")
+    commands.add_parser("scheduled", help="what the daily job runs: a backup, with a message on the screen if it fails")
     args = parser.parse_args(argv)
     if args.command == "restore":
         return _run_restore(args.file)

@@ -145,8 +145,8 @@ All in the Azure portal, <https://portal.azure.com>. First create a free account
     you move the project folder.
   - Mac asleep at 21:00 → it runs when the Mac wakes up. Mac off → the next day's run copies everything.
   - Run `schedule` again after you rebuild `.venv`, and check that `backup.log` shows a new run: a job that can't start
-    can't show a notification.
-  - It fails 3 times → a notification; the reason is in `~/closet-backups/backup.log`.
+    can't show a message.
+  - It fails 3 times → a window with a message, which stays until you click OK; the reason is in `~/closet-backups/backup.log`.
   - Data files older than 90 days are deleted after a complete backup, except the newest of them. Photos stay. To keep one data file for longer,
     copy it to another folder.
   - Back up now: `../.venv/bin/python backup_cloud.py`.
