@@ -4,7 +4,7 @@ Supabase holds the only live copy and its Free plan has no automatic backups (Op
 A backup in ~/closet-backups/ is:
   data-YYYY-MM-DD-HHMMSS.json   every row of the 3 tables, one new file per run
   outfits/                      the outfit photos and collages (only new ones are downloaded)
-After a complete backup, data files older than 90 days are deleted. Photos are never deleted. Clothes photos aren't copied: the originals are in database/wardrobe/.
+After a complete backup, data files older than 90 days are deleted, except the newest of them. Photos are never deleted. Clothes photos aren't copied: the originals are in database/wardrobe/.
 
 Back up (only reads from the cloud):   ../.venv/bin/python backup_cloud.py
 Restore (only into an empty database): ../.venv/bin/python backup_cloud.py restore <data file>
@@ -64,17 +64,20 @@ def _write_whole(path: Path, content: bytes) -> None:
 
 
 def _delete_old_data_files(folder: Path, now: datetime) -> int:
-    """Delete data files made more than KEEP_DAYS ago (by the date in the name). Returns how many."""
-    deleted = 0
+    """Delete data files made more than KEEP_DAYS ago (by the date in the name), except the newest of them: after a long
+    gap without backups it may be the only copy from before a mistake. Returns how many were deleted."""
+    old = []
     for path in folder.glob("data-*.json"):
         try:
             made = datetime.strptime(path.name, DATA_FILE)
         except ValueError:
-            continue  # not a name this script gives: leave it alone
-        if made < now - timedelta(days=KEEP_DAYS):
-            path.unlink()
-            deleted += 1
-    return deleted
+            continue
+        if made.strftime(DATA_FILE) == path.name and made < now - timedelta(days=KEEP_DAYS):  # only names this script gives
+            old.append((made, path))
+    to_delete = sorted(old)[:-1]
+    for _, path in to_delete:
+        path.unlink()
+    return len(to_delete)
 
 
 def backup(conn: psycopg.Connection, folder: Path, list_keys: ListKeys, download: Download, now: datetime) -> dict:

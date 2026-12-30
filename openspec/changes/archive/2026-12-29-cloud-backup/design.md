@@ -115,7 +115,7 @@ Photos go first. If an upload fails, the tables are still empty and you can run 
 **Good to know**
 
 - Every run writes a new data file. A mistake in the cloud never replaces an older, good copy.
-- Data files older than 90 days are deleted, only after a complete backup. So you have 90 days to notice a mistake.
+- Data files older than 90 days are deleted, only after a complete backup, and the newest of them always stays. So you have 90 days to notice a mistake.
 - Photos are never deleted from the folder, even if they are deleted in the cloud.
 - A test restores a backup into an empty database and compares every row. An untested backup is only a hope.
 - Restore works only on an empty database, so it can't overwrite live data.

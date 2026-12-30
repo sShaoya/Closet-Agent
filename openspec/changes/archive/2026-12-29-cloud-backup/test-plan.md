@@ -68,6 +68,10 @@
 
 - How we test it: Add an old backup file, make one photo download fail, then back up.
 
+**16. Test scenario:** After more than 90 days without a backup, the tool keeps my last old backup file.
+
+- How we test it: Back up, delete the outfits, then back up again 100 days later. Check that the old file still has them.
+
 ### Your decision
 
 Are these the problems you worry about, and is one missing?
@@ -104,5 +108,6 @@ functions. Restored rows are read through a new connection.
 | 13  | The data file was moved away from its photos: refused, nothing changed                                            | Restore into an empty database | outfits come back without photos            |
 | 14  | A complete backup deletes a data file just over 90 days old; one exactly 90 days old, other files and photos stay | Older copies stay for 90 days  | the clean-up deletes too much               |
 | 15  | An incomplete backup deletes nothing                                                                              | Older copies stay for 90 days  | good old copies go while the new one is bad |
+| 16  | No backup for 100 days, then a complete backup of damaged data: the old file stays                                | Older copies stay for 90 days  | the only good copy is deleted               |
 
 Left out: the script's printed text, beyond the exit code in case 6.

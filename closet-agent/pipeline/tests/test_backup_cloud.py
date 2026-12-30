@@ -214,7 +214,15 @@ def test_a_backup_never_replaces_a_data_file(closet, cloud, tmp_path):
 
 def _old_files(folder):
     """Around the 90-day limit of DAY_2 (2026-12-29 21:30), plus things in the folder that aren't data files."""
-    names = ["data-2026-09-30-212959.json", "data-2026-09-30-213000.json", "data-old.json", "backup.log", "outfits/old.jpg"]
+    names = [
+        "data-2026-09-01-210000.json",
+        "data-2026-09-30-212959.json",  # one second too old, but the newest of the old ones
+        "data-2026-09-30-213000.json",  # exactly 90 days
+        "data-old.json",
+        "data-2026-9-3-1234.json",  # not a name the script gives
+        "backup.log",
+        "outfits/old.jpg",
+    ]
     (folder / "outfits").mkdir(parents=True)
     for name in names:
         (folder / name).write_text("x")
@@ -232,6 +240,15 @@ def test_a_complete_backup_deletes_only_data_files_older_than_90_days(closet, cl
     assert report["deleted"] == 1
     assert too_old not in _names(folder)
     assert {*kept, "data-2026-12-29-213000.json"} <= _names(folder)
+
+
+def test_after_a_long_gap_the_last_old_copy_stays(closet, cloud, tmp_path):
+    """No backup ran for 100 days and the cloud data was damaged yesterday: the old file is the only good copy."""
+    old = _backup(tmp_path, cloud, datetime(2026, 9, 20, 21, 0))["file"]
+    _run(closet, "DELETE FROM outfits WHERE TRUE")
+    for day in (DAY_2, DAY_2.replace(day=30)):
+        assert _backup(tmp_path, cloud, day)["problems"] == []
+    assert len(json.loads(old.read_text())["outfits"]) == 2
 
 
 def test_an_incomplete_backup_deletes_nothing(closet, cloud, tmp_path):

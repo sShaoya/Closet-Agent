@@ -19,7 +19,7 @@ outfit photo and collage in a folder on the Mac. It MUST NOT change anything in 
 ### Requirement: Older copies stay for 90 days
 
 The backup command MUST NOT change an older data file, or change or delete a photo in the folder. It SHALL delete data
-files older than 90 days, but only after a complete backup.
+files older than 90 days, but only after a complete backup, and it MUST keep the newest of them.
 
 #### Scenario: An outfit was deleted in the cloud
 
@@ -28,8 +28,13 @@ files older than 90 days, but only after a complete backup.
 
 #### Scenario: A data file is older than 90 days
 
-- **WHEN** a backup is complete and the folder has a data file made more than 90 days ago
-- **THEN** that data file is deleted, and all photos and newer data files stay
+- **WHEN** a backup is complete and the folder has two data files made more than 90 days ago
+- **THEN** the older one is deleted, and the newer one, all photos and all other data files stay
+
+#### Scenario: No backup ran for more than 90 days
+
+- **WHEN** the only older data file was made more than 90 days ago and a backup is complete
+- **THEN** that data file stays, because it can be the only copy from before a mistake
 
 #### Scenario: Old data files and an incomplete backup
 
