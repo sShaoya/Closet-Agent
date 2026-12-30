@@ -32,3 +32,8 @@
   - Files: the same script and test file, `closet-agent/DEPLOY.md`
   - `schedule` installs the launchd job `closet-agent.backup`; `scheduled` tries 3 times, then shows a notification
   - Install it, start it once through launchd and check the new data file
+
+## 5. Delete old data files
+
+- [x] 5.1 Delete data files older than 90 days after a complete backup (cases 14, 15)
+  - Files: the same script and test file, `closet-agent/DEPLOY.md`

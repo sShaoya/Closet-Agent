@@ -16,14 +16,25 @@ outfit photo and collage in a folder on the Mac. It MUST NOT change anything in 
 - **WHEN** the user runs the backup again after saving one more outfit
 - **THEN** only the new outfit's photo and collage are downloaded
 
-### Requirement: Older copies stay
+### Requirement: Older copies stay for 90 days
 
-The backup command MUST NOT change or delete an older data file or a photo that is already in the folder.
+The backup command MUST NOT change an older data file, or change or delete a photo in the folder. It SHALL delete data
+files older than 90 days, but only after a complete backup.
 
 #### Scenario: An outfit was deleted in the cloud
 
 - **WHEN** an outfit is deleted in the cloud and the user runs the backup again
 - **THEN** the older data file still has the outfit, and its photo is still in the folder
+
+#### Scenario: A data file is older than 90 days
+
+- **WHEN** a backup is complete and the folder has a data file made more than 90 days ago
+- **THEN** that data file is deleted, and all photos and newer data files stay
+
+#### Scenario: Old data files and an incomplete backup
+
+- **WHEN** a backup is not complete
+- **THEN** no data file is deleted
 
 ### Requirement: An incomplete backup says so
 

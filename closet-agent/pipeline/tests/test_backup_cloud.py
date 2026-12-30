@@ -212,6 +212,36 @@ def test_a_backup_never_replaces_a_data_file(closet, cloud, tmp_path):
     assert file.read_text() == text
 
 
+def _old_files(folder):
+    """Around the 90-day limit of DAY_2 (2026-12-29 21:30), plus things in the folder that aren't data files."""
+    names = ["data-2026-09-30-212959.json", "data-2026-09-30-213000.json", "data-old.json", "backup.log", "outfits/old.jpg"]
+    (folder / "outfits").mkdir(parents=True)
+    for name in names:
+        (folder / name).write_text("x")
+    return names
+
+
+def _names(folder):
+    return {str(p.relative_to(folder)) for p in folder.rglob("*") if p.is_file()}
+
+
+def test_a_complete_backup_deletes_only_data_files_older_than_90_days(closet, cloud, tmp_path):
+    folder = tmp_path / "backups"
+    too_old, *kept = _old_files(folder)
+    report = _backup(folder, cloud, DAY_2)
+    assert report["deleted"] == 1
+    assert too_old not in _names(folder)
+    assert {*kept, "data-2026-12-29-213000.json"} <= _names(folder)
+
+
+def test_an_incomplete_backup_deletes_nothing(closet, cloud, tmp_path):
+    folder = tmp_path / "backups"
+    old = _old_files(folder)
+    cloud.broken = {"outfits/1.jpg"}
+    assert _backup(folder, cloud, DAY_2)["deleted"] == 0
+    assert set(old) <= _names(folder)
+
+
 def test_a_failed_download_is_named_and_tried_again(closet, cloud, tmp_path):
     cloud.broken = {"outfits/1.jpg"}
     report = _backup(tmp_path, cloud)

@@ -4,7 +4,7 @@ Supabase holds the only live copy and its Free plan has no automatic backups (Op
 A backup in ~/closet-backups/ is:
   data-YYYY-MM-DD-HHMMSS.json   every row of the 3 tables, one new file per run
   outfits/                      the outfit photos and collages (only new ones are downloaded)
-Nothing in the folder is ever changed or deleted. Clothes photos aren't copied: the originals are in database/wardrobe/.
+After a complete backup, data files older than 90 days are deleted. Photos are never deleted. Clothes photos aren't copied: the originals are in database/wardrobe/.
 
 Back up (only reads from the cloud):   ../.venv/bin/python backup_cloud.py
 Restore (only into an empty database): ../.venv/bin/python backup_cloud.py restore <data file>
@@ -20,7 +20,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from http.client import HTTPException
 from pathlib import Path
 
@@ -31,6 +31,8 @@ from psycopg import sql
 from vocab import WARDROBE_DIR
 
 BACKUP_DIR = Path.home() / "closet-backups"
+DATA_FILE = "data-%Y-%m-%d-%H%M%S.json"
+KEEP_DAYS = 90  # how far back you can go after a mistake in the data
 TABLES = ("items", "outfits", "outfit_items")  # in insert order: outfit_items points at the other two
 OUTFITS_PREFIX = "outfits"  # list_keys leaves out its drafts/ folder: drafts expire after a day
 
@@ -61,12 +63,26 @@ def _write_whole(path: Path, content: bytes) -> None:
     part.rename(path)
 
 
+def _delete_old_data_files(folder: Path, now: datetime) -> int:
+    """Delete data files made more than KEEP_DAYS ago (by the date in the name). Returns how many."""
+    deleted = 0
+    for path in folder.glob("data-*.json"):
+        try:
+            made = datetime.strptime(path.name, DATA_FILE)
+        except ValueError:
+            continue  # not a name this script gives: leave it alone
+        if made < now - timedelta(days=KEEP_DAYS):
+            path.unlink()
+            deleted += 1
+    return deleted
+
+
 def backup(conn: psycopg.Connection, folder: Path, list_keys: ListKeys, download: Download, now: datetime) -> dict:
     """Save all rows in a new data file, then download the outfit photos that aren't in the folder yet.
 
     Rows are read before photos are listed: the app saves a photo before its row, so every row read here already has
     its photo in the cloud. "problems" names what is missing from the copy; empty means complete."""
-    file = folder / f"data-{now:%Y-%m-%d-%H%M%S}.json"
+    file = folder / now.strftime(DATA_FILE)
     if file.exists():
         raise FileExistsError(file)
     data = {t: conn.execute(sql.SQL("SELECT * FROM {} ORDER BY 1, 2").format(sql.Identifier(t))).fetchall() for t in TABLES}
@@ -86,12 +102,14 @@ def backup(conn: psycopg.Connection, folder: Path, list_keys: ListKeys, download
     for key in photos:
         if not (folder / key).exists():
             failed.setdefault(key, "not in the cloud")
+    deleted = 0 if failed else _delete_old_data_files(folder, now)  # only when the new copy is complete
     return {
         "file": file,
         "items": len(data["items"]),
         "outfits": len(data["outfits"]),
         "photos": sum((folder / key).exists() for key in photos),
         "new_files": new_files,
+        "deleted": deleted,
         "problems": [f"{key}: {why}" for key, why in failed.items()],
     }
 
@@ -158,6 +176,8 @@ def _run_backup() -> int:
         f"{report['outfits']} outfits, {report['items']} clothes, {report['photos']} outfit photos and collages "
         f"({report['new_files']} new files downloaded)."
     )
+    if report["deleted"]:
+        print(f"Deleted {report['deleted']} data files older than {KEEP_DAYS} days.")
     return _report_problems(report["problems"])
 
 

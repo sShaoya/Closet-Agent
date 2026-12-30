@@ -13,13 +13,14 @@ backups. One wrong delete, or one lost project, and the data is gone (#3).
 - A second command, `python backup_cloud.py restore <file>`, puts a copy back into an **empty** database.
 - `python backup_cloud.py schedule`, run once, makes the Mac back up every day at 21:00 by itself. A notification shows if
   it fails.
+- After a complete backup, data files older than 90 days are deleted. Photos are never deleted.
 - `DEPLOY.md` says how to back up and how to restore.
 
 The app does not change. Cost: $0 and no Claude calls.
 
 **Out of scope**
 
-- A second cloud, encryption, or deleting old copies
+- A second cloud, or encryption
 - The clothes photos: the originals are already on the Mac, in `database/wardrobe/`
 - Repairing a database that still has some data: the restore command refuses
 
