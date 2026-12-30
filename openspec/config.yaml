@@ -54,11 +54,14 @@ rules:
     - Write tasks.md with the superpowers:writing-plans skill if it is installed, in this file's format, not its own
       (no plan header, no separate plan file, no commit steps)
     - "Before tasks.md, write openspec/changes/<name>/test-plan.md in two layers.
-      Top layer, for the user (about 20 lines): a table What must not go wrong | What would happen |
-      How it's checked | Cases, one row per risk, most serious first; then Not tested, and why;
-      then Manual checks as checkboxes. The user approves this layer.
+      Top layer, for the user (read in 2 minutes, no table, no long stories): first the one question the plan answers,
+      in plain words, and one line on what the tests run on (e.g. a temporary database). Then one numbered item per
+      test, most serious first: `**N. Test scenario:** After / When <what happened>, I can <result>, and I can also
+      <result>` (one sentence, what the user can do or see), then one bullet, How we test it (the steps, with fake
+      data). Then Your decision (is a scenario missing?), Not tested, and why, and Manual checks as checkboxes.
+      No code or function names in this layer. The user approves this layer.
       Bottom layer, for the builder: the test-plan skill's output (its numbered table, left-out cases and SPEC GAPs).
-      Every risk in the top layer points to case numbers in the bottom layer"
+      Both layers use the same numbers: scenario 3 in the top layer is case 3 in the bottom layer"
     - tasks.md does not repeat the test plan; tasks name the test cases they build by number (e.g. "case 11")
     - tasks.md is task groups `## N. Name` with one checkbox per task, `- [ ] N.M ...`; put the steps under it as plain
       sub-bullets, not checkboxes - Files (exact paths), Interfaces (consumes / produces), the failing test first

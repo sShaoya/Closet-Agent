@@ -23,6 +23,9 @@ override Superpowers' defaults: never write to `docs/superpowers/`, and no separ
      user is ready.
    - Explain each unfamiliar technology inside the problem it solves, before asking the user to choose, and name the
      transferable principle behind the choice.
+   - Show the core decisions on a local HTML page with the `decision-page` skill, if it is installed in the user's own
+     skills folder. Add each decision to the page when the conversation reaches it. The conversation stays in chat, and
+     `design.md` stays the only official record. Skip the page when the change has only one simple core decision.
    - Decide routine and minor details yourself, and list them for the user instead of asking about each one.
    - `design.md` records only decisions already discussed. Anything new, including what the builder check raises,
      goes to the user first; a decision the user hasn't made is marked as proposed, needing approval.
@@ -50,7 +53,12 @@ override Superpowers' defaults: never write to `docs/superpowers/`, and no separ
    Before archiving, give the user a one-screen report: each risk from `test-plan.md` with its evidence; whether
    anything in `design.md` changed and why; and 1–2 files in the learning focus to read, with what to look at in
    each.
+   Then, after the reviewer fixes and the final Checks, build the learning page with the `learn-change` skill, if it
+   is installed in the user's own skills folder: a local file, from the final diff, `design.md` and the verification
+   results. Its prediction questions must not use or answer the learning questions in `proposal.md`; step 7 asks
+   those. Skip the page for a small change with only one idea; the report is enough.
 7. Learn: interview the user on the change's learning questions, like an interviewer: they answer without looking,
    then compare with the code and `design.md`; follow-up questions go deeper where an answer is thin. Use the
-   `learn-change` skill if it is installed in the user's own skills folder. Gaps send the user back to the files
-   from step 6, not to a longer explanation.
+   `learn-change` skill (its Check and Close sections) if it is installed in the user's own skills folder; the page
+   from step 6 stays closed and is not built again. Gaps send the user back to the files from step 6, not to a
+   longer explanation.
