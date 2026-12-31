@@ -186,12 +186,15 @@ flowchart LR
     Design["1. Design<br/>I choose between options"] --> Spec["2. Spec and test plan<br/>I approve"]
     Spec --> Build["3. Build<br/>agent, tests first"]
     Build --> Review["4. Review<br/>second agent + checks"]
-    Review --> Explain["5. Explain<br/>I answer questions on it"]
+    Review --> Learn["5. Learn<br/>I explain it back"]
 ```
 
 I choose the design and approve the test plan before any code is written. The agent builds with tests first, and a second
-agent reviews the change. At the end, the agent interviews me about it, to check that I can explain it without looking at
-the code.
+agent reviews the change.
+
+**The last step is learning.** Each change starts with a few questions that I want to be able to answer at the end, such as
+"What does Claude decide here, and what does the code guarantee?" When the change is built, the agent interviews me on
+them, and I answer without looking at the code. If I cannot explain something, I go back and study it.
 
 **A real example:** for "What should I wear? No jeans.", see the
 [proposal](openspec/changes/archive/2026-12-30-recommend-must-not/proposal.md),
