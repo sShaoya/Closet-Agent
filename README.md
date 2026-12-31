@@ -69,8 +69,11 @@ Container Apps, GitHub Actions, Vitest, Playwright, pytest.
 
 ### From photo to saved outfit
 
-The hard part is telling apart similar items: the wardrobe has more than 200, several of them near-twins. Sending every
-wardrobe photo with every request would be slow and expensive, so the work is split into steps:
+Two things make this hard. The photos do not look alike: most of my wardrobe images are clean product photos from the shops,
+but in an outfit photo the clothes are worn, creased and partly hidden. And many items look alike: I have more than 200,
+several of them near-twins.
+
+Sending every wardrobe photo with every request would be slow and expensive, so the work is split into steps:
 
 ```mermaid
 flowchart LR
@@ -199,7 +202,7 @@ CLOSET_DATA_DIR="$PWD/../.e2e/data" CLOSET_CACHE_DIR="$PWD/../.e2e/cache" npm ru
 ```
 
 Open [localhost:3000](http://localhost:3000) and look at Wardrobe, Stats and Calendar. The sample photos are plain color
-blocks.
+blocks: my wardrobe images are not in this repository, because the shops own most of them.
 
 To use the chat and outfit photos, put `ANTHROPIC_API_KEY=your-key` in `closet-agent/.env`. These features make paid
 Claude calls and send the photos to Anthropic. To set up your own copy in the cloud, see
