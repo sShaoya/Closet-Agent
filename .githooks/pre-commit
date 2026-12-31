@@ -4,7 +4,8 @@
 #      credentials.json; .env*.example is fine), and staged text that looks like a key (Anthropic, Supabase,
 #      GitHub, AWS, Azure, a private key, a Postgres URL with a password). The repo is public.
 #      Also refuse image files (.jpg, .png, .webp, .heic, …): wardrobe and outfit photos are personal; they live
-#      in closet-agent/database/ (git-ignored) and in the cloud, never in git.
+#      in closet-agent/database/ (git-ignored) and in the cloud, never in git. Only exception: the README's three
+#      demo clips (README_CLIPS), which the user chose to publish.
 #   2. When the commit touches the app's UI or the tests: run the e2e tests (npm run test:e2e).
 # Works for any tool or person committing. Setup once per clone: git config core.hooksPath .githooks
 # Skip in an emergency: git commit --no-verify
@@ -14,6 +15,7 @@ A="$ROOT/closet-agent"
 # --- 1. Secrets ---
 SECRET_FILE='(^|/)(\.env(\..*)?|.*\.pem|.*\.key|id_rsa.*|credentials\.json)$'
 SECRET_TEXT='sk-ant-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|sb_secret_[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|postgres(ql)?://[^:@/[:space:]]+:[^@[:space:]]+@|AccountKey=[A-Za-z0-9+/=]{20,}'
+README_CLIPS='^docs/assets/(log-outfit|what-to-wear|wardrobe-stats)\.gif$'
 found=0
 while IFS= read -r f; do
   if echo "$f" | grep -Eq "$SECRET_FILE" && ! echo "$f" | grep -Eq '\.example$'; then
@@ -23,7 +25,7 @@ while IFS= read -r f; do
   # Line numbers only, never the matched text, so the secret is not printed.
   lines=$(git show ":$f" 2>/dev/null | grep -I -n -E "$SECRET_TEXT" | cut -d: -f1 | paste -sd, -)
   [ -n "$lines" ] && echo "pre-commit: $f, line $lines looks like a key or password" >&2 && found=1
-  if echo "$f" | grep -Eiq '\.(jpe?g|png|webp|heic|heif|gif|bmp|tiff?)$'; then
+  if echo "$f" | grep -Eiq '\.(jpe?g|png|webp|heic|heif|gif|bmp|tiff?)$' && ! echo "$f" | grep -Eq "$README_CLIPS"; then
     echo "pre-commit: $f is an image; photos are personal and the repo is public" >&2
     found=1
   fi

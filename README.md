@@ -4,184 +4,210 @@
 
 ### Your wardrobe, remembered.
 
-A personal wardrobe assistant that turns outfit photos into a visual history of what you wear.
+An AI wardrobe assistant that finds the clothes in an outfit photo among the ones I own.
 
-**Snap an outfit → review the matches → save the collage.**
+[What it does](#what-it-does) · [How it works](#how-it-works) · [Design decisions](#design-decisions) · [Evaluation](#evaluation) · [Try it](#try-it)
 
-[The experience](#the-experience) · [Under the hood](#under-the-hood) · [Evaluation](#evaluation) · [Run locally](#run-locally)
+|                                                                                         Log an outfit                                                                                         |                                                           Ask what to wear                                                            |                                                              Wardrobe and stats                                                              |
+| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/assets/log-outfit.gif" width="270" alt="An outfit photo is sent in the chat. The app finds four of five pieces, the user corrects two, and the outfit is saved as a collage."> | <img src="docs/assets/what-to-wear.gif" width="270" alt="The user asks what to wear today and gets a complete outfit for 2 to 6 °C."> | <img src="docs/assets/wardrobe-stats.gif" width="270" alt="Browsing coats in the wardrobe, then the most and least worn items of the year."> |
 
-![Closet Agent workflow illustration: an outfit photo becomes reviewed wardrobe matches and a saved outfit collage.](docs/assets/closet-agent.svg)
-
-<sub>Workflow illustration. Personal wardrobe photos and the local database are not included in this repository.</sub>
+<sub>The real app with my own clothes. Waiting time is shortened. In the first clip Claude misses one piece and gets one wrong, and I correct both before saving.</sub>
 
 </div>
 
-## The idea
+I wanted to know which of my clothes I actually wear, without typing in every piece every day. With Closet Agent I send
+one photo, check the matches it suggests, and save. The app builds the calendar and the wear statistics from there.
 
-I built Closet Agent to connect the clothes I own with the outfits I actually wear. Instead of manually logging every piece, I send an outfit photo, check the suggested wardrobe matches, and save it. Over time, those small interactions become a browsable outfit calendar and a record of which pieces get worn most.
+It is a full-stack app for one user: Next.js and TypeScript, Claude for vision and tool use, Postgres, a Python data
+pipeline, and a Docker deployment on Azure. I use it from my phone. The live app is private because it holds my own
+photos, but you can [run it on sample data](#try-it) in a few minutes.
 
-## The experience
+**Results at a glance**
 
-| | What you can do |
-| :--- | :--- |
-| **Log an outfit** | Attach a photo in chat. The assistant identifies visible pieces and suggests items from your wardrobe. |
-| **Keep the final say** | Confirm a match, replace it, remove a piece, or add something the assistant missed before saving. |
-| **Build a visual journal** | Save a collage of the outfit and its confirmed pieces, then revisit it in the calendar. |
-| **Explore your wardrobe** | Browse categories and subcategories, filter items, and see wear counts and last-worn dates. |
-| **Spot your habits** | Compare most- and least-worn items across the week, month, or year. |
-| **Ask what to wear** | Get an outfit from your own wardrobe using today's Vancouver weather, excluding pieces worn in the last three days. |
+- **Better by measurement:** worn items found went from **72% to 83%** on development photos, after I located the failing
+  step, widened the search and compared models.
+- **Checked on separate photos:** **81%** of worn items found, and 86% of suggestions right ([details](#evaluation)).
 
-The interface supports desktop navigation and a phone-sized layout. Chat history stays in the browser across reloads and page changes.
+## What it does
 
-## Under the hood
+| Feature              | What happens                                                                                               |
+| :------------------- | :--------------------------------------------------------------------------------------------------------- |
+| **Log an outfit**    | Send a photo in the chat, review the suggested matches, and save the outfit with a collage                 |
+| **Ask what to wear** | Get one complete outfit from my own clothes, for today's weather, without anything worn in the last 3 days |
+| **Wardrobe**         | Browse by category, with wear counts and last-worn dates                                                   |
+| **Stats**            | See the most and least worn items by week, month or year                                                   |
+| **Calendar**         | Look back at each day's outfits                                                                            |
+
+## How it works
 
 ```mermaid
 flowchart LR
-    User[Outfit photo] --> Web[Next.js · React · TypeScript]
-    Web --> AI[Claude vision + structured output]
-    AI --> Review[User reviews wardrobe matches]
-    Review --> Save[Local crop + collage]
-    Save --> DB[(SQLite + photo files)]
-    DB --> Views[Wardrobe · Stats · Calendar]
-    Import[Python import + tagging] --> DB
-    Weather[Open-Meteo] --> Outfit[Outfit recommendation]
-    DB --> Outfit
-    Outfit --> Web
+    Phone[Phone or desktop browser] --> App[Next.js app<br/>Azure Container Apps]
+    App --> Claude[Claude API]
+    App --> Weather[Open-Meteo]
+    App --> DB[(Supabase<br/>Postgres, photos, sign-in)]
+    Import[Python import on my Mac] --> Claude
+    Import --> DB
+    DB --> Backup[Daily backup on my Mac]
 ```
 
-| Layer | Built with |
-| :--- | :--- |
-| Application | Next.js App Router, React, TypeScript, Tailwind CSS |
-| AI | Claude vision, structured JSON output, schema validation |
-| Storage | SQLite through `node:sqlite`, local photo storage |
-| Images | Sharp; optional local U²-Net person detection through ONNX Runtime |
-| Data pipeline | Python, Pillow, shared tag vocabulary, hand-labeled evaluation data |
-| Verification | Vitest, Playwright, pytest, ESLint, TypeScript |
+### From photo to saved outfit
 
-### Decisions that matter
+The hard part is telling apart similar items: the wardrobe has around 200, several of them near-twins. Sending every
+wardrobe photo with every request would be slow and expensive, so the work is split into steps:
 
-- **Confirm before saving.** Model suggestions remain editable. Every remaining piece must be confirmed before an outfit can be saved, so a wrong match doesn't silently enter the wear history.
-- **Bound the AI work.** Photo analysis uses one call to identify pieces and at most one matching call per detected piece. Recommendations use at most three calls and sixteen wardrobe photos. Saving a collage makes no AI calls.
-- **Validate model output.** Structured responses are checked against schemas. Refusals, truncated replies, and malformed output become explicit errors.
-- **Process collages locally.** Person detection and cropping run on the application's server. If the optional segmentation model is missing or cropping fails, the original photo is used.
-- **Keep suggestions separate from history.** A recommended outfit doesn't change wear counts or appear in the calendar. Only an outfit the user saves becomes part of the record.
-- **Test away from personal data.** Unit and end-to-end tests use temporary or synthetic data. Manual browser verification runs against an isolated copy.
+```mermaid
+flowchart LR
+    Photo[Outfit photo] --> See["1. Claude lists<br/>the worn pieces"]
+    See --> Narrow["2. Code picks up to 16<br/>look-alikes per piece"]
+    Narrow --> Match["3. Claude compares photos:<br/>which one is it, or none?"]
+    Match --> Review[4. I review]
+    Review --> Save[5. Collage and save]
+```
+
+Only steps 1 and 3 call Claude: one call for the photo, then at most one per piece, in parallel. Step 2 is plain code,
+so it is free, predictable and easy to test. The collage is made on the server, with a small local model that crops the
+photo to the person.
+
+### Recommending an outfit
+
+The chat is an agent with one tool, `recommend_outfit`. The tool gets the weather, removes recently worn clothes, asks
+Claude for up to 16 candidates from a text list, then asks it to pick an outfit from their photos. Code checks that the
+outfit is complete (a top and a bottom, or a dress, plus shoes) at each stage. One recommendation takes at most three
+Claude calls.
+
+## Design decisions
+
+| Decision                                  | Why                                                                                                  | Trade-off                                                                 |
+| :---------------------------------------- | :--------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------ |
+| **A person confirms every match**         | A wrong match would quietly corrupt the wear history                                                 | A few extra taps per outfit                                               |
+| **Rules in code, judgement in the model** | "Not worn in the last 3 days" must always hold; "these go well together" needs taste                 | More steps than one large prompt                                          |
+| **Model output is never trusted**         | Claude can only answer with item ids it was given, and each answer is checked against a JSON schema  | An unusable answer becomes an error to retry, not a guess                 |
+| **Saving is safe to repeat**              | A phone may send the same request twice; a unique draft id means one outfit, even for two at once    | A lost race can leave unused image files behind                           |
+| **Postgres everywhere**                   | PGlite runs Postgres inside the local app, so tests use the same schema and SQL dialect as the cloud | One process per local database                                            |
+| **The app sleeps when idle**              | Hosting stays within free plans for a single user                                                    | The first visit after a quiet period is slow (I measured about 24 s once) |
+
+Sign-in is checked twice, before the request reaches a page and again in each API route. The app refuses to start in
+the cloud if a required setting is missing, so it cannot run unprotected by mistake.
 
 ## Evaluation
 
-The wardrobe tagger is evaluated against **107 manually labeled photos** using checked-in cached predictions for `claude-haiku-5-5`.
+I did not want to choose models and prompts by feel, so both AI tasks are measured against labels I made by hand.
 
-| Tagging metric | Correct / scored | Accuracy |
-| :--- | ---: | ---: |
-| Category | 107 / 107 | **100.0%** |
-| Subcategory | 106 / 107 | **99.1%** |
-| Primary color | 95 / 107 | **88.8%** |
-| Solid vs. patterned | 102 / 107 | **95.3%** |
+### Finding worn items in outfit photos
 
-These are results on a small, personal wardrobe dataset, not a general benchmark. They measure **item tagging**, not outfit-photo matching or recommendation quality. Warmth is model-assigned and is not scored against manual labels.
+31 labeled photos, split once into 15 for development and 16 for testing.
 
-The numbers above are calculated from the [manual labels](closet-agent/pipeline/manual_labels.json) and [cached predictions](closet-agent/pipeline/eval_runs/claude-haiku-5-5.json), using the comparisons in the [evaluation script](closet-agent/pipeline/evaluate.py). Reading those files to calculate the scores requires no API calls. The evaluation script tags missing predictions if its cache is incomplete; `--refresh` explicitly re-tags photos and incurs API costs.
+| Claude Opus 5.6                              | Development (15 photos) |   Test (16 photos) |
+| :------------------------------------------- | ----------------------: | -----------------: |
+| Recall: worn items the app found             |          57 of 69 (83%) | 50 of 62 (**81%**) |
+| Precision: suggestions that were right       |                  92–93% |            **86%** |
+| Recall for clothes never seen in development |                       – |     25 of 33 (76%) |
 
-## Run locally
+Which model is worth paying for? Same development photos, two runs each:
 
-This is a functional, single-user application designed to run locally. It is not a hosted multi-user service. The repository does not include my wardrobe photos or populated database.
+| Model        | Items found of 69 |  Precision | Cost per photo |
+| :----------- | ----------------: | ---------: | -------------: |
+| Haiku 5.5    |            43, 43 |        72% |         $0.004 |
+| Sonnet 5.6   |            45, 45 |     88–92% |          $0.08 |
+| **Opus 5.6** |        **57, 57** | **92–93%** |      **$0.15** |
 
-### Prerequisites
+I chose Opus. For a few photos a day, the price matters less than having fewer matches to correct.
 
-- Node.js 24+ and npm, with support for `node:sqlite`.
-- Python 3.11+ for wardrobe import, tagging, and pipeline tests.
-- An Anthropic API key for live chat, photo analysis, and wardrobe tagging.
-- Google Chrome for the Playwright end-to-end suite.
+The first Opus version found 50 and 49 of the 69 items in its two runs. A wider list of look-alikes and a newer model
+brought that to 57.
 
-### Install
+What the experiments taught me:
+
+- **Measure the noise first.** Early runs of the same setup differed by up to about 4 items. I run every setup twice and
+  ignore smaller differences.
+- **Find the step that fails.** The report shows where each item was lost. Most of Opus's misses were in step 3, between
+  near-identical items such as two white T-shirts.
+- **Reasonable ideas often fail.** Cropping to the person, enlarging each piece and filtering by color gave no clear gain,
+  so I left them out. All 14 experiments are [written up](openspec/changes/archive/2026-12-20-outfit-experiments/experiments.md).
+
+### Tagging wardrobe photos
+
+Each new item is tagged once by Claude Haiku 5.5. On 204 hand-labeled photos:
+
+| Category | Subcategory | Main color | Pattern |
+| -------: | ----------: | ---------: | ------: |
+|     100% |        100% |      91.2% |   95.1% |
+
+**How far to trust these numbers.** The data is one person's wardrobe, so this is not a general benchmark. The tagging
+rules were tuned on the same photos they are scored on, so those scores are optimistic. The outfit test set is small, and
+I have used it for two model and setup decisions. Recommendation quality is not measured yet.
+
+## How I built it
+
+I built this project to learn how to design AI systems, working with Claude Code as the coding agent. I made the design
+decisions; the agent wrote most of the code. The repository shows the process:
+
+1. **Spec first.** Each feature starts as a written change with its options and trade-offs. The
+   [specs](openspec/specs/) describe current behavior, and the [archive](openspec/changes/archive/) keeps the history.
+2. **Tests before code.** Most tests trace back to a scenario in a spec. A bug fix starts with a failing test.
+3. **Guardrails for the agent.** [Hooks](.claude/hooks/) block writes to my real data and ask before paid AI calls.
+4. **Checks before release.** CI runs lint, type checks and all tests. A deploy also starts the finished Docker image and
+   tests it before it is published.
+
+## Try it
+
+You need Node.js 22.18 or newer. Sample data is generated for you, and browsing needs no API key.
 
 ```bash
 git clone https://github.com/sShaoya/Closet-Agent.git
-cd Closet-Agent/closet-agent
-
-python3 -m venv .venv
-.venv/bin/python -m pip install -r pipeline/requirements.txt
-
-cd web
+cd Closet-Agent/closet-agent/web
 npm ci
+node e2e/seed.mts        # creates 11 sample items and 5 outfits
+
+CLOSET_DATA_DIR="$PWD/../.e2e/data" CLOSET_CACHE_DIR="$PWD/../.e2e/cache" npm run dev
 ```
 
-Create a local `closet-agent/.env` file containing `ANTHROPIC_API_KEY=your-key`. Both the web app and Python pipeline read this file. Keep it out of version control.
+Open [localhost:3000](http://localhost:3000) and look at Wardrobe, Stats and Calendar. The sample photos are plain color
+blocks.
 
-### Explore with synthetic data
+To use the chat and outfit photos, put `ANTHROPIC_API_KEY=your-key` in `closet-agent/.env`. These features make paid
+Claude calls and send the photos to Anthropic. To set up your own copy in the cloud, see
+[DEPLOY.md](closet-agent/DEPLOY.md).
+
+<details>
+<summary><strong>Run the tests</strong></summary>
 
 From `closet-agent/web/`:
 
 ```bash
-# Creates synthetic wardrobe items and outfit history in ../.e2e/data.
-node e2e/seed.mts
-
-# Point the app at the synthetic data, separate from your personal wardrobe.
-CLOSET_DATA_DIR="$PWD/../.e2e/data" \
-CLOSET_CACHE_DIR="$PWD/../.e2e/cache" \
-npm run dev
+npm run lint
+npm run typecheck
+npm test                 # unit tests
+npm run test:e2e         # browser tests; needs Google Chrome
 ```
 
-Open [localhost:3000](http://localhost:3000). Wardrobe, Stats, and Calendar can be explored without AI calls; synthetic images are simple placeholders. Live chat and photo analysis require the API key and incur costs. The seed command replaces its synthetic dataset each time it runs.
-
-<details>
-<summary><strong>Use your own wardrobe</strong></summary>
-
-Create `closet-agent/database/wardrobe/` and arrange clothing photos in category folders, with optional subcategory folders:
-
-```text
-database/wardrobe/
-├── upper-body/
-│   ├── t-shirts/
-│   └── sweaters/
-├── lower-body/
-│   └── jeans/
-└── shoes/
-```
-
-The Python pipeline derives its tag taxonomy from this folder structure. Importing makes **one Claude call per new photo**; start with a small batch. From `closet-agent/`:
+The Python tests need Python 3.10 or newer:
 
 ```bash
-.venv/bin/python pipeline/import_wardrobe.py --limit 5
+python3 -m venv ../.venv && ../.venv/bin/pip install -r ../pipeline/requirements.txt
+npm run test:py
 ```
-
-This imports up to five new items and initializes the SQLite schema. Then start the web app without the synthetic-data overrides:
-
-```bash
-cd web
-npm run dev
-```
-
-Original photos, saved collages, and the database stay in the git-ignored `closet-agent/database/` directory. Outfit photos and candidate wardrobe images are sent to Anthropic for AI analysis; local storage does not mean inference runs offline. The optional person-cropping model is not bundled; saving falls back to the full photo when it is absent.
 
 </details>
 
-## Checks
+## Where to look in the code
 
-From `closet-agent/web/`:
+| To see                              | Start here                                                       |
+| :---------------------------------- | :--------------------------------------------------------------- |
+| The photo flow and safe saving      | [`ootd.ts`](closet-agent/web/src/lib/ootd.ts)                    |
+| Choosing look-alikes                | [`matching.ts`](closet-agent/web/src/lib/matching.ts)            |
+| The chat agent and its tool loop    | [`llm/chat.ts`](closet-agent/web/src/lib/llm/chat.ts)            |
+| The recommendation steps            | [`recommend.ts`](closet-agent/web/src/lib/recommend.ts)          |
+| How the outfit evaluation is scored | [`outfitEval.ts`](closet-agent/web/src/lib/outfitEval.ts)        |
+| Import and tagging                  | [`import_wardrobe.py`](closet-agent/pipeline/import_wardrobe.py) |
 
-```bash
-npm run lint          # ESLint
-npm run typecheck     # Next.js route types + TypeScript
-npm test              # Vitest unit tests
-npm run test:py       # Python pipeline tests
-npm run test:e2e      # Playwright against its own synthetic data
-```
+**Built with:** Next.js, React, TypeScript, Tailwind CSS, Claude API, Postgres (Supabase, PGlite), Python, Docker, Azure
+Container Apps, GitHub Actions, Vitest, Playwright, pytest.
 
-The end-to-end suite builds and starts a separate instance on port `3124`. AI responses in automated browser tests are mocked; those tests make no paid Claude calls.
+## What's next
 
-## Find your way around
-
-```text
-closet-agent/
-├── web/
-│   ├── src/app/           Pages and API routes
-│   ├── src/components/    Chat, wardrobe, stats, and calendar UI
-│   ├── src/lib/           Matching, storage, image processing, and AI
-│   ├── tests/             Unit tests
-│   └── e2e/               Browser tests and synthetic fixtures
-└── pipeline/              Import, tagging, manual labels, and evaluation
-openspec/                  Behavior specifications and change history
-```
-
-Start with the [outfit logging flow](closet-agent/web/src/lib/ootd.ts), [matching logic](closet-agent/web/src/lib/matching.ts), [recommendation flow](closet-agent/web/src/lib/recommend.ts), or [tagger evaluation](closet-agent/pipeline/evaluate.py).
+- **Recommendations that listen:** "no jeans", "use my brown jacket", "something more formal".
+- **Measure recommendations,** the one AI feature without an evaluation.
+- **Help with near-twins:** when the model is unsure, show the two closest items instead of choosing one.
