@@ -45,7 +45,7 @@ In-app verification (Playwright, from `web/`; see Testing below):
 ```bash
 V=../../.claude/skills/verify/scripts/verify.sh  # path from web/
 "$V" launch && "$V" doctor   # isolated build on :3123, fake data and fake Claude (--real: a copy of database/, paid Claude)
-"$V" browser goto /wardrobe  # drive it (commands: SKILL.md)
+"$V" browser goto /wardrobe  # drive it (commands: top of browser.mjs)
 "$V" cleanup                 # stop it; evidence stays in .verify/<run>/evidence/
 ```
 

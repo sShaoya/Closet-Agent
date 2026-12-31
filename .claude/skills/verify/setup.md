@@ -42,7 +42,7 @@ mkdir -p closet-agent/web/.models && curl -fsSL -o closet-agent/web/.models/u2ne
 | Symptom                                                    | Fix                                                                                                            |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `port 3123 is taken`                                       | `APP_PORT=4123 CDP_PORT=9433 CLAUDE_PORT=4125 bash …/verify.sh launch`                                         |
-| `another run is up`                                        | If it is yours, `verify.sh cleanup`. If another session started it, wait                                       |
+| `a run is up`                                              | If it is yours, `verify.sh cleanup`. If another session started it, wait                                       |
 | `no run at …/latest`                                       | The app isn't launched                                                                                         |
 | `no ps` or `no pgrep`                                      | `apt-get install -y procps`                                                                                    |
 | `no button named …`                                        | The error lists the names on the page: pick one                                                                |

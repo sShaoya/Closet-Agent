@@ -21,6 +21,13 @@ die() { echo "verify: $*" >&2; exit 1; }
 alive() { [ -n "${1:-}" ] && kill -0 "$1" 2>/dev/null; }
 # Is process $1 one that run folder $2 started? Old run.env files keep their PIDs, and PID numbers get reused.
 ours() { [ -n "${1:-}" ] && ps -ww -o command= -p "$1" 2>/dev/null | grep -qF "$2/"; }
+# Is run folder $1 in use: still launching, or are any of its processes alive?
+launching() { [ -n "${LAUNCH_PID:-}" ] && ps -ww -o command= -p "$LAUNCH_PID" 2>/dev/null | grep -q 'verify\.sh launch'; }
+in_use() (
+  # shellcheck disable=SC1091
+  . "$1/run.env"
+  launching || ours "${APP_PID:-}" "$1" || ours "${CHROME_PID:-}" "$1" || ours "${CLAUDE_PID:-}" "$1"
+)
 descendants() { local p; for p in $(pgrep -P "$1" 2>/dev/null); do echo "$p"; descendants "$p"; done; }
 # Print a JS expression of the JSON on stdin (as `j`); fails if it isn't JSON.
 json() { node -e 'const j = JSON.parse(require("fs").readFileSync(0, "utf8")); console.log(eval(process.argv[1]))' "$1" 2>/dev/null; }
@@ -92,13 +99,12 @@ cmd_launch() {
     die "database/pglite missing, so there is no real data here. Launch without --real, or (on the user's Mac) see setup.md"
   fi
 
-  # One run at a time: `next build` writes the shared web/.next. A fake run replaces the fake run before it.
+  # One run at a time: `next build` writes the shared web/.next, and the run may belong to another session.
   for env in "$VERIFY_DIR"/*/run.env; do
     [ -f "$env" ] || continue
     [ "$(dirname "$env")" != "$VERIFY_DIR/latest" ] || continue
-    if (RUN="$(dirname "$env")"; . "$env"; ours "${APP_PID:-}" "$RUN" || ours "${CHROME_PID:-}" "$RUN" || ours "${CLAUDE_PID:-}" "$RUN"); then
-      [ "$mode" = fake ] && [ "$(dirname "$env")" = "$VERIFY_DIR/fake" ] || die "another run is up: $(dirname "$env") (verify.sh cleanup)"
-      (RUN="$VERIFY_DIR/fake"; . "$env"; stop_run)
+    if in_use "$(dirname "$env")"; then
+      die "a run is up: $(dirname "$env"). If it is yours, run verify.sh cleanup, then launch again"
     fi
   done
   local ports="$app $cdp"
@@ -111,11 +117,31 @@ cmd_launch() {
   [ "$mode" = fake ] || id="$(date +%Y%m%d-%H%M%S)"
   RUN="$VERIFY_DIR/$id"
   local data="$RUN/data" want
-  rm -rf "$data" "$RUN/cache" "$RUN/chrome" "$RUN/browser.json" "$RUN/claude-mode" "$RUN/run.env"
+  rm -rf "$data" "$RUN/cache" "$RUN/chrome" "$RUN/browser.json" "$RUN/claude-mode" "$RUN/run.env" "$RUN/evidence/console.log"
   mkdir -p "$RUN/evidence" "$RUN/logs"
+  # Written first, so other sessions see this launch and cleanup can remove what a failed one leaves. PIDs are added
+  # as soon as each process starts.
+  cat >"$RUN/run.env" <<ENV
+RUN_ID='$id'
+MODE='$mode'
+APP_URL='http://127.0.0.1:$app'
+APP_PORT='$app'
+CDP_PORT='$cdp'
+CLAUDE_PORT='$fake'
+DATA_DIR='$data'
+EVIDENCE='$RUN/evidence'
+LAUNCH_PID='$$'
+APP_PID=''
+CHROME_PID=''
+CLAUDE_PID=''
+BUILD_ID=''
+ITEM_COUNT=''
+ENV
+  ln -sfn "$RUN" "$VERIFY_DIR/latest"
   "seed_$mode" "$data"
   # Counted before the server opens the database (PGlite: one process per folder).
   want="$(cd "$WEB" && node scripts/db-query.mts "$data/pglite" 'SELECT COUNT(*)::int AS n FROM items' | json j.n)"
+  echo "ITEM_COUNT='$want'" >>"$RUN/run.env"
 
   # The server runs under this file's shell, so its command line names the run. What is set here wins over
   # closet-agent/'s env file: always local mode, and in a fake run never the real key.
@@ -133,15 +159,18 @@ cmd_launch() {
 
   echo "verify: building web/ ($RUN/logs/build.log)"
   (cd "$WEB" && CLOSET_CLOUD=0 CLOSET_DATA_DIR="$data" CLOSET_CACHE_DIR="$RUN/cache" \
-    ./node_modules/.bin/next build >"$RUN/logs/build.log" 2>&1) || { tail -30 "$RUN/logs/build.log" >&2; die "build failed"; }
+    ./node_modules/.bin/next build >"$RUN/logs/build.log" 2>&1) || { tail -30 "$RUN/logs/build.log" >&2; die "build failed; run verify.sh cleanup"; }
+  echo "BUILD_ID='$(cat "$WEB/.next/BUILD_ID")'" >>"$RUN/run.env"
 
   local claude_pid=""
   if [ "$mode" = fake ]; then
     nohup node "$HERE/fake-claude.mjs" "$fake" "$RUN/claude-mode" >"$RUN/logs/claude.log" 2>&1 &
     claude_pid=$!
+    echo "CLAUDE_PID='$claude_pid'" >>"$RUN/run.env"
   fi
   nohup /bin/sh "$RUN/app.sh" >"$RUN/logs/app.log" 2>&1 &
   local app_pid=$!
+  echo "APP_PID='$app_pid'" >>"$RUN/run.env"
   local flags=(--headless=new --remote-debugging-port="$cdp" --user-data-dir="$RUN/chrome" --no-first-run
     --no-default-browser-check --window-size=1280,900)
   # Without these, a new profile waits for the system's password store (macOS keychain) and the first page never loads.
@@ -150,23 +179,7 @@ cmd_launch() {
   [ "$(id -u)" != 0 ] || flags+=(--no-sandbox)
   nohup "$chrome" "${flags[@]}" about:blank >"$RUN/logs/chrome.log" 2>&1 &
   local chrome_pid=$!
-
-  cat >"$RUN/run.env" <<ENV
-RUN_ID='$id'
-MODE='$mode'
-APP_URL='http://127.0.0.1:$app'
-APP_PORT='$app'
-CDP_PORT='$cdp'
-CLAUDE_PORT='$fake'
-APP_PID='$app_pid'
-CHROME_PID='$chrome_pid'
-CLAUDE_PID='$claude_pid'
-DATA_DIR='$data'
-EVIDENCE='$RUN/evidence'
-BUILD_ID='$(cat "$WEB/.next/BUILD_ID")'
-ITEM_COUNT='$want'
-ENV
-  ln -sfn "$RUN" "$VERIFY_DIR/latest"
+  echo "CHROME_PID='$chrome_pid'" >>"$RUN/run.env"
 
   # Ready = the app answers with this run's wardrobe (not just "a port is open") and the browser has a page.
   for _ in $(seq 120); do
@@ -177,10 +190,13 @@ ENV
       echo "RUN=$RUN"
       return
     fi
+    for p in $app_pid $chrome_pid $claude_pid; do alive "$p" || break 2; done # one died: it won't get ready
     sleep 0.5
   done
-  tail -20 "$RUN"/logs/{app,chrome}.log >&2
-  die "not ready after 60 s (logs in $RUN/logs); run verify.sh cleanup"
+  for p in "$RUN"/logs/{app,chrome,claude}.log; do
+    [ ! -s "$p" ] || { echo "== $p"; tail -n 20 "$p"; } >&2
+  done
+  die "not ready: a process stopped, or 60 s passed (logs in $RUN/logs); run verify.sh cleanup"
 }
 
 cmd_doctor() {
@@ -226,6 +242,7 @@ cmd_db() {
 
 cmd_cleanup() {
   load_run
+  if launching; then die "$RUN is still launching (pid $LAUNCH_PID): wait for it"; fi
   stop_run
   rm -rf "$DATA_DIR" "$RUN/cache" "$RUN/chrome" "$RUN/browser.json" "$RUN/claude-mode"
   echo "verify: stopped run $RUN_ID; evidence kept in $EVIDENCE (logs in $RUN/logs)"

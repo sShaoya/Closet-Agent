@@ -29,11 +29,12 @@ Neither mode shows sign-in, the cloud database, or clothes added since 2026-12-1
 
 ```bash
 bash .claude/skills/verify/scripts/verify.sh launch     # or: launch --real
-bash .claude/skills/verify/scripts/verify.sh doctor     # every line must be "ok"
+bash .claude/skills/verify/scripts/verify.sh doctor     # no line may be "FAIL"
 ```
 
-Continue only after `verify: ready`. Launch again after every code change: the server serves the build made at launch
-(run `cleanup` first in a `--real` run). Run `doctor` again whenever something looks off.
+Continue only after `verify: ready`. After every code change, `cleanup` and launch again: the server serves the build
+made at launch. If launch says a run is up that you didn't start, another session is using it: wait.
+Run `doctor` again whenever something looks off.
 
 Each run has its own folder, `closet-agent/.verify/latest/`: `data/`, `evidence/`, `logs/`. The app never uses the
 user's dev server (:3000) or `closet-agent/database/`.
@@ -101,7 +102,9 @@ At least one per change, aimed at what changed. The app should show a clear mess
 `echo ok > "$RUN/claude-mode"` goes back to normal. To prove nothing was saved, run
 `bash "$V" db "SELECT COUNT(*)::int AS n FROM outfits"` before and after.
 
-If the change fixes a bug, also show the bug on the old code: `git stash -u`, launch, reproduce, `git stash pop`, launch.
+If the change fixes a bug, also show the bug on the old code: `git stash -u`, launch, reproduce, `git stash pop`, launch
+(with `cleanup` before each launch). This works only while the fix is uncommitted: if `git stash` says there is nothing
+to save, don't run `git stash pop`, it would bring back an older stash.
 
 ## 5. Show it, then clean up
 
@@ -127,9 +130,9 @@ The tagging eval scores saved answers: free, no key.
 
 ```bash
 (cd closet-agent/pipeline && ../.venv/bin/python evaluate.py)                  # expect "204 labeled photos" and scores
-(cd closet-agent/pipeline && ../.venv/bin/python evaluate.py --model nope)     # should fail (today: ZeroDivisionError)
+(cd closet-agent/pipeline && ../.venv/bin/python evaluate.py --nope)           # should fail: unrecognized arguments
 ```
 
-Never pass `--refresh`, and don't run `import_wardrobe.py`: they call the paid API or write to the live database.
+Never pass `--refresh` or a `--model` without saved answers in `eval_runs/` (that tags all 204 photos), and don't run `import_wardrobe.py`: they call the paid API or write to the live database.
 
 Keep [features/](features/README.md) current when the app's pages, names or flows change.
