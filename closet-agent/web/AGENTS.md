@@ -43,8 +43,8 @@ npm run eval       # tagging eval (pipeline/evaluate.py)
 In-app verification (Playwright, from `web/`; see Testing below):
 
 ```bash
-V=../../.claude/skills/verify-closet-agent/scripts/verify.sh  # path from web/
-"$V" launch && "$V" doctor   # isolated build on :3123 with a copy of database/, headless Chrome
+V=../../.claude/skills/verify/scripts/verify.sh  # path from web/
+"$V" launch && "$V" doctor   # isolated build on :3123, fake data and fake Claude (--real: a copy of database/, paid Claude)
 "$V" browser goto /wardrobe  # drive it (commands: SKILL.md)
 "$V" cleanup                 # stop it; evidence stays in .verify/<run>/evidence/
 ```
@@ -111,9 +111,9 @@ Which checks to run when is in the root `AGENTS.md` (Checks). Details for the ap
   data built by `e2e/seed.mts`, on their own build at :3124, in the installed Chrome. Don't run them at the same time
   as a `verify.sh` run: both build into `web/.next`. On failure, the screenshot and trace are in `../.e2e/results/`
   (`npx playwright show-trace <trace.zip>`).
-- **In-app verification** uses the `verify-closet-agent` skill (`.claude/skills/verify-closet-agent/`): launch an
+- **In-app verification** uses the `verify` skill (`.claude/skills/verify/`): launch an
   isolated run, `doctor`, follow the feature's recipe in `features/`, capture screenshots + ARIA snapshots,
-  `cleanup`. It never uses the dev server on :3000 or the real `database/`; it works on a copy. Report what was
+  `cleanup`. It never uses the dev server on :3000 or the real `database/`; it works on fake data or a copy. Report what was
   driven and where the evidence is. Update the feature recipe when names or flows change.
-- Chat and outfit-photo journeys call the real Claude API (costs money): run them when those features change, not
-  as a routine check.
+- Fake data is the default, and free. Use `launch --real` when a change affects Claude's judgement (a prompt, a model,
+  item matching, outfit choice) or needs real photos: chat and outfit-photo journeys then call the paid Claude API.

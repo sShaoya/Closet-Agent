@@ -69,7 +69,7 @@ rules:
     - Every "new" row in the test plan becomes a task (or part of one)
     - One small, focused change per task (it must pass lint, typecheck and tests on its own)
     - Every new function in src/lib/ has a matching unit-test task
-    - End with an in-app verification task (verify-closet-agent skill) if a user can see the change
+    - End with an in-app verification task (verify skill) if a user can see the change
     - If a prompt or tagging/matching logic changes, include an `npm run eval` task with before/after accuracy
 
 operations:

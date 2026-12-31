@@ -15,7 +15,7 @@ closet-agent/database/   # wardrobe/ (flat: photos, import input), closet.db (ol
                          # The cloud (Supabase) is the only live copy of the data: closet-agent/DEPLOY.md
 closet-agent/.tools/     # local Node (not on the system PATH); closet-agent/.venv = Python
 openspec/                # specs (openspec/specs/) and changes; config.yaml = how to write them
-.claude/skills/          # verify-closet-agent: drive the app in Chrome on a copy of the data
+.claude/skills/          # verify: drive the app in a browser, on fake data or on a copy of the real data
 ```
 
 ## Safety
@@ -84,7 +84,7 @@ Before calling a change done, run what applies (commands from `closet-agent/web/
 | anything in `web/`                                                               | `npm run lint && npm run typecheck && npm test` — all three must pass      |
 | `pipeline/`                                                                      | `npm run test:py`                                                          |
 | pages, components or `e2e/` (UI)                                                 | `npm run test:e2e` — also runs by itself on `git commit` (pre-commit hook) |
-| anything a user can see                                                          | the `verify-closet-agent` skill (see `web/AGENTS.md`, Testing)             |
+| anything a user can see                                                          | the `verify` skill (see `web/AGENTS.md`, Testing)                          |
 | a prompt, the tag vocabulary (`taxonomy.json`), or tagging / item-matching logic | `npm run eval`, with accuracy before and after                             |
 
 - Every new function in `web/src/lib/` gets a unit test. Bug fixes include a test that fails before the fix:

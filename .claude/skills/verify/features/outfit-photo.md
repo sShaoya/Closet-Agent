@@ -22,7 +22,7 @@ The user attaches a photo of their outfit (camera button), optionally adds a not
 
 Preconditions:
 
-- Doctor passes, including `ANTHROPIC_API_KEY set`. One run makes 1 + (pieces) Opus calls with photos, which costs real money (roughly tens of cents).
+- Doctor passes. The costs below are for a `--real` run; on fake data it is free (differences: [README](./README.md#on-fake-data)). One run makes 1 + (pieces) Opus calls with photos, which costs real money (roughly tens of cents).
 - A real photo of a person wearing clothes from this wardrobe. The user's earlier outfit photos are in the copy: `ls "$("$V" env | sed -n "s/^DATA_DIR='\(.*\)'/\1/p")"/outfits/*.jpg | grep -v collage`. Use one of those files (from the run's `data/outfits/`, not from `database/`).
 - Note the starting count: `"$V" db "SELECT COUNT(*) FROM outfits"`.
 

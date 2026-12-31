@@ -1,7 +1,7 @@
 // outfit-logging (openspec/specs/outfit-logging/spec.md): the chat side of logging an outfit photo, on the fake data
 // from e2e/seed.mts. Claude's analysis (POST /api/ootd) is faked in the browser with page.route: no Claude calls,
 // no cost, and nothing is saved (Make collage is never tapped here; saving is covered by tests/ootd.test.ts).
-// Claude's real judgement is checked by the in-app recipe (verify-closet-agent, outfit-photo).
+// Claude's real judgement is checked by the in-app recipe (verify skill, --real, outfit-photo).
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import type { AnalyzeResponse, ItemSummary } from "../src/lib/types";
