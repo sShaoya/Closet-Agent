@@ -21,11 +21,12 @@ of the day (OOTD) and see my own data: what I really wear, and what stays in the
 every piece every day.
 
 With Closet Agent I send one photo, check the matches it suggests, and save. The app builds the calendar and the wear
-statistics from there.
+statistics from there. This is not a demo project: I built it for a need I really have, and I use it regularly on my phone,
+with my real wardrobe.
 
 It is a full-stack app: Next.js and TypeScript, Claude for vision and tool use, Postgres, a Python data pipeline, and a
-Docker deployment on Azure. I built it for myself and use it from my phone, so it has one account and no sign-up. The
-live app is private because it holds my own photos, but you can [run it on sample data](#try-it) in a few minutes.
+Docker deployment on Azure. It is only for me, so it has one account and no sign-up. The live app is private
+because it holds my own photos, but you can [run it on sample data](#try-it) in a few minutes.
 
 ## Results at a glance
 
