@@ -6,7 +6,7 @@
 
 An AI wardrobe assistant that finds the clothes in an outfit photo among the ones I own.
 
-[What it does](#what-it-does) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Design decisions](#design-decisions) · [Try it](#try-it)
+[What it does](#what-it-does) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Design decisions](#design-decisions) · [How I built it](#how-i-built-it) · [Try it](#try-it)
 
 |                                                                                         Log an outfit                                                                                         |                                                           Ask what to wear                                                            |                                                              Wardrobe and stats                                                              |
 | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: |
@@ -38,13 +38,13 @@ On the test photos, every miss happens in step 3. [How I measured this](#evaluat
 
 ## What it does
 
-| Feature              | What happens                                                                                               |
-| :------------------- | :--------------------------------------------------------------------------------------------------------- |
-| **Log an outfit**    | Send a photo in the chat, review the suggested matches, and save the outfit with a collage                 |
-| **Ask what to wear** | Get one complete outfit from my own clothes, for today's weather, without anything worn in the last 3 days |
-| **Wardrobe**         | Browse by category, with wear counts and last-worn dates                                                   |
-| **Stats**            | See the most and least worn items by week, month or year                                                   |
-| **Calendar**         | Look back at each day's outfits                                                                            |
+| Feature              | What happens                                                                                                                        |
+| :------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **Log an outfit**    | Send a photo in the chat, review the suggested matches, and save the outfit with a collage                                          |
+| **Ask what to wear** | Get one complete outfit from my own clothes, for today's weather, without recently worn clothes or anything I rule out ("no jeans") |
+| **Wardrobe**         | Browse by category, with wear counts and last-worn dates                                                                            |
+| **Stats**            | See the most and least worn items by week, month or year                                                                            |
+| **Calendar**         | Look back at each day's outfits                                                                                                     |
 
 ## How it works
 
@@ -58,6 +58,9 @@ flowchart LR
     Import --> DB
     DB --> Backup[Daily backup on my Mac]
 ```
+
+**Built with:** Next.js, React, TypeScript, Tailwind CSS, Claude API, Postgres (Supabase, PGlite), Python, Docker, Azure
+Container Apps, GitHub Actions, Vitest, Playwright, pytest.
 
 ### From photo to saved outfit
 
@@ -79,10 +82,10 @@ photo to the person.
 
 ### Recommending an outfit
 
-The chat is an agent with one tool, `recommend_outfit`. The tool gets the weather, removes recently worn clothes, asks
-Claude for up to 16 candidates from a text list, then asks it to pick an outfit from their photos. Code checks that the
-outfit is complete (a top and a bottom, or a dress, plus shoes) at each stage. One recommendation takes at most three
-Claude calls.
+The chat is an agent with one tool, `recommend_outfit`. The tool gets the weather, removes recently worn clothes and
+anything I said I do not want, asks Claude for up to 16 candidates from a text list, then asks it to pick an outfit from
+their photos. Code checks that the outfit is complete (a top and a bottom, or a dress, plus shoes) at each stage. One
+recommendation takes at most three Claude calls.
 
 ## Evaluation
 
@@ -154,15 +157,33 @@ the cloud if a required setting is missing, so it cannot run unprotected by mist
 
 ## How I built it
 
-I built this project to learn how to design AI systems, working with Claude Code as the coding agent. I made the design
-decisions; the agent wrote most of the code. The repository shows the process:
+I built this project to learn how to design AI systems, working with Claude Code as the coding agent. I make the design
+decisions; the agent writes most of the code. This is the process for a new feature:
 
-1. **Spec first.** Each feature starts as a written change with its options and trade-offs. The
-   [specs](openspec/specs/) describe current behavior, and the [archive](openspec/changes/archive/) keeps the history.
-2. **Tests before code.** Most tests trace back to a scenario in a spec. A bug fix starts with a failing test.
-3. **Guardrails for the agent.** [Hooks](.claude/hooks/) block writes to my real data and ask before paid AI calls.
-4. **Checks before release.** CI runs lint, type checks and all tests. A deploy also starts the finished Docker image and
-   tests it before it is published.
+```mermaid
+flowchart LR
+    Design["1. Design<br/>I choose between options"] --> Spec["2. Spec and test plan<br/>I approve"]
+    Spec --> Build["3. Build<br/>agent, tests first"]
+    Build --> Review["4. Review<br/>second agent + checks"]
+    Review --> Explain["5. Explain<br/>I answer questions on it"]
+```
+
+1. **Design.** I split a large feature into small changes. For each important decision, the agent and I compare options and
+   trade-offs, and I decide.
+2. **Spec and test plan.** The behavior is written down as scenarios, with the risks to test. Building starts only after I
+   approve the test plan.
+3. **Build.** The agent writes a failing test, then the code. If a design decision has to change, it stops and asks me.
+4. **Review.** A separate reviewer agent, which cannot edit files, checks the change. Important findings are fixed before I
+   merge. CI runs lint, type checks and all tests.
+5. **Explain.** The agent interviews me about the change, and I answer without looking at the code. Gaps send me back to it.
+
+**A real example:** for "What should I wear? No jeans.", see the
+[proposal](openspec/changes/archive/2026-12-30-recommend-must-not/proposal.md),
+[design](openspec/changes/archive/2026-12-30-recommend-must-not/design.md) and
+[test plan](openspec/changes/archive/2026-12-30-recommend-must-not/test-plan.md).
+
+**Guardrails for the agent.** [Hooks](.claude/hooks/) block shell commands that write to my real data, and ask me before
+paid evaluation runs. A deploy starts only by hand, and tests the finished Docker image before it is published.
 
 ## Try it
 
@@ -205,22 +226,8 @@ npm run test:py
 
 </details>
 
-## Where to look in the code
-
-| To see                              | Start here                                                       |
-| :---------------------------------- | :--------------------------------------------------------------- |
-| The photo flow and safe saving      | [`ootd.ts`](closet-agent/web/src/lib/ootd.ts)                    |
-| Choosing look-alikes                | [`matching.ts`](closet-agent/web/src/lib/matching.ts)            |
-| The chat agent and its tool loop    | [`llm/chat.ts`](closet-agent/web/src/lib/llm/chat.ts)            |
-| The recommendation steps            | [`recommend.ts`](closet-agent/web/src/lib/recommend.ts)          |
-| How the outfit evaluation is scored | [`outfitEval.ts`](closet-agent/web/src/lib/outfitEval.ts)        |
-| Import and tagging                  | [`import_wardrobe.py`](closet-agent/pipeline/import_wardrobe.py) |
-
-**Built with:** Next.js, React, TypeScript, Tailwind CSS, Claude API, Postgres (Supabase, PGlite), Python, Docker, Azure
-Container Apps, GitHub Actions, Vitest, Playwright, pytest.
-
 ## What's next
 
-- **Recommendations that listen:** "no jeans", "use my brown jacket", "something more formal".
+- **Recommendations that listen more:** "use my brown jacket", "something more formal".
 - **Measure recommendations,** the one AI feature without an evaluation.
 - **Help with near-twins:** when the model is unsure, show the two closest items instead of choosing one.
