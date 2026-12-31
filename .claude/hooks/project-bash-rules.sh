@@ -15,6 +15,7 @@ in=$(cat)
 cmd=$(jq -r '.tool_input.command // empty' <<<"$in")
 agent=$(jq -r '.agent_type // empty' <<<"$in")
 [ -z "$cmd" ] && exit 0
+cmd=${cmd//$'\\\n'/ } # a command continued with \ on the next line counts as one line
 lower=$(tr '[:upper:]' '[:lower:]' <<<"$cmd")
 has() { grep -Eq -- "$1" <<<"$cmd"; }
 block() { echo "Blocked by project-bash-rules.sh: $1" >&2; exit 2; }
