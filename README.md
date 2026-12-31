@@ -19,9 +19,9 @@ An AI wardrobe assistant that finds the clothes in an outfit photo among the one
 I wanted to know which of my clothes I actually wear, without typing in every piece every day. With Closet Agent I send
 one photo, check the matches it suggests, and save. The app builds the calendar and the wear statistics from there.
 
-It is a full-stack app for one user: Next.js and TypeScript, Claude for vision and tool use, Postgres, a Python data
-pipeline, and a Docker deployment on Azure. I use it from my phone. The live app is private because it holds my own
-photos, but you can [run it on sample data](#try-it) in a few minutes.
+It is a full-stack app: Next.js and TypeScript, Claude for vision and tool use, Postgres, a Python data pipeline, and a
+Docker deployment on Azure. I built it for myself and use it from my phone, so it has one account and no sign-up. The
+live app is private because it holds my own photos, but you can [run it on sample data](#try-it) in a few minutes.
 
 **Results at a glance**
 
@@ -105,18 +105,25 @@ I did not want to choose models and prompts by feel, so both AI tasks are measur
 | Precision: suggestions that were right       |                  92–93% |            **86%** |
 | Recall for clothes never seen in development |                       – |     25 of 33 (76%) |
 
-Which model is worth paying for? Same development photos, two runs each:
+Which model is worth paying for? Same 15 development photos, two runs each:
 
-| Model        | Items found of 69 |  Precision | Cost per photo |
-| :----------- | ----------------: | ---------: | -------------: |
-| Haiku 5.5    |            43, 43 |        72% |         $0.004 |
-| Sonnet 5.6   |            45, 45 |     88–92% |          $0.08 |
-| **Opus 5.6** |        **57, 57** | **92–93%** |      **$0.15** |
+| Model        | Look-alike list | Items found of 69 | Average |  Precision | Cost per photo | Time per photo |
+| :----------- | :-------------- | ----------------: | ------: | ---------: | -------------: | -------------: |
+| Haiku 5.5    | Final           |            43, 43 |     62% |        72% |         $0.004 |            7 s |
+| Sonnet 5.5   | Wider           |            47, 47 |     68% |        85% |          $0.07 |            7 s |
+| Sonnet 5.6   | Final           |            45, 45 |     65% |     88–92% |          $0.08 |            9 s |
+| Opus 5.5     | First           |            50, 49 |     72% |     86–88% |          $0.13 |            9 s |
+| Opus 5.5     | Wider           |            54, 52 |     77% |        90% |          $0.14 |           10 s |
+| **Opus 5.6** | **Final**       |        **57, 57** | **83%** | **92–93%** |      **$0.15** |        **7 s** |
 
-I chose Opus. For a few photos a day, the price matters less than having fewer matches to correct.
+The look-alike list is step 2 of the photo flow. **First** used only the piece's own subcategory (up to 16 items).
+**Wider** always stopped at 12: the own subcategory, then the rest of the category. **Final** also fills up to 12, but
+keeps up to 16 of the own subcategory. In one of the two first Opus 5.5 runs, one photo failed, which cost about 3 items.
 
-The first Opus version found 50 and 49 of the 69 items in its two runs. A wider list of look-alikes and a newer model
-brought that to 57.
+On the 16 test photos, one run each: Opus 5.5 (wider list) found 47 of 62 (76%), and Opus 5.6 (final list) found 50 (81%).
+
+I chose Opus 5.6. For a few photos a day, the price matters less than having fewer matches to correct. A newer model was
+not always better: Sonnet 5.6 found no more than Sonnet 5.5.
 
 What the experiments taught me:
 
