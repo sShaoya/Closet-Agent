@@ -29,16 +29,9 @@ because it holds my own photos, but you can [run it on sample data](#try-it) in 
 
 ## Results at a glance
 
-How many of the clothes I wore does the app find in an outfit photo? I score each step, so I can see where items get lost:
-
-| Step                                       | What is counted                           | Test photos (62 items) | Development photos (69 items) |
-| :----------------------------------------- | :---------------------------------------- | ---------------------: | ----------------------------: |
-| 1. Claude lists the worn pieces            | A piece of the right category was noticed |              62 (100%) |                     69 (100%) |
-| 2. Code picks candidates from the wardrobe | The right item is among the candidates    |              62 (100%) |                      66 (96%) |
-| 3. Claude picks the match                  | **The app suggests the right item**       |           **50 (81%)** |                  **57 (83%)** |
-
-When the app suggests an item, it is right **86%** of the time on the test photos and 92–94% on the development photos.
-On the test photos, every miss happens in step 3. [How I measured this](#evaluation).
+On 16 outfit photos that I kept apart for testing, the app finds **81%** of the clothes I wore, out of a wardrobe of more
+than 200 items. When it suggests an item, it is right **86%** of the time. I correct the rest before saving.
+[How I measured this](#evaluation).
 
 ## What it does
 
@@ -101,8 +94,19 @@ I did not want to choose models and prompts by feel, so both AI tasks are measur
 ### Finding worn items in outfit photos
 
 I labeled 31 outfit photos and split them once: 15 for development and 16 for testing. I used the development photos to try
-ideas, and the test photos only to check the final choices. The [table at the top](#results-at-a-glance) shows the result
-for Claude Opus 5.6: one run on the test photos, and the average of two runs on the development photos.
+ideas, and the test photos only to check the final choices.
+
+I score each step of the [photo flow](#from-photo-to-saved-outfit), so I can see where items get lost:
+
+| Step                                        | What is counted                           | Test photos (62 items) | Development photos (69 items) |
+| :------------------------------------------ | :---------------------------------------- | ---------------------: | ----------------------------: |
+| 1. Claude lists the worn pieces             | A piece of the right category was noticed |              62 (100%) |                     69 (100%) |
+| 2. Code picks look-alikes from the wardrobe | The right item is among the look-alikes   |              62 (100%) |                      66 (96%) |
+| 3. Claude compares photos                   | **The app suggests the right item**       |           **50 (81%)** |                  **57 (83%)** |
+
+These are the scores for Claude Opus 5.6: one run on the test photos, and the average of two runs on the development photos.
+On the test photos, every miss happens in step 3. When the app suggests an item, it is right 86% of the time on the test
+photos and 92–94% on the development photos.
 
 33 of the 62 worn items in the test photos never appear in a development photo. The app found 25 of those (76%).
 
