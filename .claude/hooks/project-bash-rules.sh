@@ -3,7 +3,7 @@
 #   block: reading or writing closet-agent/.env or .env.cloud (.env*.example is fine; the app reads keys in code)
 #   ask:   DROP, TRUNCATE, or DELETE FROM without WHERE
 #   block: npm run test:e2e / playwright test while a verify run is up (both build into web/.next)
-#   ask:   npm run eval:outfit without --score (it calls Claude)
+#   ask:   npm run eval:outfit without --score, rules-eval.mts with --run (they call Claude)
 #   ask:   installing a package (npm/pnpm/yarn add or install <pkg>, pip/uv install, brew install)
 #   block: git worktree add
 #   ask:   deleting a test file (rm, git rm)
@@ -23,7 +23,7 @@ ask() {
     '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: $r}}'
   exit 0
 }
-PAID='eval:outfit|import_wardrobe\.py|tagger\.py|evaluate\.py[^;&|]*--refresh|npm run eval[^;&|]*--refresh|/api/chat'
+PAID='eval:outfit|rules-eval\.mts[^;&|]*--run|import_wardrobe\.py|tagger\.py|evaluate\.py[^;&|]*--refresh|npm run eval[^;&|]*--refresh|/api/chat'
 
 # reviewer: read-only and no paid calls (reviewer.md)
 if [ "$agent" = "reviewer" ]; then
@@ -72,6 +72,8 @@ fi
 # paid eval (AGENTS.md Safety: say how many Claude calls first). --score re-scores a saved run for free.
 has 'eval:outfit' && ! has '[-]-score' &&
   ask "eval:outfit calls Claude: about 85 calls (~\$2.30 on Opus 5.6) per set. The agent should have said so first."
+has 'rules-eval\.mts[^;&|]*--run' &&
+  ask "rules-eval.mts --run calls Claude once per message (21 calls). The agent should have said so first."
 
 # new dependencies (AGENTS.md Workflow)
 has '(npm|pnpm|yarn)[[:space:]]+(install|i|add)([[:space:]]+-[^[:space:]]+)*[[:space:]]+[^-[:space:]]|(pip3?|uv[[:space:]]+pip)[[:space:]]+install|uv[[:space:]]+add|brew[[:space:]]+install' &&

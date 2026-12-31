@@ -6,6 +6,12 @@ import type { Taxonomy } from "@/lib/types";
 
 const TAXONOMY: Taxonomy = Object.entries(data.categories).map(([category, subcategories]) => ({ category, subcategories }));
 
+/** Every subcategory, in the file's order (what a "don't want" rule may name). */
+export const SUBCATEGORIES: string[] = TAXONOMY.flatMap((t) => t.subcategories);
+
+/** "solid" and "patterned". */
+export const PATTERNS: string[] = Object.keys(data.patterns);
+
 /** Colour families a tag may use, in the file's order (the outfit-photo step's allowed colours). */
 export const COLOR_FAMILIES: string[] = Object.keys(data.colors);
 

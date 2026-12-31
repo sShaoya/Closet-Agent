@@ -135,6 +135,33 @@ describe("recommendOutfit", () => {
     expect(ask).not.toHaveBeenCalled();
   });
 
+  it("never offers Claude what the user doesn't want, and starts the reply with the rules", async () => {
+    ask
+      .mockResolvedValueOnce({ candidate_ids: [dress, boots].map(String) })
+      .mockResolvedValueOnce({ item_ids: [dress, boots].map(String), reason: "Easy." });
+
+    const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk, mustNot: [{ types: ["jeans"] }] });
+
+    expect(call2Text()).not.toContain(`#${jeans} `);
+    expect(call2Text()).toContain(`#${dress} `);
+    expect(JSON.stringify(ask.mock.calls[0][1])).not.toContain(`"${jeans}"`); // the ids Claude may answer with
+    expect(result.text).toBe("No jeans.\n\nToday in Vancouver it feels like 3 to 9 °C.\n\nEasy.\n\n- green dress\n- brown boots");
+  });
+
+  it("names the rule and what is missing, without calling Claude, when a rule leaves no complete outfit", async () => {
+    const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk, mustNot: [{ types: ["shoes"] }] });
+    expect(result).toEqual({
+      text: "From what you haven't worn in the last 3 days, I can't make a complete outfit with your rules: no shoes. Missing: shoes.",
+    });
+    expect(ask).not.toHaveBeenCalled();
+  });
+
+  it("doesn't blame the rule when the outfit was incomplete without it", async () => {
+    await wear("2026-12-08", boots, sneakers);
+    const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk, mustNot: [{ types: ["jeans"] }] });
+    expect(result.text).toBe("I can't make a complete outfit from what you haven't worn in the last 3 days: no shoes.");
+  });
+
   it("stops after call 2 when the candidates can't make a complete outfit (no retry)", async () => {
     ask.mockResolvedValueOnce({ candidate_ids: [shirt, jeans].map(String) });
     const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk });
@@ -150,5 +177,18 @@ describe("recommendOutfit", () => {
     expect(result).toEqual({ text: INCOMPLETE });
     expect(ask).toHaveBeenCalledTimes(2);
     expect(recommendationFiles()).toEqual([]);
+  });
+
+  it("shows the rules when no complete outfit was found with them, after call 2 and after call 3", async () => {
+    const mustNot = [{ types: ["jeans"] }];
+    ask.mockResolvedValueOnce({ candidate_ids: [shirt].map(String) });
+    const afterCall2 = await recommendOutfit({ now: NOW, fetchFn: weatherOk, mustNot });
+    expect(afterCall2).toEqual({ text: `No jeans.\n\n${INCOMPLETE}` });
+
+    ask
+      .mockResolvedValueOnce({ candidate_ids: [dress, boots].map(String) })
+      .mockResolvedValueOnce({ item_ids: [dress].map(String), reason: "No shoes." });
+    const afterCall3 = await recommendOutfit({ now: NOW, fetchFn: weatherOk, mustNot });
+    expect(afterCall3).toEqual({ text: `No jeans.\n\n${INCOMPLETE}` });
   });
 });

@@ -1,0 +1,64 @@
+[
+  { "say": "What should I wear today?", "expected": { "mustNot": [] } },
+  { "say": "What should I wear today? No jeans", "expected": { "mustNot": [{ "types": ["jeans"] }] } },
+  { "say": "Outfit for today please, I'm tired of denim", "expected": { "mustNot": [{ "types": ["jeans"] }] } },
+  { "say": "今天穿什么？不要牛仔裤", "expected": { "mustNot": [{ "types": ["jeans"] }] } },
+  { "say": "What should I wear today? No black", "expected": { "mustNot": [{ "colors": ["black"] }] } },
+  {
+    "say": "What should I wear today? No jeans and no black",
+    "expected": { "mustNot": [{ "types": ["jeans"] }, { "colors": ["black"] }] }
+  },
+  { "say": "What should I wear today? No black jeans", "expected": { "mustNot": [{ "types": ["jeans"], "colors": ["black"] }] } },
+  {
+    "say": "What should I wear today? Not the blue jacket",
+    "expected": {
+      "mustNot": [{ "types": ["jacket", "down", "raincoat", "fleece"], "colors": ["blue"] }],
+      "optionalTypes": ["blazer"]
+    }
+  },
+  { "say": "What should I wear today? No skirts or dresses", "expected": { "mustNot": [{ "types": ["skirts", "dress"] }] } },
+  { "say": "What should I wear today? Nothing patterned", "expected": { "mustNot": [{ "pattern": "patterned" }] } },
+  { "say": "What should I wear today? No navy", "expected": { "mustNot": [], "hasNoTag": true } },
+  { "say": "What should I wear today? No leather", "expected": { "mustNot": [], "hasNoTag": true } },
+  {
+    "say": "What should I wear today? No jeans, no leather",
+    "expected": { "mustNot": [{ "types": ["jeans"] }], "hasNoTag": true }
+  },
+  { "say": "What should I wear today? No stripes", "expected": { "mustNot": [], "hasNoTag": true } },
+  { "say": "Something cosy for today, but no jeans", "expected": { "mustNot": [{ "types": ["jeans"] }] } },
+  {
+    "before": [{ "say": "What should I wear today? No jeans", "mustNot": [{ "types": ["jeans"] }] }],
+    "say": "No black",
+    "expected": { "mustNot": [{ "types": ["jeans"] }, { "colors": ["black"] }] }
+  },
+  {
+    "before": [{ "say": "What should I wear today? No jeans", "mustNot": [{ "types": ["jeans"] }] }],
+    "say": "Good morning! What should I wear today?",
+    "expected": { "mustNot": [] }
+  },
+  {
+    "before": [
+      { "say": "What should I wear today? No jeans, no black", "mustNot": [{ "types": ["jeans"] }, { "colors": ["black"] }] }
+    ],
+    "say": "Actually, jeans are fine",
+    "expected": { "mustNot": [{ "colors": ["black"] }] }
+  },
+  {
+    "before": [{ "say": "What should I wear today? No jeans", "mustNot": [{ "types": ["jeans"] }] }],
+    "say": "Show me another one",
+    "expected": { "mustNot": [{ "types": ["jeans"] }] }
+  },
+  {
+    "before": [
+      {
+        "say": "What should I wear today? No jeans, no leather",
+        "mustNot": [{ "types": ["jeans"] }],
+        "noTag": ["leather"],
+        "reply": "I have no tag for \"leather\", so I can't leave it out. I can leave out a type, a color or a pattern."
+      }
+    ],
+    "say": "No black",
+    "expected": { "mustNot": [{ "types": ["jeans"] }, { "colors": ["black"] }] }
+  },
+  { "say": "What should I wear tomorrow? No jeans", "expected": "no tool" }
+]
