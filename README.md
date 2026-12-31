@@ -168,14 +168,9 @@ flowchart LR
     Review --> Explain["5. Explain<br/>I answer questions on it"]
 ```
 
-1. **Design.** I split a large feature into small changes. For each important decision, the agent and I compare options and
-   trade-offs, and I decide.
-2. **Spec and test plan.** The behavior is written down as scenarios, with the risks to test. Building starts only after I
-   approve the test plan.
-3. **Build.** The agent writes a failing test, then the code. If a design decision has to change, it stops and asks me.
-4. **Review.** A separate reviewer agent, which cannot edit files, checks the change. Important findings are fixed before I
-   merge. CI runs lint, type checks and all tests.
-5. **Explain.** The agent interviews me about the change, and I answer without looking at the code. Gaps send me back to it.
+I choose the design and approve the test plan before any code is written. The agent builds with tests first, and a second
+agent reviews the change. At the end, the agent interviews me about it, to check that I can explain it without looking at
+the code.
 
 **A real example:** for "What should I wear? No jeans.", see the
 [proposal](openspec/changes/archive/2026-12-30-recommend-must-not/proposal.md),
