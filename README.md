@@ -82,9 +82,19 @@ photo to the person.
 
 ### Recommending an outfit
 
-The chat is an agent with one tool, `recommend_outfit`. The tool gets the weather, removes recently worn clothes and
-anything I said I do not want, asks Claude for up to 16 candidates from a text list, then asks it to pick an outfit from
-their photos. Code checks that the outfit is complete (a top and a bottom, or a dress, plus shoes) at each stage. One
+The chat is an agent with one tool, `recommend_outfit`. For "What should I wear today? No jeans.":
+
+```mermaid
+flowchart LR
+    Ask[My message] --> Read["1. Claude calls the tool<br/>with my rule: no jeans"]
+    Read --> Filter["2. Code gets the weather,<br/>removes jeans and<br/>recently worn clothes"]
+    Filter --> Short["3. Claude picks up to 16<br/>candidates from a text list"]
+    Short --> Pick["4. Claude picks the outfit<br/>from their photos"]
+    Pick --> Show["5. Code makes the collage"]
+```
+
+Claude never sees the removed clothes, so it cannot suggest them by mistake. After steps 2, 3 and 4, code checks that a
+complete outfit is possible: a top and a bottom, or a dress, plus shoes. If not, the app says so and stops. One
 recommendation takes at most three Claude calls.
 
 ## Evaluation
