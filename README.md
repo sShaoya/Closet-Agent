@@ -6,7 +6,7 @@
 
 An AI wardrobe assistant that finds the clothes in an outfit photo among the ones I own.
 
-[What it does](#what-it-does) · [How it works](#how-it-works) · [Design decisions](#design-decisions) · [Evaluation](#evaluation) · [Try it](#try-it)
+[What it does](#what-it-does) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Design decisions](#design-decisions) · [Try it](#try-it)
 
 |                                                                                         Log an outfit                                                                                         |                                                           Ask what to wear                                                            |                                                              Wardrobe and stats                                                              |
 | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: |
@@ -23,12 +23,18 @@ It is a full-stack app: Next.js and TypeScript, Claude for vision and tool use, 
 Docker deployment on Azure. I built it for myself and use it from my phone, so it has one account and no sign-up. The
 live app is private because it holds my own photos, but you can [run it on sample data](#try-it) in a few minutes.
 
-**Results at a glance**
+## Results at a glance
 
-- **Checked on test photos:** **81%** of worn items found, and 86% of suggestions right, on photos I did not use for tuning
-  ([details](#evaluation)).
-- **Better by measurement:** worn items found went from **72% to 83%** on development photos, after I located the failing
-  step, widened the search and compared models.
+How many of the clothes I wore does the app find in an outfit photo? I score each step, so I can see where items get lost:
+
+| Step                                       | What is counted                           | Test photos (62 items) | Development photos (69 items) |
+| :----------------------------------------- | :---------------------------------------- | ---------------------: | ----------------------------: |
+| 1. Claude lists the worn pieces            | A piece of the right category was noticed |              62 (100%) |                     69 (100%) |
+| 2. Code picks candidates from the wardrobe | The right item is among the candidates    |              62 (100%) |                      66 (96%) |
+| 3. Claude picks the match                  | **The app suggests the right item**       |           **50 (81%)** |                  **57 (83%)** |
+
+When the app suggests an item, it is right **86%** of the time on the test photos and 92–94% on the development photos.
+On the test photos, every miss happens in step 3. [How I measured this](#evaluation).
 
 ## What it does
 
@@ -78,42 +84,24 @@ Claude for up to 16 candidates from a text list, then asks it to pick an outfit 
 outfit is complete (a top and a bottom, or a dress, plus shoes) at each stage. One recommendation takes at most three
 Claude calls.
 
-## Design decisions
-
-| Decision                                  | Why                                                                                                  | Trade-off                                                                 |
-| :---------------------------------------- | :--------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------ |
-| **A person confirms every match**         | A wrong match would quietly corrupt the wear history                                                 | A few extra taps per outfit                                               |
-| **Rules in code, judgement in the model** | "Not worn in the last 3 days" must always hold; "these go well together" needs taste                 | More steps than one large prompt                                          |
-| **Model output is never trusted**         | Claude can only answer with item ids it was given, and each answer is checked against a JSON schema  | An unusable answer becomes an error to retry, not a guess                 |
-| **Saving is safe to repeat**              | A phone may send the same request twice; a unique draft id means one outfit, even for two at once    | A lost race can leave unused image files behind                           |
-| **Postgres everywhere**                   | PGlite runs Postgres inside the local app, so tests use the same schema and SQL dialect as the cloud | One process per local database                                            |
-| **The app sleeps when idle**              | Hosting stays within free plans for a single user                                                    | The first visit after a quiet period is slow (I measured about 24 s once) |
-
-Sign-in is checked twice, before the request reaches a page and again in each API route. The app refuses to start in
-the cloud if a required setting is missing, so it cannot run unprotected by mistake.
-
 ## Evaluation
 
 I did not want to choose models and prompts by feel, so both AI tasks are measured against labels I made by hand.
 
 ### Finding worn items in outfit photos
 
-31 labeled photos, split once into 15 for development and 16 for testing. I used the development photos to try ideas, and
-the test photos only to check the final choices.
+I labeled 31 outfit photos and split them once: 15 for development and 16 for testing. I used the development photos to try
+ideas, and the test photos only to check the final choices. The [table at the top](#results-at-a-glance) shows the result
+for Claude Opus 5.6: one run on the test photos, and the average of two runs on the development photos.
 
-| Claude Opus 5.6                              | Development (15 photos) |   Test (16 photos) |
-| :------------------------------------------- | ----------------------: | -----------------: |
-| Recall: worn items the app found             |          57 of 69 (83%) | 50 of 62 (**81%**) |
-| Precision: suggestions that were right       |                  92–93% |            **86%** |
-| Recall for clothes never seen in development |                       – |     25 of 33 (76%) |
+33 of the 62 worn items in the test photos never appear in a development photo. The app found 25 of those (76%).
 
-These scores used the previous look-alike rule. The current, simpler rule tied with it on the development photos and was not
-run on the test photos ([details below](#which-items-should-claude-compare)).
+I made a small simplification to step 2 after the test run. It scored the same on the development photos, and I did not
+run the test photos again.
 
 #### Which model is worth paying for?
 
-Same 15 development photos, same prompts and same look-alike rule (the third one in
-the next table), two runs each:
+Same 15 development photos, same prompts and same code for step 2, two runs each:
 
 | Model        | Items found of 69 | Average |  Precision | Cost per photo | Time per photo |
 | :----------- | ----------------: | ------: | ---------: | -------------: | -------------: |
@@ -127,32 +115,14 @@ I chose Opus 5.6. Its accuracy is a tie with Opus 5.5 (2 items apart, inside the
 the same price. For a few photos a day, the price matters less than having fewer matches to correct. A newer model was not
 always better: Sonnet 5.6 found about 5 items fewer than Sonnet 5.5.
 
-#### Which items should Claude compare?
-
-Step 2 of the photo flow picks the look-alikes. Same photos, all with Opus 5.5:
-
-| Look-alike list                                                         | Items found of 69 | Average |
-| :---------------------------------------------------------------------- | ----------------: | ------: |
-| First: only the piece's own subcategory, up to 16 items                 |            50, 49 |     72% |
-| Wider: own subcategory, then the rest of the category, always cut at 12 |            54, 52 |     77% |
-| Third: up to 16 of the own subcategory, filled up to 12 from the rest   |            56, 54 |     80% |
-
-Most of this gain is noise, plus one photo that failed with the first list and cost about 3 items. The clear effect is on
-single items: with Opus 5.6, 3 of the 57 items it found were missing from the first list.
-
-I later simplified the rule to one number: **up to 16 items, own subcategory first, then the rest of the category.** With
-Opus 5.6 on the development photos, the average stayed at 57 of 69 (58 and 56). The model table and the Opus 5.6
-scores at the top were measured before this change, with the third list.
-
-On the 16 test photos, one run each: Opus 5.5 with the wider list found 47 of 62 (76%), and Opus 5.6 with the third list
-found 50 (81%).
-
 What the experiments taught me:
 
 - **Measure the noise first.** Early runs of the same setup differed by up to about 4 items. I run every setup twice and
   ignore smaller differences.
-- **Find the step that fails.** The report shows where each item was lost. Most of Opus's misses were in step 3, between
-  near-identical items such as two white T-shirts.
+- **Find the step that fails.** Most misses are in step 3, often between near-identical items such as two white T-shirts.
+  So the next gain has to come from telling similar items apart, not from better candidates.
+- **Plan for the model's mistakes.** In two photos Claude called my boots "dress shoes". Step 2 also offers other shoes, so
+  step 3 could still find them.
 - **Reasonable ideas often fail.** Cropping to the person, enlarging each piece and filtering by color gave no clear gain,
   so I left them out. All the experiments are [written up](openspec/changes/archive/2026-12-20-outfit-experiments/experiments.md).
 
@@ -167,6 +137,20 @@ Each new item is tagged once by Claude Haiku 5.5. On 204 hand-labeled photos:
 **How far to trust these numbers.** The data is one person's wardrobe, so this is not a general benchmark. The tagging
 rules were tuned on the same photos they are scored on, so those scores are optimistic. The outfit test set is small, and
 I have used it for two model and setup decisions. Recommendation quality is not measured yet.
+
+## Design decisions
+
+| Decision                                  | Why                                                                                                  | Trade-off                                                                 |
+| :---------------------------------------- | :--------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------ |
+| **A person confirms every match**         | A wrong match would quietly corrupt the wear history                                                 | A few extra taps per outfit                                               |
+| **Rules in code, judgement in the model** | "Not worn in the last 3 days" must always hold; "these go well together" needs taste                 | More steps than one large prompt                                          |
+| **Model output is never trusted**         | Claude can only answer with item ids it was given, and each answer is checked against a JSON schema  | An unusable answer becomes an error to retry, not a guess                 |
+| **Saving is safe to repeat**              | A phone may send the same request twice; a unique draft id means one outfit, even for two at once    | A lost race can leave unused image files behind                           |
+| **Postgres everywhere**                   | PGlite runs Postgres inside the local app, so tests use the same schema and SQL dialect as the cloud | One process per local database                                            |
+| **The app sleeps when idle**              | Hosting stays within free plans for a single user                                                    | The first visit after a quiet period is slow (I measured about 24 s once) |
+
+Sign-in is checked twice, before the request reaches a page and again in each API route. The app refuses to start in
+the cloud if a required setting is missing, so it cannot run unprotected by mistake.
 
 ## How I built it
 
