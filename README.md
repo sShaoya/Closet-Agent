@@ -25,9 +25,10 @@ live app is private because it holds my own photos, but you can [run it on sampl
 
 **Results at a glance**
 
+- **Checked on test photos:** **81%** of worn items found, and 86% of suggestions right, on photos I did not use for tuning
+  ([details](#evaluation)).
 - **Better by measurement:** worn items found went from **72% to 83%** on development photos, after I located the failing
   step, widened the search and compared models.
-- **Checked on separate photos:** **81%** of worn items found, and 86% of suggestions right ([details](#evaluation)).
 
 ## What it does
 
@@ -97,7 +98,8 @@ I did not want to choose models and prompts by feel, so both AI tasks are measur
 
 ### Finding worn items in outfit photos
 
-31 labeled photos, split once into 15 for development and 16 for testing.
+31 labeled photos, split once into 15 for development and 16 for testing. I used the development photos to try ideas, and
+the test photos only to check the final choices.
 
 | Claude Opus 5.6                              | Development (15 photos) |   Test (16 photos) |
 | :------------------------------------------- | ----------------------: | -----------------: |
@@ -105,25 +107,32 @@ I did not want to choose models and prompts by feel, so both AI tasks are measur
 | Precision: suggestions that were right       |                  92–93% |            **86%** |
 | Recall for clothes never seen in development |                       – |     25 of 33 (76%) |
 
-Which model is worth paying for? Same 15 development photos, two runs each:
+**Which model is worth paying for?** Same 15 development photos, same prompts and same code, two runs each:
 
-| Model        | Look-alike list | Items found of 69 | Average |  Precision | Cost per photo | Time per photo |
-| :----------- | :-------------- | ----------------: | ------: | ---------: | -------------: | -------------: |
-| Haiku 5.5    | Final           |            43, 43 |     62% |        72% |         $0.004 |            7 s |
-| Sonnet 5.5   | Wider           |            47, 47 |     68% |        85% |          $0.07 |            7 s |
-| Sonnet 5.6   | Final           |            45, 45 |     65% |     88–92% |          $0.08 |            9 s |
-| Opus 5.5     | First           |            50, 49 |     72% |     86–88% |          $0.13 |            9 s |
-| Opus 5.5     | Wider           |            54, 52 |     77% |        90% |          $0.14 |           10 s |
-| **Opus 5.6** | **Final**       |        **57, 57** | **83%** | **92–93%** |      **$0.15** |        **7 s** |
+| Model        | Items found of 69 | Average |  Precision | Cost per photo | Time per photo |
+| :----------- | ----------------: | ------: | ---------: | -------------: | -------------: |
+| Haiku 5.5    |            43, 43 |     62% |        72% |         $0.004 |            7 s |
+| Sonnet 5.6   |            45, 45 |     65% |     88–92% |          $0.08 |            9 s |
+| Sonnet 5.5   |            50, 51 |     73% |        85% |          $0.07 |            7 s |
+| Opus 5.5     |            56, 54 |     80% |     90–92% |          $0.14 |           10 s |
+| **Opus 5.6** |        **57, 57** | **83%** | **92–93%** |      **$0.15** |        **7 s** |
 
-The look-alike list is step 2 of the photo flow. **First** used only the piece's own subcategory (up to 16 items).
-**Wider** always stopped at 12: the own subcategory, then the rest of the category. **Final** also fills up to 12, but
-keeps up to 16 of the own subcategory. In one of the two first Opus 5.5 runs, one photo failed, which cost about 3 items.
+I chose Opus 5.6. Its accuracy is a tie with Opus 5.5 (2 items apart, inside the noise), but it answered faster at about
+the same price. For a few photos a day, the price matters less than having fewer matches to correct. A newer model was not
+always better: Sonnet 5.6 found about 5 items fewer than Sonnet 5.5.
 
-On the 16 test photos, one run each: Opus 5.5 (wider list) found 47 of 62 (76%), and Opus 5.6 (final list) found 50 (81%).
+**Which items should Claude compare?** Step 2 of the photo flow picks the look-alikes. Same photos, all with Opus 5.5:
 
-I chose Opus 5.6. For a few photos a day, the price matters less than having fewer matches to correct. A newer model was
-not always better: Sonnet 5.6 found no more than Sonnet 5.5.
+| Look-alike list                                                           | Items found of 69 | Average |
+| :------------------------------------------------------------------------ | ----------------: | ------: |
+| First: only the piece's own subcategory, up to 16 items                   |            50, 49 |     72% |
+| Wider: own subcategory, then the rest of the category, always cut at 12   |            54, 52 |     77% |
+| **Final: up to 16 of the own subcategory, filled up to 12 from the rest** |        **56, 54** | **80%** |
+
+In one of the two runs with the first list, one photo failed, which cost about 3 items.
+
+On the 16 test photos, one run each: Opus 5.5 with the wider list found 47 of 62 (76%), and Opus 5.6 with the final list
+found 50 (81%).
 
 What the experiments taught me:
 
