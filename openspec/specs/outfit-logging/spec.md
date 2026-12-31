@@ -202,10 +202,10 @@ tagged with. The number of Claude calls per photo SHALL not change.
 
 ### Requirement: Look-alikes come from the whole category
 
-For each worn piece, the wardrobe items compared with it (its look-alikes) SHALL be up to 16 items of its
-subcategory, then other items of its category until there are 12; a subcategory's own items SHALL never be dropped to
-make room. Within each part, items with the piece's main colour SHALL come first, then items sharing any colour. A
-category with no wardrobe items SHALL give no look-alikes and no matching call.
+For each worn piece, the wardrobe items compared with it (its look-alikes) SHALL be up to 16 items: its
+subcategory's items first, then other items of its category until there are 16. Within each part, items with the
+piece's main colour SHALL come first, then items sharing any colour. A category with no wardrobe
+items SHALL give no look-alikes and no matching call.
 
 #### Scenario: The subcategory was named wrong
 
@@ -215,7 +215,7 @@ category with no wardrobe items SHALL give no look-alikes and no matching call.
 #### Scenario: A large subcategory
 
 - **WHEN** a worn black bag is compared and the wardrobe has 16 bags, 4 of them black, and some hats
-- **THEN** its look-alikes are all 16 bags with the 4 black ones first, and no hat (a subcategory of 15 gives 15)
+- **THEN** its look-alikes are all 16 bags with the 4 black ones first, and no hat (with 15 bags, one hat is added)
 
 #### Scenario: A very large subcategory
 

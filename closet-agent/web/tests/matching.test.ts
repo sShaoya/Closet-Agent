@@ -52,11 +52,17 @@ describe("candidatesFor", () => {
     expect(ids.slice(0, 4)).toEqual([4, 8, 12, 16]);
     expect(ids).not.toContain(99);
   });
-  it("fills a small subcategory up to 12 from the rest of the category", () => {
+  it("fills a small subcategory up to 16 from the rest of the category", () => {
     const bags = [1, 2, 3].map((id) => makeItem(id, "accessories", "bags"));
     const hats = Array.from({ length: 20 }, (_, i) => makeItem(i + 10, "accessories", "hats"));
     const ids = candidatesFor({ type: "accessories/bags", colors: ["black"] }, [...hats, ...bags]).map((i) => i.id);
-    expect(ids).toEqual([1, 2, 3, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
+    expect(ids).toEqual([1, 2, 3, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]);
+  });
+  it("fills a subcategory of 15 with one item of another subcategory", () => {
+    const pants = Array.from({ length: 15 }, (_, i) => makeItem(i + 1, "lower_body", "pants"));
+    const jeans = [20, 21].map((id) => makeItem(id, "lower_body", "jeans"));
+    const ids = candidatesFor({ type: "lower_body/pants", colors: ["black"] }, [...jeans, ...pants]).map((i) => i.id);
+    expect(ids).toEqual([...pants.map((i) => i.id), 20]);
   });
   it(`keeps the ${MAX_CANDIDATES} most similar in colour of a very large subcategory`, () => {
     const many = Array.from({ length: 30 }, (_, i) => makeItem(i, "shoes", "shoes", { colors: i >= 26 ? ["black"] : ["red"] }));

@@ -107,7 +107,13 @@ the test photos only to check the final choices.
 | Precision: suggestions that were right       |                  92–93% |            **86%** |
 | Recall for clothes never seen in development |                       – |     25 of 33 (76%) |
 
-**Which model is worth paying for?** Same 15 development photos, same prompts and same code, two runs each:
+These scores used the previous look-alike rule. The current, simpler rule tied with it on the development photos and was not
+run on the test photos ([details below](#which-items-should-claude-compare)).
+
+#### Which model is worth paying for?
+
+Same 15 development photos, same prompts and same look-alike rule (the third one in
+the next table), two runs each:
 
 | Model        | Items found of 69 | Average |  Precision | Cost per photo | Time per photo |
 | :----------- | ----------------: | ------: | ---------: | -------------: | -------------: |
@@ -121,17 +127,24 @@ I chose Opus 5.6. Its accuracy is a tie with Opus 5.5 (2 items apart, inside the
 the same price. For a few photos a day, the price matters less than having fewer matches to correct. A newer model was not
 always better: Sonnet 5.6 found about 5 items fewer than Sonnet 5.5.
 
-**Which items should Claude compare?** Step 2 of the photo flow picks the look-alikes. Same photos, all with Opus 5.5:
+#### Which items should Claude compare?
 
-| Look-alike list                                                           | Items found of 69 | Average |
-| :------------------------------------------------------------------------ | ----------------: | ------: |
-| First: only the piece's own subcategory, up to 16 items                   |            50, 49 |     72% |
-| Wider: own subcategory, then the rest of the category, always cut at 12   |            54, 52 |     77% |
-| **Final: up to 16 of the own subcategory, filled up to 12 from the rest** |        **56, 54** | **80%** |
+Step 2 of the photo flow picks the look-alikes. Same photos, all with Opus 5.5:
 
-In one of the two runs with the first list, one photo failed, which cost about 3 items.
+| Look-alike list                                                         | Items found of 69 | Average |
+| :---------------------------------------------------------------------- | ----------------: | ------: |
+| First: only the piece's own subcategory, up to 16 items                 |            50, 49 |     72% |
+| Wider: own subcategory, then the rest of the category, always cut at 12 |            54, 52 |     77% |
+| Third: up to 16 of the own subcategory, filled up to 12 from the rest   |            56, 54 |     80% |
 
-On the 16 test photos, one run each: Opus 5.5 with the wider list found 47 of 62 (76%), and Opus 5.6 with the final list
+Most of this gain is noise, plus one photo that failed with the first list and cost about 3 items. The clear effect is on
+single items: with Opus 5.6, 3 of the 57 items it found were missing from the first list.
+
+I later simplified the rule to one number: **up to 16 items, own subcategory first, then the rest of the category.** With
+Opus 5.6 on the development photos, the average stayed at 57 of 69 (58 and 56). The model table and the Opus 5.6
+scores at the top were measured before this change, with the third list.
+
+On the 16 test photos, one run each: Opus 5.5 with the wider list found 47 of 62 (76%), and Opus 5.6 with the third list
 found 50 (81%).
 
 What the experiments taught me:
@@ -141,7 +154,7 @@ What the experiments taught me:
 - **Find the step that fails.** The report shows where each item was lost. Most of Opus's misses were in step 3, between
   near-identical items such as two white T-shirts.
 - **Reasonable ideas often fail.** Cropping to the person, enlarging each piece and filtering by color gave no clear gain,
-  so I left them out. All 14 experiments are [written up](openspec/changes/archive/2026-12-20-outfit-experiments/experiments.md).
+  so I left them out. All the experiments are [written up](openspec/changes/archive/2026-12-20-outfit-experiments/experiments.md).
 
 ### Tagging wardrobe photos
 
