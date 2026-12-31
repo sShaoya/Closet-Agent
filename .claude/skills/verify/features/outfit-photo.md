@@ -22,7 +22,7 @@ The user attaches a photo of their outfit (camera button), optionally adds a not
 
 Preconditions:
 
-- Doctor passes, including `ANTHROPIC_API_KEY set`. One run makes 1 + (pieces) Opus calls with photos, which costs real money (roughly tens of cents).
+- Doctor passes. The costs below are for a `--real` run; on fake data it is free (differences: [README](./README.md#on-fake-data)). One run makes 1 + (pieces) Opus calls with photos, which costs real money (roughly tens of cents).
 - A real photo of a person wearing clothes from this wardrobe. The user's earlier outfit photos are in the copy: `ls "$("$V" env | sed -n "s/^DATA_DIR='\(.*\)'/\1/p")"/outfits/*.jpg | grep -v collage`. Use one of those files (from the run's `data/outfits/`, not from `database/`).
 - Note the starting count: `"$V" db "SELECT COUNT(*) FROM outfits"`.
 
@@ -36,7 +36,7 @@ Preconditions:
 - **Side effects.** `"$V" db "SELECT COUNT(*) FROM outfits"` is the starting count + 1. `"$V" db "SELECT o.worn_on, i.tags::json->>'item_type' FROM outfits o JOIN outfit_items oi ON oi.outfit_id=o.id JOIN items i ON i.id=oi.item_id WHERE o.id=(SELECT MAX(id) FROM outfits)"` lists exactly the confirmed items, dated today. The newest `data/outfits/*-collage.jpg` exists, `SELECT draft_id FROM outfits WHERE id=(SELECT MAX(id) FROM outfits)` is the draft's id, and `data/outfits/drafts/<id>.jpg` is still there. Open the sent photo again (as above), and again after `b goto /` (reload): it still opens.
 - **Second view.** Run `b goto "/stats?period=week"`. The confirmed items appear under `Most worn` with `1×`. In the Wardrobe their cards read `Worn N× · last <today>`.
 - **Reject path.** Attach a non-outfit image (for example a wardrobe item photo, which is a product shot: any file under the run's `data/wardrobe/`) and Send. The reply is a short, kind message with no review card, and the `outfits` count does not change. The sent photo is still a link with its own draft id and opens full size. To see the expired page without waiting, set that draft's `createdAt` back 25 hours (as in **Expired photo**) and open the link: the new tab reads `This photo has expired. Photos you send can be opened for 24 hours.`
-- **Expired photo.** Attach and Send a photo as above and wait for the review card. Make the new draft 25 hours old: its age is the `createdAt` (ms) saved in `<run>/data/outfits/drafts/<id>.json` (the copy starts with no drafts, so only this one is there); set it back 25 hours, e.g. `f=$(ls <run>/data/outfits/drafts/*.json); jq '.createdAt -= 90000000' "$f" > "$f.tmp" && mv "$f.tmp" "$f"`. Confirm or remove every row and tap `Make collage`. The chat shows `⚠️ This outfit photo has expired. Please send it again.`, the review card stays open, and `"$V" db "SELECT COUNT(*) FROM outfits"` is unchanged. Capture `b shot outfit-photo/expired.png`. Driven on 2026-12-09.
+- **Expired photo.** Attach and Send a photo as above and wait for the review card. Make the new draft 25 hours old: its age is the `createdAt` (ms) saved in `<run>/data/outfits/drafts/<id>.json` (the copy starts with no drafts, so only this one is there); set it back 25 hours, e.g. (needs `jq`) `f=$(ls <run>/data/outfits/drafts/*.json); jq '.createdAt -= 90000000' "$f" > "$f.tmp" && mv "$f.tmp" "$f"`. Confirm or remove every row and tap `Make collage`. The chat shows `⚠️ This outfit photo has expired. Please send it again.`, the review card stays open, and `"$V" db "SELECT COUNT(*) FROM outfits"` is unchanged. Capture `b shot outfit-photo/expired.png`. Driven on 2026-12-09.
 
 ## Gotchas
 

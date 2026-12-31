@@ -19,7 +19,7 @@ The Chat page is a conversation with Claude about the user's wardrobe. The user 
 
 Preconditions:
 
-- Doctor passes, including `ANTHROPIC_API_KEY set`. Each message is one Claude call (Opus, low effort).
+- Doctor passes. The costs below are for a `--real` run; on fake data it is free (differences: [README](./README.md#on-fake-data)). Each message is one Claude call (Opus, low effort).
 
 - **Empty chat.** Run `b goto /` and `b wait-text "Hi! I'm your Closet Agent."`. The Send button is disabled: `b eval "document.querySelector('button[type=submit]').disabled"` prints `true`.
 - **Send.** Type a question and tap Send. Run `b fill "Ask about your wardrobe…" "Where can I see how often I wear things?"` then `b click "Send" --role button`, `b wait-text "Thinking…"`, `b wait-gone "Thinking…" --timeout 90000`. A reply appears that points to the Stats page or the Wardrobe page.

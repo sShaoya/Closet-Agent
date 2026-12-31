@@ -4,8 +4,9 @@ This directory is the maintained source for verifying what a Closet Agent user c
 
 ## Baseline preconditions
 
-- A run launched with `verify.sh launch` and accepted by `verify.sh doctor` (app at `http://127.0.0.1:3123`, data in `.verify/<run-id>/data/`, a copy of the real wardrobe: 183 items at the time of writing).
-- Browser commands go through `b() { "$V" browser "$@"; }` with `V="$(git rev-parse --show-toplevel)/.claude/skills/verify-closet-agent/scripts/verify.sh"` (works from anywhere in the repo).
+- A run launched with `verify.sh launch` (fake data) or `verify.sh launch --real` (a copy of the real wardrobe, real Claude) and accepted by `verify.sh doctor`. The app is at `http://127.0.0.1:3123`, its data in `.verify/<run-id>/data/`.
+- The recipes were written on real data. On fake data, follow the same steps and read [On fake data](#on-fake-data) for what differs.
+- Browser commands go through `b() { bash "$V" browser "$@"; }` with `V="$(git rev-parse --show-toplevel)/.claude/skills/verify/scripts/verify.sh"` (works from anywhere in the repo).
 - Viewport `desktop` unless the recipe says `phone`. The app is phone-first: a change to layout is verified in both.
 - Chat history lives in the run's Chrome profile (localStorage key `closet-agent-chat-v2`) and starts empty on every launch.
 - Never drive the user's own server on :3000 or point anything at `closet-agent/database/`.
@@ -24,7 +25,18 @@ This directory is the maintained source for verifying what a Closet Agent user c
 - A mutation is proven by a second, read-only view: `"$V" db "…"` against the copy, a file under `data/outfits/`, or the Wardrobe/Stats pages showing the change.
 - `evidence/console.log` must have no `exception:` lines for the journey.
 - Name the feature ID and entry point (desktop menu, phone drawer, direct URL) with every artifact.
-- If a precondition is missing (no API key, no photo of a person, nothing worn this week), report the step as not verified with the reason. Do not report it verified through a different path.
+- If a precondition is missing (no API key in a `--real` run, no photo of a person, nothing worn this week), report the step as not verified with the reason. Do not report it verified through a different path.
+
+## On fake data
+
+| Recipe         | What differs                                                                                                                                                |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wardrobe       | 2 jeans, 1 pants; Shoes has 2 items, Dress has 2. Other counts: `closet-agent/web/e2e/fixtures.mts`                                                         |
+| Stats          | Same steps. Week, Month and Year always have outfits                                                                                                        |
+| Calendar       | 2 outfits today, 1 on the 1st of this month, 1 on Jan 1 and 1 on Dec 31 last year (some fall together). Use these dates in place of 2026-11-14              |
+| Chat           | Every reply is `Fake Claude heard: <message>`. Skip the off-topic step: it tests Claude's judgement                                                         |
+| Recommendation | Always 3 to 9 °C, a midi dress and leather boots. Skip the only-today and scope steps                                                                       |
+| Outfit photo   | Upload `data/outfit.jpg`. Always a coat and jeans (found) and sneakers (not found). For the reject path, write `not-outfit` to the run's `claude-mode` file |
 
 ## Feature entry contract
 

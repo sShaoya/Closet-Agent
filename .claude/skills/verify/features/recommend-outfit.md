@@ -19,7 +19,7 @@ In the Chat, the user asks what to wear today. Claude calls the `recommend_outfi
 
 Preconditions:
 
-- Doctor passes, including `ANTHROPIC_API_KEY set`. The machine can reach `api.open-meteo.com`.
+- Doctor passes. The costs below are for a `--real` run; on fake data it is free (differences: [README](./README.md#on-fake-data)). The machine can reach `api.open-meteo.com`.
 - Cost: a recommendation is 3 Claude calls (one with up to 16 item photos); each other message is 1 call. The whole recipe is about 5 calls.
 
 - **Count outfits.** Run `"$V" db "SELECT COUNT(*) FROM outfits"` and note the number.

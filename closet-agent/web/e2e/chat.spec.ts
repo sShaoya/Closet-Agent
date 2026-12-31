@@ -1,6 +1,6 @@
 // chat-assistant "Show an image in a reply" (openspec/specs/chat-assistant/spec.md): a reply
 // with a recommended outfit's collage. The server's reply (POST /api/chat) is faked in the browser with page.route:
-// no Claude calls, no cost. Claude's real recommendation is checked by the in-app recipe (verify-closet-agent).
+// no Claude calls, no cost. Claude's real recommendation is checked by the in-app recipe (verify skill, --real).
 import { expect, test } from "@playwright/test";
 
 const OUTFIT_TEXT = "Today in Vancouver it feels like 3 to 9 °C.";
