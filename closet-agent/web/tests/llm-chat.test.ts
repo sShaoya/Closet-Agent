@@ -38,7 +38,7 @@ describe("chat", () => {
   });
 
   it("runs recommend_outfit and ends the turn with its text, without another Claude call", async () => {
-    const toolUse = { type: "tool_use", id: "tu_1", name: "recommend_outfit", input: {} };
+    const toolUse = { type: "tool_use", id: "tu_1", name: "recommend_outfit", input: { must_not: [], no_tag: [] } };
     create.mockResolvedValueOnce({ content: [toolUse], stop_reason: "tool_use" });
     recommend.mockResolvedValueOnce({ text: OUTFIT_TEXT, image: "/api/recommendations/2026-12-09-0123abcd.jpg" });
 
@@ -58,8 +58,8 @@ describe("chat", () => {
 
   it("recommends only once when Claude asks for the tool twice in one reply (at most 3 Claude calls)", async () => {
     const twice = [
-      { type: "tool_use", id: "tu_a", name: "recommend_outfit", input: {} },
-      { type: "tool_use", id: "tu_b", name: "recommend_outfit", input: {} },
+      { type: "tool_use", id: "tu_a", name: "recommend_outfit", input: { must_not: [], no_tag: [] } },
+      { type: "tool_use", id: "tu_b", name: "recommend_outfit", input: { must_not: [], no_tag: [] } },
     ];
     create.mockResolvedValueOnce({ content: twice, stop_reason: "tool_use" });
     recommend.mockResolvedValue({ text: OUTFIT_TEXT });
@@ -79,7 +79,7 @@ describe("chat", () => {
 
   it("returns the tool's text with no image when no outfit was chosen", async () => {
     create.mockResolvedValueOnce({
-      content: [{ type: "tool_use", id: "tu_2", name: "recommend_outfit", input: {} }],
+      content: [{ type: "tool_use", id: "tu_2", name: "recommend_outfit", input: { must_not: [], no_tag: [] } }],
       stop_reason: "tool_use",
     });
     recommend.mockResolvedValueOnce({ text: "I couldn't get today's weather." });
@@ -89,9 +89,73 @@ describe("chat", () => {
   });
 });
 
+describe("what the user doesn't want", () => {
+  const TRY_AGAIN = "I couldn't work out what you don't want to wear. Please say it again in other words.";
+  /** One chat turn in which Claude calls recommend_outfit once per input. */
+  async function turn(...inputs: unknown[]) {
+    const content = inputs.map((input, i) => ({ type: "tool_use", id: `tu_${i}`, name: "recommend_outfit", input }));
+    create.mockResolvedValueOnce({ content, stop_reason: "tool_use" });
+    recommend.mockResolvedValue({ text: OUTFIT_TEXT });
+    return chat(ASK);
+  }
+
+  it("passes the rules on", async () => {
+    const mustNot = [{ types: ["jeans"], colors: ["black"] }, { pattern: "patterned" }];
+    await turn({ must_not: mustNot, no_tag: [] });
+    expect(recommend).toHaveBeenCalledWith({ mustNot });
+  });
+
+  it("joins the rules when Claude calls the tool twice in one reply", async () => {
+    const jeans = { types: ["jeans"] };
+    const result = await turn({ must_not: [jeans], no_tag: [] }, { must_not: [{ colors: ["black"] }, jeans], no_tag: [] });
+    expect(recommend).toHaveBeenCalledTimes(1);
+    expect(recommend).toHaveBeenCalledWith({ mustNot: [jeans, { colors: ["black"] }] });
+    expect(result.messages[2].content).toHaveLength(2); // every tool_use gets its tool_result
+  });
+
+  it("stops at a word that has no tag, even next to a rule that works", async () => {
+    const result = await turn({ must_not: [{ types: ["jeans"] }], no_tag: ["leather"] });
+    expect(result.text).toBe(
+      'I have no tag for "leather", so I can\'t leave it out. I can leave out a type, a color or a pattern.',
+    );
+    expect(result).not.toHaveProperty("image");
+    expect(recommend).not.toHaveBeenCalled();
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["no fields at all", {}],
+    ["no must_not", { no_tag: [] }],
+    ["no no_tag", { must_not: [{ types: ["jeans"] }] }],
+    ["an empty rule", { must_not: [{}], no_tag: [] }],
+    ["a rule with only empty lists", { must_not: [{ types: [], colors: [] }], no_tag: [] }],
+    ["a type that doesn't exist", { must_not: [{ types: ["spacesuit"] }], no_tag: [] }],
+    ["an unknown field", { must_not: [], no_tag: [], rules: [{ types: ["jeans"] }] }],
+    ["the wrong shape", { must_not: "jeans", no_tag: [] }],
+  ])("asks the user to say it again for %s", async (_, input) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const result = await turn(input);
+    expect(result.text).toBe(TRY_AGAIN);
+    expect(recommend).not.toHaveBeenCalled();
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("CHAT_SYSTEM_PROMPT", () => {
   it("puts outfit suggestions for today in scope, through the tool, and only for today", () => {
     expect(CHAT_SYSTEM_PROMPT).toContain("recommend_outfit");
     expect(CHAT_SYSTEM_PROMPT).toContain("only suggest an outfit for today");
+  });
+
+  it("explains the rules: the whole group, the full list each time, when they end, and words with no tag", () => {
+    for (const part of [
+      "must_not",
+      "whole group",
+      "all rules that still count",
+      "new question",
+      "no_tag",
+      "only for the message",
+    ])
+      expect(CHAT_SYSTEM_PROMPT).toContain(part);
   });
 });

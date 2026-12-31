@@ -22,6 +22,9 @@ export type Item = {
   tags: Tags;
 };
 
+/** Clothes the user doesn't want: every part given must match ("no black jeans" = types + colors). */
+export type ItemRule = { types?: string[]; colors?: string[]; pattern?: string };
+
 /** Categories -> subcategories, from taxonomy.json. A category with no subcategories has itself as its only subcategory. */
 export type Taxonomy = { category: string; subcategories: string[] }[];
 

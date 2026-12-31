@@ -69,6 +69,24 @@ function structuredAnswer(props, text) {
   );
 }
 
+const NO_TAG = ["leather", "stripes"];
+/** "No jeans, no black" as the recommend_outfit input. Reads only this message; not earlier ones like the real Claude. */
+function dontWant(text) {
+  const words = [...text.matchAll(/\bno (\w+)/gi)].map((m) =>
+    m[1].toLowerCase(),
+  );
+  return {
+    must_not: words
+      .filter((w) => !NO_TAG.includes(w))
+      .map((w) =>
+        ["black", "blue", "grey", "white"].includes(w)
+          ? { colors: [w] }
+          : { types: [w] },
+      ),
+    no_tag: words.filter((w) => NO_TAG.includes(w)),
+  };
+}
+
 function answer(body) {
   const last = textOf(body.messages.at(-1).content);
   const props = body.output_config?.format?.schema?.properties;
@@ -82,13 +100,13 @@ function answer(body) {
             : JSON.stringify(structuredAnswer(props, last)),
       },
     ];
-  if (/wear today/i.test(last))
+  if (/wear today|^no /i.test(last))
     return [
       {
         type: "tool_use",
         id: "toolu_fake",
         name: "recommend_outfit",
-        input: {},
+        input: dontWant(last),
       },
     ];
   return [{ type: "text", text: `Fake Claude heard: ${last}` }];

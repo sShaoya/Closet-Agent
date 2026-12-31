@@ -1,31 +1,52 @@
 // The chat agent: Claude, with tools over the wardrobe.
-// Add a feature = add a tool definition to tools() and a case in runTool(); the loop below already handles tool calls.
+// Add a feature = add a tool definition to TOOLS and a case in runTool(); the loop below already handles tool calls.
 import type { BetaMessageParam, BetaTool, BetaToolResultBlockParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { CHAT_MODEL, claude, FALLBACK_BETA, replyText } from "@/lib/llm/client";
 import { CHAT_SYSTEM_PROMPT } from "@/lib/llm/prompts/chat";
+import { orList } from "@/lib/itemRules";
+import { readRecommendInputs, RECOMMEND_TOOL } from "@/lib/llm/recommendTool";
 import { recommendOutfit } from "@/lib/recommend";
 
 const MAX_TOOL_ROUNDS = 5;
 
-function tools(): BetaTool[] {
-  return [
-    {
-      name: "recommend_outfit",
-      description:
-        "Suggest one complete outfit for today from the user's wardrobe, for today's weather in Vancouver, leaving out " +
-        "what they wore in the last 3 days. Use it when they ask what to wear today. Takes no input.",
-      input_schema: { type: "object", properties: {} },
-    },
-  ];
-}
+const TOOLS: BetaTool[] = [RECOMMEND_TOOL];
 
 /** A tool's answer. `endsTurn` = show `text` as the reply as is, without another Claude call. */
 type ToolResult = { text: string; image?: string; endsTurn?: boolean; isError?: boolean };
 
-async function runTool(name: string): Promise<ToolResult> {
-  if (name === "recommend_outfit") return { ...(await recommendOutfit()), endsTurn: true };
+const UNCLEAR_RULES = "I couldn't work out what you don't want to wear. Please say it again in other words.";
+
+/** Run one tool with the inputs of all its calls in one reply. */
+async function runTool(name: string, inputs: unknown[]): Promise<ToolResult> {
+  if (name === RECOMMEND_TOOL.name) return { ...(await recommend(inputs)), endsTurn: true };
   return { text: `unknown tool ${name}`, isError: true };
 }
+
+/** The outfit without what the user doesn't want. A rule the code can't apply stops here: it is never ignored quietly. */
+async function recommend(inputs: unknown[]): Promise<ToolResult> {
+  const read = readRecommendInputs(inputs);
+  if (!read) return { text: UNCLEAR_RULES };
+  if (read.noTag.length) {
+    const words = orList(read.noTag.map((w) => `"${w}"`));
+    return {
+      text: `I have no tag for ${words}, so I can't leave ${read.noTag.length > 1 ? "them" : "it"} out. I can leave out a type, a color or a pattern.`,
+    };
+  }
+  return recommendOutfit({ mustNot: read.mustNot });
+}
+
+/** One Claude call of the chat, with the app's tools. (Also used by scripts/rules-eval.mts.) */
+export const askChat = (messages: BetaMessageParam[]) =>
+  claude().beta.messages.create({
+    model: CHAT_MODEL,
+    max_tokens: 16000,
+    system: CHAT_SYSTEM_PROMPT,
+    tools: TOOLS,
+    messages,
+    output_config: { effort: "low" }, // simple chat: fast and cheap
+    betas: [FALLBACK_BETA],
+    fallbacks: "default",
+  });
 
 /** Run one user turn. `messages` is the full API conversation ending with the user's message.
  * Returns the reply text, the updated conversation (to send back next turn) and, for a recommended outfit, the
@@ -34,20 +55,10 @@ export async function chat(
   messages: BetaMessageParam[],
 ): Promise<{ text: string; messages: BetaMessageParam[]; image?: string }> {
   const convo = [...messages];
-  const toolDefs = tools();
   let text = "";
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-    const response = await claude().beta.messages.create({
-      model: CHAT_MODEL,
-      max_tokens: 16000,
-      system: CHAT_SYSTEM_PROMPT,
-      tools: toolDefs,
-      messages: convo,
-      output_config: { effort: "low" }, // simple chat: fast and cheap
-      betas: [FALLBACK_BETA],
-      fallbacks: "default",
-    });
+    const response = await askChat(convo);
     convo.push({ role: "assistant", content: response.content }); // keep every block, incl. thinking
     text = replyText(response).trim();
 
@@ -57,9 +68,10 @@ export async function chat(
     const results: BetaToolResultBlockParam[] = [];
     let final: ToolResult | undefined;
     const ran = new Map<string, ToolResult>(); // a tool asked for twice in one reply runs once (bounds Claude calls)
-    for (const block of response.content) {
-      if (block.type !== "tool_use") continue;
-      const result = ran.get(block.name) ?? (await runTool(block.name));
+    const calls = response.content.filter((block) => block.type === "tool_use");
+    for (const block of calls) {
+      const inputs = calls.filter((c) => c.name === block.name).map((c) => c.input);
+      const result = ran.get(block.name) ?? (await runTool(block.name, inputs));
       ran.set(block.name, result);
       if (result.endsTurn) final = result;
       results.push({

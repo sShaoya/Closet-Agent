@@ -4,6 +4,7 @@
 
 export type JsonSchema = {
   type: "object" | "array" | "string" | "boolean" | "integer" | "number";
+  description?: string; // for Claude; not checked
   properties?: Record<string, JsonSchema>;
   required?: string[];
   additionalProperties?: boolean;
