@@ -16,9 +16,12 @@ An AI wardrobe assistant that finds the clothes in an outfit photo among the one
 
 </div>
 
-I love buying clothes, and I own more than 200 pieces. I wanted to know which of them I actually wear, without typing in
-every piece every day. With Closet Agent I send one photo, check the matches it suggests, and save. The app builds the
-calendar and the wear statistics from there.
+I love buying clothes and putting outfits together, and I own more than 200 pieces. I wanted to keep a record of my outfit
+of the day (OOTD) and see my own data: what I really wear, and what stays in the closet. But I did not want to type in
+every piece every day.
+
+With Closet Agent I send one photo, check the matches it suggests, and save. The app builds the calendar and the wear
+statistics from there.
 
 It is a full-stack app: Next.js and TypeScript, Claude for vision and tool use, Postgres, a Python data pipeline, and a
 Docker deployment on Azure. I built it for myself and use it from my phone, so it has one account and no sign-up. The
