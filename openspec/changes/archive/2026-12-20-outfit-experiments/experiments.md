@@ -60,8 +60,8 @@ Not run on the test photos or with the other models.
 
 What the wider list is worth, checked by replaying the lists: with Opus 5.6, 3 of the 57 items found in each run (black
 boots #104 and #105, sneakers #121) were not in the original list (own subcategory only). For Opus 5.5, going from the
-original list (50, 49) to keepsub (56, 54) gained 11 items over two runs, but only 1 came from the list; 3 came from the
-photo that failed, and 7 from a different answer by Claude.
+original list (50, 49) to keepsub (56, 54) gained a net 11 items over two runs, but only 1 came from the list; 3 came
+from the photo that failed, and a net 7 (10 gained, 3 lost) from a different answer by Claude.
 
 ## What each experiment taught
 
