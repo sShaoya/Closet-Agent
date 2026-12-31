@@ -57,7 +57,7 @@ export type SuggestedPiece = {
   detected: { type: string; itemType: string };
   suggestion: ItemSummary | null;
   confidence: string | null;
-  alternatives: ItemSummary[]; // the look-alikes: own subcategory (up to 16), then the rest of the category up to 12 (shown first in the picker)
+  alternatives: ItemSummary[]; // the look-alikes: own subcategory first, then the rest of the category, up to 16 (shown first in the picker)
 };
 
 /** POST /api/ootd response. */

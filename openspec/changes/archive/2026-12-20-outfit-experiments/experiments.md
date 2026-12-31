@@ -43,6 +43,26 @@ in `design.md`.
 
 Sonnet's cost is worked out by hand at $2 / $10 per million input / output tokens: the eval has no Sonnet price.
 
+## Added 2026-12-30: one rule, filled to 16
+
+Keepsub needed two numbers (keep up to 16 of the own subcategory, fill to 12). One number is easier to explain: up to 16
+look-alikes, own subcategory first. That is W16 (row 1), which was only ever tried on Haiku. Tried on Opus 5.6, 15 dev
+photos, two runs each:
+
+| Setup             | Recall | Precision | $ / photo | Photos per step 3 call | Run files                                  |
+| ----------------- | ------ | --------- | --------- | ---------------------- | ------------------------------------------ |
+| Opus 5.6, keepsub | 57, 57 | 93%, 92%  | 0.15      | 13.2                   | `2026-12-22-claude-opus-5-6-dev`, `-dev-2` |
+| Opus 5.6, W16     | 58, 56 | 94%, 92%  | 0.16      | 15.9                   | `experiments/opus56-fill16-dev-*`          |
+
+The pass mark, set before the runs: 53 items or more on average, and precision of 88% or more. **Result: a tie, so the
+simpler rule won.** The extra places held no right item that keepsub missed, and Opus made no wrong pick from them.
+Not run on the test photos or with the other models.
+
+What the wider list is worth, checked by replaying the lists: with Opus 5.6, 3 of the 57 items found in each run (black
+boots #104 and #105, sneakers #121) were not in the original list (own subcategory only). For Opus 5.5, going from the
+original list (50, 49) to keepsub (56, 54) gained 11 items over two runs, but only 1 came from the list; 3 came from the
+photo that failed, and 7 from a different answer by Claude.
+
 ## What each experiment taught
 
 **1–4. The list size.** A wider list puts more right items in it, but step 3 gets more chances to pick a wrong one.
