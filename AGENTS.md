@@ -85,7 +85,7 @@ Before calling a change done, run what applies (commands from `closet-agent/web/
 | `pipeline/`                                                                      | `npm run test:py`                                                                        |
 | pages, components or `e2e/` (UI)                                                 | `npm run test:e2e` — also runs by itself on `git commit` (pre-commit hook)               |
 | anything a user can see                                                          | the `verify` skill (see `web/AGENTS.md`, Testing)                                        |
-| the chat prompt or the `recommend_outfit` tool input                             | `scripts/rules-eval.mts` (header: how to run); `--run` = 21 paid Claude calls, ask first |
+| the chat prompt or the `recommend_outfit` tool input                             | `scripts/rules-eval.mts` (header: how to run); `--run` = 33 paid Claude calls, ask first |
 | a prompt, the tag vocabulary (`taxonomy.json`), or tagging / item-matching logic | `npm run eval`, with accuracy before and after                                           |
 
 - Every new function in `web/src/lib/` gets a unit test. Bug fixes include a test that fails before the fix:

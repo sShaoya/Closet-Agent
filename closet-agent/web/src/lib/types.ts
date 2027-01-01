@@ -25,6 +25,10 @@ export type Item = {
 /** Clothes the user doesn't want: every part given must match ("no black jeans" = types + colors). */
 export type ItemRule = { types?: string[]; colors?: string[]; pattern?: string };
 
+/** One piece the user wants to wear. `name`: in their words ("brown chore jacket"); `words`: what no tag can say
+ * ("chore"), looked for in the clothes' names; `item_id`: a piece they already chose in this conversation (then it may have no `name`). */
+export type WantedPiece = ItemRule & { name?: string; words?: string[]; item_id?: number };
+
 /** Categories -> subcategories, from taxonomy.json. A category with no subcategories has itself as its only subcategory. */
 export type Taxonomy = { category: string; subcategories: string[] }[];
 
@@ -82,13 +86,23 @@ export type ReviewRow = {
 };
 export type Review = { draftId: string; rows: ReviewRow[]; status: "reviewing" | "saving" | "done" };
 
+// ---------- pieces the user wants to wear ----------
+
+/** One wanted piece: the clothes that match the user's words, and the one they chose. `isFromBefore`: chosen for an
+ * earlier outfit in this conversation. */
+export type PieceRow = { name: string; options: ItemSummary[]; pickedId: number | null; isFromBefore?: boolean };
+/** The pictures to choose from in the chat. `mustNot` goes along to the outfit that starts after the choice. */
+export type PieceChoice = { rows: PieceRow[]; mustNot: ItemRule[]; status: "choosing" | "working" | "done" };
+
 // ---------- chat ----------
 
-/** What a message can carry besides its text: a picture, or a review card. */
+/** What a message can carry besides its text: a picture, a review card, or clothes to choose from. */
 export type Attachment =
   // yours: your photo (small data URL), plus `fullUrl` (its full-size draft) once the server replied;
   // Claude's: the outfit collage
-  { type: "image"; url: string; fullUrl?: string } | { type: "review"; review: Review }; // Claude's: the outfit's pieces to confirm before the collage
+  | { type: "image"; url: string; fullUrl?: string }
+  | { type: "review"; review: Review } // Claude's: the outfit's pieces to confirm before the collage
+  | { type: "choice"; choice: PieceChoice }; // Claude's: which of your clothes do you want to wear?
 
 /** One message as shown on screen: from you or from Claude, its text, and at most one attachment. */
 export type ChatMessage = {

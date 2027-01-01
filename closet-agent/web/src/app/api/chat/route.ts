@@ -1,4 +1,5 @@
-// POST /api/chat  { messages } -> { text, messages, image? }  (image = a recommended outfit's collage URL)
+// POST /api/chat  { messages } -> { text, messages, image?, choice? }
+// image = a recommended outfit's collage URL; choice = the clothes that match what the user wants to wear, to click one
 // The browser keeps the conversation and sends it back each turn (no server-side session to lose).
 import { withAuth } from "@/lib/auth";
 import type { BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";

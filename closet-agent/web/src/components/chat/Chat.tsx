@@ -26,6 +26,9 @@ export default function Chat() {
             message={m}
             updateReview={(r) => chat.updateReview(i, r)}
             makeCollage={(r) => chat.makeCollage(i, r)}
+            isBusy={chat.isBusy}
+            updateChoice={(c) => chat.updateChoice(i, c)}
+            makeOutfit={(c) => chat.makeOutfit(i, c)}
           />
         ))}
         {chat.status && <div className="px-1 text-sm text-neutral-500">{chat.status}</div>}

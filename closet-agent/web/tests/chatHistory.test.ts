@@ -6,6 +6,7 @@ import {
   clearHistory,
   createChatStore,
   parseSaved,
+  setChoice,
   setPhotoLink,
   setReview,
   STORAGE_KEY,
@@ -99,6 +100,7 @@ describe("createChatStore", () => {
 
 describe("changes", () => {
   const empty = { messages: [], apiMessages: [] };
+  const addedLater = { role: "user" as const, text: "b" };
   it("addError adds a red message", () => {
     expect(addError(new Error("nope"))(empty).messages).toEqual([{ role: "assistant", text: "⚠️ nope", isError: true }]);
   });
@@ -127,6 +129,19 @@ describe("changes", () => {
     expect(next.messages[0].attachment).toEqual({ type: "image", url: "data:small", fullUrl: "/api/drafts/x/photo" });
     expect(next.messages[1]).toBe(h.messages[1]);
     expect(parseSaved(JSON.stringify(next)).messages[0].attachment).toEqual(next.messages[0].attachment);
+  });
+  it("setChoice replaces only that message's choice, and the choice survives saving and loading", () => {
+    const option = { id: 1, itemType: "chore jacket", category: "upper_body", subcategory: "jacket", photoUrl: "/api/photos/1" };
+    const choice = { rows: [{ name: "jacket", options: [option], pickedId: 1 }], mustNot: [], status: "done" as const };
+    const h = { ...empty, messages: [{ role: "assistant" as const, text: "Which one?" }, addedLater] };
+    const next = setChoice(0, choice)(h);
+    expect(next.messages[0]).toEqual({ role: "assistant", text: "Which one?", attachment: { type: "choice", choice } });
+    expect(next.messages[1]).toBe(addedLater);
+    expect(parseSaved(JSON.stringify(next))).toEqual(next);
+
+    // The page was closed while the outfit was being made: that request is gone, so the user can click again.
+    const interrupted = setChoice(0, { ...choice, status: "working" })(h);
+    expect(parseSaved(JSON.stringify(interrupted)).messages[0].attachment).toMatchObject({ choice: { status: "choosing" } });
   });
   it("appendApiMessages keeps earlier ones", () => {
     expect(appendApiMessages([2, 3])({ messages: [], apiMessages: [1] }).apiMessages).toEqual([1, 2, 3]);

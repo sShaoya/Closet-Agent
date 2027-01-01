@@ -6,6 +6,7 @@
 //   ok          (default) sensible answers
 //   not-outfit  the photo is not an outfit
 //   garbage     text that isn't the JSON the app asked for
+//   forget      the outfit leaves out the pieces the user chose
 //   error       HTTP 400
 import fs from "node:fs";
 import http from "node:http";
@@ -62,7 +63,14 @@ function structuredAnswer(props, text) {
     const ids = [...text.matchAll(/Candidate (\d+): (.*)/g)]
       .filter((m) => OUTFIT_TODAY.test(m[2]))
       .map((m) => m[1]);
-    return { item_ids: ids, reason: "Fake Claude: a dress and boots." };
+    const chosen =
+      /which the user chose: (.*?)\. Use every one/.exec(text)?.[1] ?? "";
+    if (mode() !== "forget")
+      ids.push(...[...chosen.matchAll(/(\d+) \(/g)].map((m) => m[1]));
+    return {
+      item_ids: [...new Set(ids)],
+      reason: "Fake Claude: a dress and boots.",
+    };
   }
   throw new Error(
     `fake-claude: no answer for a schema with ${Object.keys(props)}; add one`,
@@ -70,6 +78,29 @@ function structuredAnswer(props, text) {
 }
 
 const NO_TAG = ["leather", "stripes"];
+const TYPES = ["jeans", "pants", "coat", "blazer", "dress"];
+/** "my wool jeans and my boots" as must_have. After "[I chose: #5 …]", "No jeans" keeps that piece, like the real Claude. */
+function want(text, messages) {
+  const named = [...text.matchAll(/\bmy ([a-z -]+?)(?= and my|[,.?]|$)/gi)].map(
+    (m) => {
+      const words = m[1].toLowerCase().split(" ");
+      return {
+        name: m[1],
+        types: words.filter((w) => TYPES.includes(w)),
+        words: words.filter((w) => !TYPES.includes(w)),
+      };
+    },
+  );
+  if (named.length || !/^no /i.test(text)) return named;
+  const note = messages
+    .map((m) => textOf(m.content))
+    .findLast((t) => t.startsWith("[I chose: "));
+  return [...(note ?? "").matchAll(/#(\d+) ([^,\]]+)/g)].map((m) => ({
+    name: m[2],
+    item_id: Number(m[1]),
+  }));
+}
+
 /** "No jeans, no black" as the recommend_outfit input. Reads only this message; not earlier ones like the real Claude. */
 function dontWant(text) {
   const words = [...text.matchAll(/\bno (\w+)/gi)].map((m) =>
@@ -100,13 +131,13 @@ function answer(body) {
             : JSON.stringify(structuredAnswer(props, last)),
       },
     ];
-  if (/wear today|^no /i.test(last))
+  if (/wear today|^no |wear my/i.test(last))
     return [
       {
         type: "tool_use",
         id: "toolu_fake",
         name: "recommend_outfit",
-        input: dontWant(last),
+        input: { must_have: want(last, body.messages), ...dontWant(last) },
       },
     ];
   return [{ type: "text", text: `Fake Claude heard: ${last}` }];

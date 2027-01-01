@@ -35,7 +35,7 @@ This directory is the maintained source for verifying what a Closet Agent user c
 | Stats          | Same steps. Week, Month and Year always have outfits                                                                                                        |
 | Calendar       | 2 outfits today, 1 on the 1st of this month, 1 on Jan 1 and 1 on Dec 31 last year (some fall together). Use these dates in place of 2026-11-14              |
 | Chat           | Every reply is `Fake Claude heard: <message>`. Skip the off-topic step: it tests Claude's judgement                                                         |
-| Recommendation | Always 3 to 9 °C, a midi dress and leather boots. Skip the only-today and scope steps                                                                       |
+| Recommendation | Always 3 to 9 °C, a midi dress and leather boots, plus the pieces you chose. Skip the only-today and scope steps                                            |
 | Outfit photo   | Upload `data/outfit.jpg`. Always a coat and jeans (found) and sneakers (not found). For the reject path, write `not-outfit` to the run's `claude-mode` file |
 
 ## Feature entry contract

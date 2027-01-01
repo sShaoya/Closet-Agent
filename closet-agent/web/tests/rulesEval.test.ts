@@ -1,6 +1,7 @@
 // The scoring of the "don't want" check (lib/rulesEval.ts): no Claude.
 import { describe, expect, it } from "vitest";
 import { isAsExpected } from "@/lib/rulesEval";
+import type { WantedPiece } from "@/lib/types";
 
 const jeans = { types: ["jeans"] };
 const black = { colors: ["black"] };
@@ -42,5 +43,19 @@ describe("isAsExpected", () => {
   it("fails when the tool's input can't be read, also when no tool was expected", () => {
     expect(isAsExpected(null, { mustNot: [] })).toBe(false);
     expect(isAsExpected(null, "no tool")).toBe(false);
+  });
+
+  it("compares the wanted pieces: tags, words in any case, and a chosen piece's number, but not the name", () => {
+    const chore = { name: "chore jacket", types: ["jacket"], colors: ["brown"], words: ["Chore"] };
+    const expected = { mustNot: [], mustHave: [{ name: "any", types: ["jacket"], colors: ["brown"], words: ["chore"] }] };
+    const got = (...mustHave: WantedPiece[]) => ({ mustHave, mustNot: [], noTag: [] });
+    expect(isAsExpected(got(chore), expected)).toBe(true);
+    expect(isAsExpected(got({ ...chore, words: [] }), expected)).toBe(false);
+    expect(isAsExpected(got(), expected)).toBe(false);
+    expect(isAsExpected(got(chore), { mustNot: [] })).toBe(false); // a piece nobody asked for
+
+    const chosen = { mustNot: [], mustHave: [{ name: "any", item_id: 151 }] };
+    expect(isAsExpected(got({ name: "jacket", item_id: 151 }), chosen)).toBe(true);
+    expect(isAsExpected(got({ name: "jacket", item_id: 255 }), chosen)).toBe(false);
   });
 });

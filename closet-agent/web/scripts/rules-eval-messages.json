@@ -1,64 +1,500 @@
 [
-  { "say": "What should I wear today?", "expected": { "mustNot": [] } },
-  { "say": "What should I wear today? No jeans", "expected": { "mustNot": [{ "types": ["jeans"] }] } },
-  { "say": "Outfit for today please, I'm tired of denim", "expected": { "mustNot": [{ "types": ["jeans"] }] } },
-  { "say": "今天穿什么？不要牛仔裤", "expected": { "mustNot": [{ "types": ["jeans"] }] } },
-  { "say": "What should I wear today? No black", "expected": { "mustNot": [{ "colors": ["black"] }] } },
+  {
+    "say": "What should I wear today?",
+    "expected": {
+      "mustNot": []
+    }
+  },
+  {
+    "say": "What should I wear today? No jeans",
+    "expected": {
+      "mustNot": [
+        {
+          "types": ["jeans"]
+        }
+      ]
+    }
+  },
+  {
+    "say": "Outfit for today please, I'm tired of denim",
+    "expected": {
+      "mustNot": [
+        {
+          "types": ["jeans"]
+        }
+      ]
+    }
+  },
+  {
+    "say": "今天穿什么？不要牛仔裤",
+    "expected": {
+      "mustNot": [
+        {
+          "types": ["jeans"]
+        }
+      ]
+    }
+  },
+  {
+    "say": "What should I wear today? No black",
+    "expected": {
+      "mustNot": [
+        {
+          "colors": ["black"]
+        }
+      ]
+    }
+  },
   {
     "say": "What should I wear today? No jeans and no black",
-    "expected": { "mustNot": [{ "types": ["jeans"] }, { "colors": ["black"] }] }
+    "expected": {
+      "mustNot": [
+        {
+          "types": ["jeans"]
+        },
+        {
+          "colors": ["black"]
+        }
+      ]
+    }
   },
-  { "say": "What should I wear today? No black jeans", "expected": { "mustNot": [{ "types": ["jeans"], "colors": ["black"] }] } },
+  {
+    "say": "What should I wear today? No black jeans",
+    "expected": {
+      "mustNot": [
+        {
+          "types": ["jeans"],
+          "colors": ["black"]
+        }
+      ]
+    }
+  },
   {
     "say": "What should I wear today? Not the blue jacket",
     "expected": {
-      "mustNot": [{ "types": ["jacket", "down", "raincoat", "fleece"], "colors": ["blue"] }],
+      "mustNot": [
+        {
+          "types": ["jacket", "down", "raincoat", "fleece"],
+          "colors": ["blue"]
+        }
+      ],
       "optionalTypes": ["blazer"]
     }
   },
-  { "say": "What should I wear today? No skirts or dresses", "expected": { "mustNot": [{ "types": ["skirts", "dress"] }] } },
-  { "say": "What should I wear today? Nothing patterned", "expected": { "mustNot": [{ "pattern": "patterned" }] } },
-  { "say": "What should I wear today? No navy", "expected": { "mustNot": [], "hasNoTag": true } },
-  { "say": "What should I wear today? No leather", "expected": { "mustNot": [], "hasNoTag": true } },
+  {
+    "say": "What should I wear today? No skirts or dresses",
+    "expected": {
+      "mustNot": [
+        {
+          "types": ["skirts", "dress"]
+        }
+      ]
+    }
+  },
+  {
+    "say": "What should I wear today? Nothing patterned",
+    "expected": {
+      "mustNot": [
+        {
+          "pattern": "patterned"
+        }
+      ]
+    }
+  },
+  {
+    "say": "What should I wear today? No navy",
+    "expected": {
+      "mustNot": [],
+      "hasNoTag": true
+    }
+  },
+  {
+    "say": "What should I wear today? No leather",
+    "expected": {
+      "mustNot": [],
+      "hasNoTag": true
+    }
+  },
   {
     "say": "What should I wear today? No jeans, no leather",
-    "expected": { "mustNot": [{ "types": ["jeans"] }], "hasNoTag": true }
+    "expected": {
+      "mustNot": [
+        {
+          "types": ["jeans"]
+        }
+      ],
+      "hasNoTag": true
+    }
   },
-  { "say": "What should I wear today? No stripes", "expected": { "mustNot": [], "hasNoTag": true } },
-  { "say": "Something cosy for today, but no jeans", "expected": { "mustNot": [{ "types": ["jeans"] }] } },
   {
-    "before": [{ "say": "What should I wear today? No jeans", "mustNot": [{ "types": ["jeans"] }] }],
-    "say": "No black",
-    "expected": { "mustNot": [{ "types": ["jeans"] }, { "colors": ["black"] }] }
+    "say": "What should I wear today? No stripes",
+    "expected": {
+      "mustNot": [],
+      "hasNoTag": true
+    }
   },
   {
-    "before": [{ "say": "What should I wear today? No jeans", "mustNot": [{ "types": ["jeans"] }] }],
-    "say": "Good morning! What should I wear today?",
-    "expected": { "mustNot": [] }
+    "say": "Something cosy for today, but no jeans",
+    "expected": {
+      "mustNot": [
+        {
+          "types": ["jeans"]
+        }
+      ]
+    }
   },
   {
     "before": [
-      { "say": "What should I wear today? No jeans, no black", "mustNot": [{ "types": ["jeans"] }, { "colors": ["black"] }] }
+      {
+        "say": "What should I wear today? No jeans",
+        "mustNot": [
+          {
+            "types": ["jeans"]
+          }
+        ]
+      }
     ],
-    "say": "Actually, jeans are fine",
-    "expected": { "mustNot": [{ "colors": ["black"] }] }
+    "say": "No black",
+    "expected": {
+      "mustNot": [
+        {
+          "types": ["jeans"]
+        },
+        {
+          "colors": ["black"]
+        }
+      ]
+    }
   },
   {
-    "before": [{ "say": "What should I wear today? No jeans", "mustNot": [{ "types": ["jeans"] }] }],
+    "before": [
+      {
+        "say": "What should I wear today? No jeans",
+        "mustNot": [
+          {
+            "types": ["jeans"]
+          }
+        ]
+      }
+    ],
+    "say": "Good morning! What should I wear today?",
+    "expected": {
+      "mustNot": []
+    }
+  },
+  {
+    "before": [
+      {
+        "say": "What should I wear today? No jeans, no black",
+        "mustNot": [
+          {
+            "types": ["jeans"]
+          },
+          {
+            "colors": ["black"]
+          }
+        ]
+      }
+    ],
+    "say": "Actually, jeans are fine",
+    "expected": {
+      "mustNot": [
+        {
+          "colors": ["black"]
+        }
+      ]
+    }
+  },
+  {
+    "before": [
+      {
+        "say": "What should I wear today? No jeans",
+        "mustNot": [
+          {
+            "types": ["jeans"]
+          }
+        ]
+      }
+    ],
     "say": "Show me another one",
-    "expected": { "mustNot": [{ "types": ["jeans"] }] }
+    "expected": {
+      "mustNot": [
+        {
+          "types": ["jeans"]
+        }
+      ]
+    }
   },
   {
     "before": [
       {
         "say": "What should I wear today? No jeans, no leather",
-        "mustNot": [{ "types": ["jeans"] }],
+        "mustNot": [
+          {
+            "types": ["jeans"]
+          }
+        ],
         "noTag": ["leather"],
         "reply": "I have no tag for \"leather\", so I can't leave it out. I can leave out a type, a color or a pattern."
       }
     ],
     "say": "No black",
-    "expected": { "mustNot": [{ "types": ["jeans"] }, { "colors": ["black"] }] }
+    "expected": {
+      "mustNot": [
+        {
+          "types": ["jeans"]
+        },
+        {
+          "colors": ["black"]
+        }
+      ]
+    }
   },
-  { "say": "What should I wear tomorrow? No jeans", "expected": "no tool" }
+  {
+    "say": "What should I wear tomorrow? No jeans",
+    "expected": "no tool"
+  },
+  {
+    "say": "I want to wear my brown chore jacket today",
+    "expected": {
+      "mustHave": [
+        {
+          "name": "brown jacket",
+          "types": ["jacket", "down", "raincoat", "fleece"],
+          "colors": ["brown"],
+          "words": ["chore"]
+        }
+      ],
+      "mustNot": [],
+      "optionalTypes": ["blazer", "coat", "running_shoes", "vest"]
+    }
+  },
+  {
+    "say": "Style my brown jacket",
+    "expected": {
+      "mustHave": [
+        {
+          "name": "brown jacket",
+          "types": ["jacket", "down", "raincoat", "fleece"],
+          "colors": ["brown"]
+        }
+      ],
+      "mustNot": [],
+      "optionalTypes": ["blazer", "coat", "running_shoes", "vest"]
+    }
+  },
+  {
+    "say": "我想穿棕色夹克",
+    "expected": {
+      "mustHave": [
+        {
+          "name": "brown jacket",
+          "types": ["jacket", "down", "raincoat", "fleece"],
+          "colors": ["brown"]
+        }
+      ],
+      "mustNot": [],
+      "optionalTypes": ["blazer", "coat", "running_shoes", "vest"]
+    }
+  },
+  {
+    "say": "What should I wear today? I want my brown jacket and white sneakers",
+    "expected": {
+      "mustHave": [
+        {
+          "name": "brown jacket",
+          "types": ["jacket", "down", "raincoat", "fleece"],
+          "colors": ["brown"]
+        },
+        {
+          "name": "white sneakers",
+          "types": ["sneaker"],
+          "colors": ["white"]
+        }
+      ],
+      "mustNot": [],
+      "optionalTypes": ["blazer", "coat", "running_shoes", "vest"]
+    }
+  },
+  {
+    "say": "I want something red today",
+    "expected": {
+      "mustHave": [
+        {
+          "name": "something red",
+          "colors": ["red"]
+        }
+      ],
+      "mustNot": [],
+      "optionalTypes": ["blazer", "coat", "running_shoes", "vest"]
+    }
+  },
+  {
+    "say": "I want to wear my black jacket, but no other black",
+    "expected": {
+      "mustHave": [
+        {
+          "name": "black jacket",
+          "types": ["jacket", "down", "raincoat", "fleece"],
+          "colors": ["black"]
+        }
+      ],
+      "mustNot": [
+        {
+          "colors": ["black"]
+        }
+      ],
+      "optionalTypes": ["blazer", "coat", "running_shoes", "vest"]
+    }
+  },
+  {
+    "say": "I want to wear my brown leather jacket",
+    "expected": {
+      "mustHave": [
+        {
+          "name": "brown jacket",
+          "types": ["jacket", "down", "raincoat", "fleece"],
+          "colors": ["brown"],
+          "words": ["leather"]
+        }
+      ],
+      "mustNot": [],
+      "optionalTypes": ["blazer", "coat", "running_shoes", "vest"]
+    }
+  },
+  {
+    "before": [
+      {
+        "say": "I want to wear my brown jacket",
+        "mustHave": [
+          {
+            "name": "brown jacket",
+            "types": ["jacket", "down", "raincoat", "fleece"],
+            "colors": ["brown"]
+          }
+        ],
+        "mustNot": [],
+        "chose": "[I chose: #151 workwear zip-front chore jacket with collar]"
+      }
+    ],
+    "say": "No jeans",
+    "expected": {
+      "mustHave": [
+        {
+          "name": "chore jacket",
+          "item_id": 151
+        }
+      ],
+      "mustNot": [
+        {
+          "types": ["jeans"]
+        }
+      ],
+      "optionalTypes": ["blazer", "coat", "running_shoes", "vest"]
+    }
+  },
+  {
+    "before": [
+      {
+        "say": "I want to wear my brown jacket",
+        "mustHave": [
+          {
+            "name": "brown jacket",
+            "types": ["jacket", "down", "raincoat", "fleece"],
+            "colors": ["brown"]
+          }
+        ],
+        "mustNot": [],
+        "chose": "[I chose: #151 workwear zip-front chore jacket with collar]"
+      }
+    ],
+    "say": "Good morning! What should I wear today?",
+    "expected": {
+      "mustHave": [],
+      "mustNot": [],
+      "optionalTypes": ["blazer", "coat", "running_shoes", "vest"]
+    }
+  },
+  {
+    "before": [
+      {
+        "say": "I want to wear my brown jacket",
+        "mustHave": [
+          {
+            "name": "brown jacket",
+            "types": ["jacket", "down", "raincoat", "fleece"],
+            "colors": ["brown"]
+          }
+        ],
+        "mustNot": [],
+        "chose": "[I chose: #151 workwear zip-front chore jacket with collar]"
+      }
+    ],
+    "say": "And my white sneakers",
+    "expected": {
+      "mustHave": [
+        {
+          "name": "chore jacket",
+          "item_id": 151
+        },
+        {
+          "name": "white sneakers",
+          "types": ["sneaker"],
+          "colors": ["white"]
+        }
+      ],
+      "mustNot": [],
+      "optionalTypes": ["blazer", "coat", "running_shoes", "vest"]
+    }
+  },
+  {
+    "before": [
+      {
+        "say": "I want to wear my brown jacket",
+        "mustHave": [
+          {
+            "name": "brown jacket",
+            "types": ["jacket", "down", "raincoat", "fleece"],
+            "colors": ["brown"]
+          }
+        ],
+        "mustNot": [],
+        "chose": "[I chose: #151 workwear zip-front chore jacket with collar]"
+      }
+    ],
+    "say": "Actually, without the jacket",
+    "expected": {
+      "mustHave": [],
+      "mustNot": [],
+      "optionalTypes": ["blazer", "coat", "running_shoes", "vest"]
+    }
+  },
+  {
+    "before": [
+      {
+        "say": "I want to wear my brown jacket",
+        "mustHave": [
+          {
+            "name": "brown jacket",
+            "types": ["jacket", "down", "raincoat", "fleece"],
+            "colors": ["brown"]
+          }
+        ],
+        "mustNot": [],
+        "chose": "[I chose: #151 workwear zip-front chore jacket with collar]"
+      }
+    ],
+    "say": "The other brown jacket please",
+    "expected": {
+      "mustHave": [
+        {
+          "name": "brown jacket",
+          "types": ["jacket", "down", "raincoat", "fleece"],
+          "colors": ["brown"]
+        }
+      ],
+      "mustNot": [],
+      "optionalTypes": ["blazer", "coat", "running_shoes", "vest"]
+    }
+  }
 ]

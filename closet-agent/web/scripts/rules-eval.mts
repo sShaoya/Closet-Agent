@@ -1,6 +1,6 @@
-// Does Claude understand what the user doesn't want to wear? Sends each message of rules-eval-messages.json to the real
+// Does Claude understand what the user wants and doesn't want to wear? Sends each message of rules-eval-messages.json to the real
 // chat step (the app's own prompt and tool) and compares the tool input with the expected rules.
-// Claude calls: 1 per message (21). It stops there: no recommendation is made, and no wardrobe or cloud data is read.
+// Claude calls: 1 per message (33). It stops there: no recommendation is made, and no wardrobe or cloud data is read.
 // Run from web/:
 //   node --import ./scripts/app-imports.mts scripts/rules-eval.mts            # lists the messages: 0 calls
 //   node --import ./scripts/app-imports.mts scripts/rules-eval.mts --run      # calls Claude
@@ -9,10 +9,11 @@ import path from "node:path";
 import { parseArgs, parseEnv } from "node:util";
 import type { BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { type Expected, isAsExpected } from "@/lib/rulesEval";
-import type { ItemRule } from "@/lib/types";
+import type { ItemRule, WantedPiece } from "@/lib/types";
 
 type Message = {
-  before?: { say: string; mustNot: ItemRule[]; noTag?: string[]; reply?: string }[];
+  // `chose` = the note the app adds after the user clicked a piece and got an outfit
+  before?: { say: string; mustHave?: WantedPiece[]; chose?: string; mustNot: ItemRule[]; noTag?: string[]; reply?: string }[];
   say: string;
   expected: Expected;
 };
@@ -27,12 +28,19 @@ function conversation({ before = [], say }: Message): BetaMessageParam[] {
     const id = `toolu_before_${i}`;
     const outfit =
       turn.reply ?? "Today in Vancouver it feels like 3 to 9 °C.\n\nWarm layers.\n\n- grey sweater\n- wool pants\n- boots";
-    const input = { must_not: turn.mustNot, no_tag: turn.noTag ?? [] };
+    const reply = turn.chose ? "Which one?" : outfit;
+    const input = { must_have: turn.mustHave ?? [], must_not: turn.mustNot, no_tag: turn.noTag ?? [] };
     return [
       { role: "user", content: turn.say },
       { role: "assistant", content: [{ type: "tool_use", id, name: "recommend_outfit", input }] },
-      { role: "user", content: [{ type: "tool_result", tool_use_id: id, content: outfit }] },
-      { role: "assistant", content: outfit },
+      { role: "user", content: [{ type: "tool_result", tool_use_id: id, content: reply }] },
+      { role: "assistant", content: reply },
+      ...(turn.chose
+        ? [
+            { role: "user" as const, content: turn.chose },
+            { role: "assistant" as const, content: outfit },
+          ]
+        : []),
     ];
   });
   return [...earlier, { role: "user", content: say }];

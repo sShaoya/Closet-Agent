@@ -14,7 +14,7 @@ process.env.CLOSET_DATA_DIR = dir; // read when lib/paths loads, so import after
 process.env.CLOSET_CACHE_DIR = path.join(dir, ".cache");
 const { askJson } = await import("@/lib/llm/client");
 const { recentSince, recommendOutfit } = await import("@/lib/recommend");
-const { getItem } = await import("@/lib/db/items");
+const { getItem, listItems } = await import("@/lib/db/items");
 const ask = vi.mocked(askJson);
 
 const NOW = new Date(2026, 11, 9, 8, 0); // 2026-12-09, 8 am
@@ -190,5 +190,72 @@ describe("recommendOutfit", () => {
       .mockResolvedValueOnce({ item_ids: [dress].map(String), reason: "No shoes." });
     const afterCall3 = await recommendOutfit({ now: NOW, fetchFn: weatherOk, mustNot });
     expect(afterCall3).toEqual({ text: `No jeans.\n\n${INCOMPLETE}` });
+  });
+});
+
+describe("recommendOutfit with pieces the user chose", () => {
+  const TODAY = "Today in Vancouver it feels like 3 to 9 °C.";
+  const choose = async (...ids: number[]) => (await listItems()).filter((i) => ids.includes(i.id));
+  /** Claude's answers, in order: the candidates, then one outfit per try. */
+  function claudeAnswers(candidates: number[], ...outfits: number[][]) {
+    ask.mockResolvedValueOnce({ candidate_ids: candidates.map(String) });
+    for (const ids of outfits) ask.mockResolvedValueOnce({ item_ids: ids.map(String), reason: "Nice." });
+  }
+  const sentIn = (call: number) => JSON.stringify(ask.mock.calls[call][0].filter((b) => b.type === "text"));
+
+  it("offers the chosen piece in the last step even if Claude dropped it, and names it first in the reply", async () => {
+    claudeAnswers([jeans, boots], [shirt, jeans, boots]);
+    const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk, mustHave: await choose(shirt) });
+    expect(sentIn(1)).toContain(`Candidate ${shirt}: white shirt`);
+    expect(result.text).toBe(`With your white shirt.\n\n${TODAY}\n\nNice.\n\n- white shirt\n- blue jeans\n- brown boots`);
+    expect(result.image).toBeDefined();
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks Claude once more when it forgot the piece, and shows the second outfit", async () => {
+    claudeAnswers([tee, jeans, boots], [tee, jeans, boots], [shirt, jeans, boots]);
+    const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk, mustHave: await choose(shirt) });
+    expect(ask).toHaveBeenCalledTimes(3);
+    expect(sentIn(2)).toContain(`Your last answer left out ${shirt} (white shirt)`);
+    expect(result.text).toContain("- white shirt");
+    expect(result.text).not.toContain("- striped tee");
+  });
+
+  it("shows no outfit when Claude forgot one of the pieces twice, and doesn't ask a third time", async () => {
+    claudeAnswers([jeans], [tee, jeans, boots], [shirt, jeans, sneakers]);
+    const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk, mustHave: await choose(shirt, boots) });
+    expect(result).toEqual({ text: "I couldn't make an outfit with your white shirt and brown boots. Please try again." });
+    expect(ask).toHaveBeenCalledTimes(3);
+    expect(recommendationFiles()).toEqual([]);
+  });
+
+  it("doesn't ask again when the piece is there but the outfit is incomplete", async () => {
+    claudeAnswers([jeans, boots], [shirt, jeans]);
+    const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk, mustHave: await choose(shirt) });
+    expect(result).toEqual({ text: `With your white shirt.\n\n${INCOMPLETE}` });
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+
+  it("uses a chosen piece worn yesterday, but no other piece from yesterday", async () => {
+    await wear("2026-12-08", shirt, sneakers);
+    claudeAnswers([jeans, boots], [shirt, jeans, boots]);
+    const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk, mustHave: await choose(shirt) });
+    expect(sentIn(0)).not.toContain(`#${sneakers} `);
+    expect(result.text).toContain("- white shirt");
+  });
+
+  it("counts a chosen pair of shoes worn yesterday when all other shoes were worn too", async () => {
+    await wear("2026-12-08", boots, sneakers);
+    claudeAnswers([shirt, jeans], [shirt, jeans, boots]);
+    const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk, mustHave: await choose(boots) });
+    expect(result.text).toContain("- brown boots");
+  });
+
+  it("keeps a chosen piece that a rule would remove, and applies the rule to everything else", async () => {
+    claudeAnswers([jeans, boots], [shirt, jeans, boots]); // shirt and tee have the same type
+    const mustNot = [{ types: ["shirt"] }];
+    const result = await recommendOutfit({ now: NOW, fetchFn: weatherOk, mustHave: await choose(shirt), mustNot });
+    expect(sentIn(0)).not.toContain(`#${tee} `);
+    expect(result.text.startsWith(`With your white shirt. No shirt.\n\n${TODAY}`)).toBe(true);
   });
 });

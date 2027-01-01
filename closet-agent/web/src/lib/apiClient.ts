@@ -1,6 +1,7 @@
 // The browser's calls to our API routes. Each returns plain data or throws an Error with a message fit to show.
 import { confirmedItemIds, newReview } from "@/lib/review";
-import type { AnalyzeResponse, FinalizeResponse, Review } from "@/lib/types";
+import { chosenItems } from "@/lib/pieceChoice";
+import type { AnalyzeResponse, FinalizeResponse, PieceChoice, Review } from "@/lib/types";
 
 async function post<T>(url: string, body: unknown, fetchFn: typeof fetch): Promise<T> {
   const res = await fetchFn(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -11,11 +12,17 @@ async function post<T>(url: string, body: unknown, fetchFn: typeof fetch): Promi
 
 /** A normal chat turn. `messages` is the full API conversation so far. */
 export async function sendMessage(messages: unknown[], text: string, fetchFn: typeof fetch = fetch) {
-  return post<{ text: string; messages: unknown[]; image?: string }>(
+  return post<{ text: string; messages: unknown[]; image?: string; choice?: PieceChoice }>(
     "/api/chat",
     { messages: [...messages, { role: "user", content: text }] },
     fetchFn,
   );
+}
+
+/** Today's outfit around the chosen pieces. No image = no outfit; `text` says why. */
+export async function startOutfit(choice: PieceChoice, fetchFn: typeof fetch = fetch) {
+  const itemIds = chosenItems(choice).map((i) => i.id);
+  return post<{ text: string; image?: string }>("/api/recommendations", { itemIds, mustNot: choice.mustNot }, fetchFn);
 }
 
 /** Step 1 of an outfit: check the photo and get the pieces to review (no review = not an outfit photo). */

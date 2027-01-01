@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { analyzeOutfitPhoto, finalizeOutfit, sendMessage } from "@/lib/apiClient";
+import { analyzeOutfitPhoto, finalizeOutfit, sendMessage, startOutfit } from "@/lib/apiClient";
 import { newReview } from "@/lib/review";
 
 const fetchReturning = (body: unknown, status = 200) => vi.fn<typeof fetch>(async () => Response.json(body, { status }));
@@ -18,6 +18,12 @@ describe("sendMessage", () => {
   it("passes on a recommended outfit's collage URL", async () => {
     const f = fetchReturning({ text: "Wear this", messages: [], image: "/api/recommendations/2026-12-09-0123abcd.jpg" });
     expect((await sendMessage([], "what should I wear today?", f)).image).toBe("/api/recommendations/2026-12-09-0123abcd.jpg");
+  });
+  it("passes on the clothes to choose from", async () => {
+    const choice = { rows: [], mustNot: [], status: "choosing" };
+    expect((await sendMessage([], "my jacket", fetchReturning({ text: "Which one?", messages: [], choice }))).choice).toEqual(
+      choice,
+    );
   });
   it("throws the server's error message", async () => {
     await expect(sendMessage([], "x", fetchReturning({ error: "Claude API error" }, 502))).rejects.toThrow("Claude API error");
@@ -58,5 +64,19 @@ describe("finalizeOutfit", () => {
     await expect(finalizeOutfit(review, "2026-11-16", fetchReturning({ isSaved: false, text: "expired" }))).rejects.toThrow(
       "expired",
     );
+  });
+});
+
+describe("startOutfit", () => {
+  const option = { id: 7, itemType: "chore jacket", category: "upper_body", subcategory: "jacket", photoUrl: "/api/photos/7" };
+  const mustNot = [{ types: ["jeans"] }];
+  const choice = { rows: [{ name: "jacket", options: [option], pickedId: 7 }], mustNot, status: "working" as const };
+
+  it("sends the chosen ids with the rules and returns the outfit", async () => {
+    const f = fetchReturning({ text: "With your chore jacket.", image: "/api/recommendations/x.jpg" });
+    expect(await startOutfit(choice, f)).toEqual({ text: "With your chore jacket.", image: "/api/recommendations/x.jpg" });
+    const [url, init] = f.mock.calls[0];
+    expect(url).toBe("/api/recommendations");
+    expect(JSON.parse(init!.body as string)).toEqual({ itemIds: [7], mustNot });
   });
 });

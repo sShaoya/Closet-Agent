@@ -3,7 +3,7 @@
 import type { Item, ItemRule } from "@/lib/types";
 
 /** Every part of the rule matches. A colour matches any of the item's colours, not only the main one. */
-function matches(item: Item, rule: ItemRule): boolean {
+export function matches(item: Item, rule: ItemRule): boolean {
   if (rule.types?.length && !rule.types.includes(item.subcategory)) return false;
   if (rule.colors?.length && !rule.colors.some((c) => item.tags.colors.includes(c))) return false;
   if (rule.pattern && rule.pattern !== item.tags.pattern) return false;
@@ -17,9 +17,12 @@ export const isEmptyRule = (rule: ItemRule): boolean => !rule.types?.length && !
 export const removeMatching = (items: Item[], rules: ItemRule[]): Item[] =>
   items.filter((item) => !rules.some((rule) => matches(item, rule)));
 
+const list = (words: string[], last: string) =>
+  words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} ${last} ${words.at(-1)}`;
 /** "jacket, down or fleece" */
-export const orList = (words: string[]): string =>
-  words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
+export const orList = (words: string[]): string => list(words, "or");
+/** "white shirt, blue jeans and brown boots" */
+export const andList = (words: string[]): string => list(words, "and");
 
 /** The rules as the reply shows them, from the tags the code really used: "No jeans, no black." ("" without rules). */
 export function rulesText(rules: ItemRule[]): string {

@@ -1,7 +1,7 @@
 // What the user doesn't want to wear (lib/itemRules.ts): removing the matching items, and the rules as text.
 import { describe, expect, it } from "vitest";
 import { makeItem } from "./helpers/tempData";
-import { removeMatching, rulesText } from "@/lib/itemRules";
+import { andList, orList, removeMatching, rulesText } from "@/lib/itemRules";
 import type { ItemRule } from "@/lib/types";
 
 const item = (id: number, subcategory: string, colors: string[], pattern = "solid") =>
@@ -60,5 +60,13 @@ describe("rulesText", () => {
     [[{ pattern: "patterned", types: ["shirts"] }], "No patterned shirts."],
   ])("%j -> %s", (rules, text) => {
     expect(rulesText(rules)).toBe(text);
+  });
+});
+
+describe("orList and andList", () => {
+  it("join words as in a sentence", () => {
+    expect(orList(["jacket", "down", "fleece"])).toBe("jacket, down or fleece");
+    expect(andList(["white shirt", "blue jeans", "boots"])).toBe("white shirt, blue jeans and boots");
+    expect(andList(["white shirt"])).toBe("white shirt");
   });
 });

@@ -4,7 +4,7 @@
 // - `apiMessages`: what Claude gets next turn (plain text; photos summarised, errors left out)
 // A tiny store (read by components/chat/useChatHistory.ts with useSyncExternalStore): every change is saved
 // right away, so no effect is needed to keep localStorage in sync.
-import type { Attachment, ChatMessage, Review, ReviewRow } from "@/lib/types";
+import type { Attachment, ChatMessage, PieceChoice, Review, ReviewRow } from "@/lib/types";
 
 export type ChatHistory = { messages: ChatMessage[]; apiMessages: unknown[] };
 type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
@@ -39,12 +39,17 @@ export function parseSaved(json: string | null): ChatHistory {
 }
 
 function upgradeMessage({ error, image, collageUrl, review, ...m }: SavedMessage): ChatMessage {
-  const attachment = m.attachment ?? oldAttachment(image ?? collageUrl, review);
+  const attachment = resumed(m.attachment) ?? oldAttachment(image ?? collageUrl, review);
   return {
     ...m,
     ...(error !== undefined && m.isError === undefined ? { isError: error } : {}),
     ...(attachment ? { attachment } : {}),
   };
+}
+
+/** A page closed while an outfit was being made lost that request: let the user click again. */
+function resumed(a: Attachment | undefined): Attachment | undefined {
+  return a?.type === "choice" && a.choice.status === "working" ? { ...a, choice: { ...a.choice, status: "choosing" } } : a;
 }
 
 function oldAttachment(imageUrl: string | undefined, review: SavedReview | undefined): Attachment | undefined {
@@ -81,13 +86,15 @@ export const addMessage = (m: ChatMessage) => (h: ChatHistory) => ({ ...h, messa
 export const addError = (e: unknown) =>
   addMessage({ role: "assistant", text: `⚠️ ${e instanceof Error ? e.message : String(e)}`, isError: true });
 
+const setAttachment =
+  (index: number, attachment: Attachment) =>
+  (h: ChatHistory): ChatHistory => ({ ...h, messages: h.messages.map((m, i) => (i === index ? { ...m, attachment } : m)) });
+
 /** Replace the review card attached to message number `index`. */
-export const setReview =
-  (index: number, review: Review) =>
-  (h: ChatHistory): ChatHistory => ({
-    ...h,
-    messages: h.messages.map((m, i) => (i === index ? { ...m, attachment: { type: "review", review } } : m)),
-  });
+export const setReview = (index: number, review: Review) => setAttachment(index, { type: "review", review });
+
+/** Replace the clothes to choose from in message number `index`. */
+export const setChoice = (index: number, choice: PieceChoice) => setAttachment(index, { type: "choice", choice });
 
 /** Link the photo in message number `index` to its full-size copy (`fullUrl`). */
 export const setPhotoLink =

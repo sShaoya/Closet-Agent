@@ -62,9 +62,10 @@ export default function ChatInput({
           <button
             type="button"
             onClick={handleStartNewChat}
+            disabled={isBusy} // a reply on its way would land in the new chat
             title="New chat"
             aria-label="New chat"
-            className="rounded-full p-2 text-neutral-500 hover:bg-neutral-100"
+            className="rounded-full p-2 text-neutral-500 hover:bg-neutral-100 disabled:opacity-40"
           >
             <RotateCcw size={20} />
           </button>
