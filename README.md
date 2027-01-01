@@ -68,12 +68,13 @@ several of them near-twins.
 Sending every wardrobe photo with every request would be slow and expensive, so the work is split into steps:
 
 ```mermaid
-flowchart LR
-    Photo[Outfit photo] --> See["1. Claude lists<br/>the worn pieces"]
-    See --> Narrow["2. Code picks up to 16<br/>look-alikes per piece"]
-    Narrow --> Match["3. Claude compares photos:<br/>which one is it, or none?"]
-    Match --> Review[4. I review]
-    Review --> Save[5. Collage and save]
+%%{init: {"flowchart": {"wrappingWidth": 600, "rankSpacing": 25}}}%%
+flowchart TB
+    Photo[Outfit photo] --> See["1. Claude lists the worn pieces"]
+    See --> Narrow["2. Code picks up to 16 look-alikes per piece"]
+    Narrow --> Match["3. Claude compares photos: which one is it, or none?"]
+    Match --> Review["4. I review"]
+    Review --> Save["5. Collage and save"]
 ```
 
 Only steps 1 and 3 call Claude: one call for the photo, then at most one per piece, in parallel. Step 2 is plain code,
@@ -85,11 +86,12 @@ photo to the person.
 The chat is an agent with one tool, `recommend_outfit`. For "What should I wear today? No jeans.":
 
 ```mermaid
-flowchart LR
-    Ask[My message] --> Read["1. Claude calls the tool<br/>with my rule: no jeans"]
-    Read --> Filter["2. Code gets the weather,<br/>removes jeans and<br/>recently worn clothes"]
-    Filter --> Short["3. Claude picks up to 16<br/>candidates from a text list"]
-    Short --> Pick["4. Claude picks the outfit<br/>from their photos"]
+%%{init: {"flowchart": {"wrappingWidth": 600, "rankSpacing": 25}}}%%
+flowchart TB
+    Ask["My message"] --> Read["1. Claude calls the tool with my rule: no jeans"]
+    Read --> Filter["2. Code gets the weather, removes jeans and recently worn clothes"]
+    Filter --> Short["3. Claude picks up to 16 candidates from a text list"]
+    Short --> Pick["4. Claude picks the outfit from their photos"]
     Pick --> Show["5. Code makes the collage"]
 ```
 
@@ -182,11 +184,12 @@ I built this project to learn how to design AI systems, working with Claude Code
 decisions; the agent writes most of the code. This is the process for a new feature:
 
 ```mermaid
-flowchart LR
-    Design["1. Design<br/>I choose between options"] --> Spec["2. Spec and test plan<br/>I approve"]
-    Spec --> Build["3. Build<br/>agent, tests first"]
-    Build --> Review["4. Review<br/>second agent + checks"]
-    Review --> Learn["5. Learn<br/>I explain it back"]
+%%{init: {"flowchart": {"wrappingWidth": 600, "rankSpacing": 25}}}%%
+flowchart TB
+    Design["1. Design: I choose between options"] --> Spec["2. Spec and test plan: I approve"]
+    Spec --> Build["3. Build: the agent writes tests first, then code"]
+    Build --> Review["4. Review: a second agent, plus automatic checks"]
+    Review --> Learn["5. Learn: I explain it back"]
 ```
 
 I choose the design and approve the test plan before any code is written. The agent builds with tests first, and a second

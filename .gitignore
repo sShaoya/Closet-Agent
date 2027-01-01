@@ -7,3 +7,6 @@
 # local backups and build state
 *.bak-*
 *.tsbuildinfo
+
+# my private learning notes
+learning.md
