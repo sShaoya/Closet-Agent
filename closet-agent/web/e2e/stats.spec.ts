@@ -62,7 +62,7 @@ test("Year with outfits: top 5 match the saved outfits; last year's outfit is le
   await page.goto("/stats?period=year");
   await expect(periodButton(page, "Year")).toHaveClass(HIGHLIGHT);
   await expectPeriod(page, "year");
-  await expect(section(page, "Most worn")).not.toContainText("navy blazer"); // worn only last Dec 31
+  await expect(section(page, "Most worn")).not.toContainText("navy blazer"); // worn only last Dec 24
 });
 
 test("Unknown period in the address: Week is shown and selected", async ({ page }) => {
@@ -81,7 +81,7 @@ test("More than 5 not worn: Least worn says how many more", async ({ page }) => 
 });
 
 test("Open a row: it shows rank, photo, name, subcategory, all-time last worn and count", async ({ page }) => {
-  // The blazer was worn only last Dec 31: 0× this week, but its row still shows that all-time date.
+  // The blazer was worn only last Dec 24: 0× this week, but its row still shows that all-time date.
   await page.goto("/stats");
   const row = section(page, "Least worn").getByRole("link").filter({ hasText: "navy blazer" });
   await expect(row).toContainText(`Blazer · last worn ${shortDate(LAST_YEAR)}`);

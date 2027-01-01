@@ -21,18 +21,22 @@ export const ITEMS: { category: string; subcategory: string; itemType: string; c
   { category: "shoes", subcategory: "shoes", itemType: "canvas sneakers", color: "#dc2626" },
   { category: "shoes", subcategory: "shoes", itemType: "leather boots", color: "#78350f" },
   { category: "accessories", subcategory: "bags", itemType: "shoulder bag", color: "#a16207" },
+  { category: "shoes", subcategory: "shoes", itemType: "loafers", color: "#57534e" },
+  { category: "shoes", subcategory: "shoes", itemType: "running shoes", color: "#0d9488" },
 ];
 
 const now = new Date();
 export const TODAY = ymd(now);
 const FIRST_OF_MONTH = ymd(new Date(now.getFullYear(), now.getMonth(), 1));
 const FIRST_OF_YEAR = ymd(new Date(now.getFullYear(), 0, 1));
-export const LAST_YEAR = ymd(new Date(now.getFullYear() - 1, 11, 31));
+// Not Dec 31: the week of Jan 1 can start as early as Dec 26.
+export const LAST_YEAR = ymd(new Date(now.getFullYear() - 1, 11, 24));
 
 // Two outfits today (the t-shirt is in both: one day, counted once). The 1st of the month is in Month but not in
-// Week (unless this week contains the 1st); Jan 1 only in Year; Dec 31 last year in no period.
-// "black jeans", "midi dress" and "leather boots" are never worn: the Wardrobe shows both "Worn …" and "Not worn yet",
-// and Week has more than 5 items not worn, so Stats shows "…and N more".
+// Week (unless this week contains the 1st); Jan 1 is in Year, and in Week only during its own week; Dec 24 last year
+// is in no period. "black jeans", "midi dress", "leather boots", "loafers" and "running shoes" are never worn: the
+// Wardrobe shows both "Worn …" and "Not worn yet", and Week always has more than 5 items not worn, so Stats shows
+// "…and N more" (tests/e2eFixtures.test.ts checks the days around the new year).
 export const OUTFITS: { wornOn: string; items: string[] }[] = [
   { wornOn: TODAY, items: ["straight-leg jeans", "white t-shirt", "canvas sneakers"] },
   { wornOn: TODAY, items: ["white t-shirt", "wool coat"] },

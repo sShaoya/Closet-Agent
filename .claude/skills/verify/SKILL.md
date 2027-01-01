@@ -14,7 +14,7 @@ New clone or cloud session: do [setup.md](setup.md) first. Run every command fro
 
 |          | `launch` (default)                                                    | `launch --real`                                       |
 | -------- | --------------------------------------------------------------------- | ----------------------------------------------------- |
-| Wardrobe | 11 fake clothes, 5 fake outfits (`closet-agent/web/e2e/fixtures.mts`) | A copy of the user's local data, frozen on 2026-12-14 |
+| Wardrobe | 13 fake clothes, 5 fake outfits (`closet-agent/web/e2e/fixtures.mts`) | A copy of the user's local data, frozen on 2026-12-14 |
 | Claude   | Fake: fixed answers, free                                             | Real: every chat message and photo costs money        |
 | Weather  | Always 3 to 9 °C                                                      | Today's, from Open-Meteo                              |
 | Works on | Any machine                                                           | The user's Mac                                        |
